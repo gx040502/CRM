@@ -15,16 +15,18 @@ async function main() {
 
   // Create admin user
   const admin = await prisma.user.upsert({
-    where: { email: "admin@example.com" },
+    where: { email: "admin@sales.com" },
     update: {},
     create: {
-      email: "admin@example.com",
+      name: "Admin",
+      email: "admin@sales.com",
       password: hashedPassword,
       role: UserRole.ADMIN,
     },
   });
 
   console.log("Admin user created:", {
+    name: admin.name,
     id: admin.id,
     email: admin.email,
     role: admin.role,
