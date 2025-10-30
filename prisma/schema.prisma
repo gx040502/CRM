@@ -13,9 +13,124 @@ enum UserRole {
   ADMIN
 }
 
+enum ContactStatus {
+  NEW
+  CONTACTED
+  INTERESTED
+  QUALIFIED
+  FOLLOW_UP
+  MEETING_PRESENTATION
+  DEMO_POC
+  PROPOSAL_SENT
+  NEGOTIATION
+  WON
+  LOST
+  DELAYED
+}
+
+enum TaskStatus {
+  NOT_STARTED
+  PLANNING
+  IN_PROGRESS
+  ON_HOLD
+  REVIEW
+  COMPLETED
+  KIV
+  CANCELLED
+}
+
 model User {
-  id       String      @id @default(cuid())
-  email    String   @unique
-  password String
-  role     UserRole
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  name      String   @unique
+  email     String   @unique
+  password  String
+  role      UserRole @default(MEMBER)
+
+  contacts   Contact[]
+  deals      Deal[]
+  tasks      Task[]
+  activities Activity[]
+}
+
+model Contact {
+  id        Int           @id @default(autoincrement())
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  name      String
+  email     String        @unique
+  phone     String?
+  jobTitle  String?
+  industry  String?
+  location  String?
+  remark    String?
+  status    ContactStatus @default(NEW)
+
+  company     Company? @relation(fields: [companyId], references: [id])
+  companyId   Int?
+  createdBy   User?    @relation(fields: [createdById], references: [id])
+  createdById String?
+
+  deals      Deal[]     @relation("ContactDeals")
+  activities Activity[] @relation("ContactActivities")
+}
+
+model Company {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  name      String
+  industry  String?
+  website   String?
+  address   String?
+
+  contacts   Contact[]
+  activities Activity[]
+}
+
+model Deal {
+  id            Int      @id @default(autoincrement())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  name          String
+  stage         String
+  expectedValue Float
+  actualValue   Float?
+  closeDate     DateTime
+
+  users      User[] // many-to-many with User
+  contacts   Contact[]  @relation("ContactDeals")
+  activities Activity[] @relation("DealActivities")
+}
+
+model Activity {
+  id          Int      @id @default(autoincrement())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  title       String
+  description String?
+
+  company   Company? @relation(fields: [companyId], references: [id])
+  companyId Int?
+  user      User?    @relation(fields: [userId], references: [id])
+  userId    String?
+  contact   Contact? @relation("ContactActivities", fields: [contactId], references: [id])
+  contactId Int?
+  deal      Deal?    @relation("DealActivities", fields: [dealId], references: [id])
+  dealId    Int?
+}
+
+model Task {
+  id          Int        @id @default(autoincrement())
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  title       String
+  description String?
+  status      TaskStatus @default(NOT_STARTED)
+  startDate   DateTime?
+  dueDate     DateTime?
+
+  user   User   @relation(fields: [userId], references: [id])
+  userId String
 }
