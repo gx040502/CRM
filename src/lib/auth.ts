@@ -4,20 +4,35 @@ import { redirect } from "next/navigation";
 
 export async function getSession() {
   const cookieStore = await cookies();
-  const userId = cookieStore.get("user_id")?.value;
-  if (!userId) return null;
+  const sessionToken = cookieStore.get("session_token")?.value;
+  if (!sessionToken) return null;
 
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { id: true, email: true, role: true },
+  const session = await prisma.session.findUnique({
+    where: { token: sessionToken },
+    include: {
+      user: {
+        select: { id: true, username: true, email: true, role: true, company: true },
+      },
+    },
   });
 
-  return user;
+  // Check if session exists and is not expired
+  if (!session || session.expiresAt < new Date()) {
+    // Clean up expired session
+    if (session) {
+      await prisma.session.delete({ where: { id: session.id } });
+    }
+    return null;
+  }
+
+  return session.user;
 }
 
 export async function requireAuth() {
   const session = await getSession();
-  if (!session) redirect("/");
+  if (!session) {
+    redirect("/");
+  }
 
   return session;
 }

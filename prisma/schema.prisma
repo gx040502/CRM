@@ -13,6 +13,12 @@ enum UserRole {
   ADMIN
 }
 
+enum UserCompany {
+  ASPL
+  PIXEVISION
+  OPENRE
+}
+
 enum ContactStatus {
   NEW
   CONTACTED
@@ -37,21 +43,6 @@ enum TaskStatus {
   COMPLETED
   KIV
   CANCELLED
-}
-
-model User {
-  id        String   @id @default(cuid())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  name      String   @unique
-  email     String   @unique
-  password  String
-  role      UserRole @default(MEMBER)
-
-  contacts   Contact[]
-  deals      Deal[]
-  tasks      Task[]
-  activities Activity[]
 }
 
 model Contact {
@@ -133,4 +124,33 @@ model Task {
 
   user   User   @relation(fields: [userId], references: [id])
   userId String
+}
+
+model User {
+  id        String      @id @default(cuid())
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  username  String      @unique
+  email     String      @unique
+  password  String
+  role      UserRole    @default(MEMBER)
+  company   UserCompany
+
+  contacts   Contact[]
+  deals      Deal[]
+  tasks      Task[]
+  activities Activity[]
+  sessions   Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique @default(cuid())
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  @@index([token, userId])
 }

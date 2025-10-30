@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsUpDown, Plus } from "lucide-react";
+import { ChevronsUpDown } from "lucide-react";
 import * as React from "react";
 
 import {
@@ -8,7 +8,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -18,22 +17,29 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { UserCompany } from "@/types/enums/user-company";
 
 export function TeamSwitcher({
   teams,
-}: {
+  user,
+}: Readonly<{
   teams: {
     name: string;
     logo: React.ElementType;
     plan: string;
   }[];
-}) {
+  user: {
+    id: string;
+    username: string;
+    email: string;
+    role: string;
+    company: keyof typeof UserCompany;
+  };
+}>) {
   const { isMobile } = useSidebar();
-  const [activeTeam, setActiveTeam] = React.useState(teams[0]);
-
-  if (!activeTeam) {
-    return null;
-  }
+  const [activeTeam, setActiveTeam] = React.useState(() => {
+    return teams.find((team) => team.name === UserCompany[user.company]) ?? teams[0];
+  });
 
   return (
     <SidebarMenu>
@@ -74,13 +80,6 @@ export function TeamSwitcher({
                 <DropdownMenuShortcut>⌘{index + 1}</DropdownMenuShortcut>
               </DropdownMenuItem>
             ))}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem className="gap-2 p-2">
-              <div className="flex size-6 items-center justify-center rounded-md border bg-transparent">
-                <Plus className="size-4" />
-              </div>
-              <div className="text-muted-foreground font-medium">Add team</div>
-            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

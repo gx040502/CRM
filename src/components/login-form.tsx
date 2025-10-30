@@ -38,16 +38,16 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
             <FieldGroup>
               {error && <div className="mb-4 text-sm text-red-600">{error}</div>}
               <Field>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <FieldLabel htmlFor="username">Username</FieldLabel>
                 <Input
-                  id="email"
-                  type="email"
-                  placeholder="m@example.com"
-                  {...form.register("email")}
+                  id="username"
+                  type="username"
+                  placeholder="Pixe"
+                  {...form.register("username")}
                 />
-                {form.formState.errors.email && (
+                {form.formState.errors.username && (
                   <span className="text-sm text-red-600">
-                    {form.formState.errors.email.message}
+                    {form.formState.errors.username.message}
                   </span>
                 )}
               </Field>
