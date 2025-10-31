@@ -22,14 +22,14 @@ import {
 
 export function NavUser({
   user,
-}: {
+}: Readonly<{
   user: {
     id: string;
     username: string;
     email: string;
     role: string;
   };
-}) {
+}>) {
   const { isMobile } = useSidebar();
   const avatarInitials = user.username.slice(0, 2).toUpperCase();
 

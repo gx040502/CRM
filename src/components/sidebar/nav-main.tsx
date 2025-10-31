@@ -17,7 +17,7 @@ import {
 export function NavMain({
   items,
   label,
-}: {
+}: Readonly<{
   items: {
     title: string;
     url: string;
@@ -29,7 +29,7 @@ export function NavMain({
     }[];
   }[];
   label: string;
-}) {
+}>) {
   return (
     <SidebarGroup>
       <SidebarGroupLabel>{label}</SidebarGroupLabel>

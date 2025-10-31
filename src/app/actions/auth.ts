@@ -9,7 +9,6 @@ import { redirect } from "next/navigation";
 
 export async function login(data: LoginFormData) {
   const { username, password } = data;
-
   if (!username || !password) return { error: "Email and password are required" };
 
   const user = await prisma.user.findUnique({ where: { username } });
@@ -47,15 +46,10 @@ export async function login(data: LoginFormData) {
 export async function logout() {
   const cookieStore = await cookies();
   const sessionToken = cookieStore.get("session_token")?.value;
-
-  // Delete the session from database
   if (sessionToken) {
-    await prisma.session.deleteMany({
-      where: { token: sessionToken },
-    });
+    await prisma.session.deleteMany({ where: { token: sessionToken } });
   }
 
-  // Delete the cookie
   cookieStore.delete("session_token");
 
   redirect("/");

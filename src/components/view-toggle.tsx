@@ -8,9 +8,9 @@ interface ViewToggleProps {
   setView: (view: "card" | "table") => void;
 }
 
-export function ViewToggle({ view, setView }: ViewToggleProps) {
+export function ViewToggle({ view, setView }: Readonly<ViewToggleProps>) {
   return (
-    <div className="flex items-center justify-end mb-4">
+    <div className="mb-4 flex items-center justify-end">
       <Button
         variant={view === "card" ? "default" : "outline"}
         size="sm"
@@ -23,7 +23,7 @@ export function ViewToggle({ view, setView }: ViewToggleProps) {
       <Button
         variant={view === "table" ? "default" : "outline"}
         size="sm"
-        className="flex items-center gap-1 ml-2"
+        className="ml-2 flex items-center gap-1"
         onClick={() => setView("table")}
       >
         <List className="h-4 w-4" />
