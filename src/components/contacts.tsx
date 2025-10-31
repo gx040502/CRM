@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
@@ -23,9 +24,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { SearchIcon, Share } from "lucide-react";
-import { useState } from "react";
 
-// Mock contact data
+// ✅ Mock contact data
 export const contactsData = [
   {
     name: "Alice Tan",
@@ -101,6 +101,7 @@ export default function Contacts() {
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+      {/* 🔹 Filters & Actions */}
       <div className="grid auto-rows-min gap-4 md:grid-cols-4">
         <InputGroup className="col-span-2">
           <InputGroupInput
@@ -112,6 +113,7 @@ export default function Contacts() {
             <SearchIcon />
           </InputGroupAddon>
         </InputGroup>
+
         <Select onValueChange={(value) => setStatusFilter(value)}>
           <SelectTrigger className="w-full">
             <SelectValue placeholder="Filter by status" />
@@ -134,11 +136,14 @@ export default function Contacts() {
             </SelectGroup>
           </SelectContent>
         </Select>
-        <Button variant="outline">
+
+        <Button variant="outline" className="col-span-1">
           <Share className="mr-2 h-4 w-4" />
           Export
         </Button>
       </div>
+
+      {/* 🔹 Summary Cards */}
       <div className="grid auto-rows-min gap-4 md:grid-cols-4">
         <Card>
           <CardHeader>
@@ -173,6 +178,8 @@ export default function Contacts() {
           </CardContent>
         </Card>
       </div>
+
+      {/* 📋 Contact Table Only */}
       <Card>
         <CardContent>
           <Table>

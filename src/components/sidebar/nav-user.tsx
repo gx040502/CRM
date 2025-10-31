@@ -1,5 +1,5 @@
 "use client";
-
+import Link from "next/link";
 import { ChevronsUpDown, LogOut, Settings } from "lucide-react";
 
 import { logout } from "@/app/actions/auth";
@@ -71,10 +71,12 @@ export function NavUser({
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <Settings />
-                Settings
-              </DropdownMenuItem>
+              <Link href={`/settings`}>
+                <DropdownMenuItem>
+                  <Settings />
+                  Settings
+                </DropdownMenuItem>
+              </Link>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem
