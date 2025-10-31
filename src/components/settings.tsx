@@ -1,5 +1,5 @@
 "use client";
-
+import { userInfoSchema, changePasswordSchema } from "@/schemas/settings-schema";
 import { useState } from "react";
 import {
   Card,
@@ -45,44 +45,99 @@ interface UserProps {
 }
 
 export default function Settings({ user }: UserProps) {
+  const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
+  const [passwordErrors, setPasswordErrors] = useState<{ 
+    oldPassword?: string; 
+    newPassword?: string 
+  }>({});
+
+  const [userErrors, setUserErrors] = useState<{ 
+    username?: string; 
+    email?: string; 
+    company?: string 
+  }>({});
+
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [apiKey, setApiKey] = useState("");
 
   // Editable user info
   const [editableUser, setEditableUser] = useState(user);
-  const [editingField, setEditingField] = useState<null | keyof typeof user>(
-    null
-  );
+  const [editingField, setEditingField] = useState<
+    null | "username" | "email" | "company"
+  >(null);
   const [tempValue, setTempValue] = useState("");
 
   const handleChangePassword = () => {
+    const result = changePasswordSchema.safeParse({ oldPassword, newPassword });
+
+    if (!result.success) {
+      const newErrors: { oldPassword?: string; newPassword?: string } = {};
+      result.error.issues.forEach((issue) => {
+        const field = issue.path[0] as keyof typeof newErrors;
+        newErrors[field] = issue.message;
+      });
+      setPasswordErrors(newErrors);
+      return; // ❌ stop here, do not close dialog
+    }
+
+    // ✅ Valid
+    setPasswordErrors({});
     alert("Password changed successfully (demo).");
+
+    // Reset form and close dialog
     setOldPassword("");
     setNewPassword("");
+    setIsPasswordDialogOpen(false);
   };
+
 
   const handleSaveApiKey = () => {
     alert("Gemini API Key saved (demo).");
   };
 
-  const handleEditClick = (field: keyof typeof user) => {
+  const handleEditClick = (field: "username" | "email" | "company") => {
     setEditingField(field);
     setTempValue(editableUser[field]);
   };
 
   const handleSaveEdit = () => {
-    if (editingField) {
-      setEditableUser({ ...editableUser, [editingField]: tempValue });
-      alert(`${editingField} updated successfully!`);
-      setEditingField(null);
-    }
-  };
+  if (!editingField) return;
+
+  // Validate only if username or email or company
+  const result = userInfoSchema.safeParse({
+    username:
+      editingField === "username" ? tempValue : editableUser.username,
+    email: editingField === "email" ? tempValue : editableUser.email,
+    company: editingField === "company" ? tempValue : editableUser.company,
+  });
+
+  if (!result.success) {
+    // Map Zod issues to fields
+    const newErrors: { username?: string; email?: string; company?: string } = {};
+    result.error.issues.forEach((issue) => {
+      const field = issue.path[0] as keyof typeof newErrors;
+      newErrors[field] = issue.message;
+    });
+    setUserErrors(newErrors);
+    return;
+  }
+
+  // If valid, clear errors and update user
+  setUserErrors({});
+  setEditableUser({ ...editableUser, [editingField]: tempValue });
+  setEditingField(null);
+  alert(`${editingField} updated successfully!`);
+};
+
+
 
   const handleCancelEdit = () => {
     setEditingField(null);
-    setTempValue("");
+    setTempValue(""); 
+    setUserErrors({});
   };
+
 
   return (
     <div className="p-6 space-y-6">
@@ -91,7 +146,7 @@ export default function Settings({ user }: UserProps) {
         <CardHeader className="flex flex-col items-center space-y-3 relative">
           {/* --- Update Password Button (Top-Right Corner) --- */}
           <div className="absolute top-4 right-4">
-            <AlertDialog>
+            <AlertDialog open={isPasswordDialogOpen} onOpenChange={setIsPasswordDialogOpen}>
               <AlertDialogTrigger asChild>
                 <Button variant="outline" size="sm" className="flex items-center gap-1">
                   <KeyRound className="h-4 w-4" />
@@ -107,35 +162,39 @@ export default function Settings({ user }: UserProps) {
                   </AlertDialogDescription>
                 </AlertDialogHeader>
 
-                <div className="grid gap-4 py-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="old-password">Old Password</Label>
-                    <Input
-                      id="old-password"
-                      type="password"
-                      placeholder="Enter your old password"
-                      value={oldPassword}
-                      onChange={(e) => setOldPassword(e.target.value)}
-                    />
-                  </div>
+                <div className="space-y-1">
+                  <Label htmlFor="old-password">Old Password</Label>
+                  <Input
+                    id="old-password"
+                    type="password"
+                    placeholder="Enter your old password"
+                    value={oldPassword}
+                    onChange={(e) => setOldPassword(e.target.value)}
+                  />
+                  {passwordErrors.oldPassword && (
+                    <p className="text-red-500 text-sm">{passwordErrors.oldPassword}</p>
+                  )}
+                </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="new-password">New Password</Label>
-                    <Input
-                      id="new-password"
-                      type="password"
-                      placeholder="Enter new password"
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                    />
-                  </div>
+                <div className="space-y-1">
+                  <Label htmlFor="new-password">New Password</Label>
+                  <Input
+                    id="new-password"
+                    type="password"
+                    placeholder="Enter new password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                  />
+                  {passwordErrors.newPassword && (
+                    <p className="text-red-500 text-sm">{passwordErrors.newPassword}</p>
+                  )}
                 </div>
 
                 <AlertDialogFooter>
-                  <AlertDialogAction onClick={handleChangePassword}>
-                    Save changes
-                  </AlertDialogAction>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <Button onClick={handleChangePassword}>Save changes</Button>
+                  <Button variant="outline" onClick={() => setIsPasswordDialogOpen(false)}>
+                    Cancel
+                  </Button>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
@@ -157,8 +216,7 @@ export default function Settings({ user }: UserProps) {
 
         {/* --- Editable User Info Section --- */}
         <CardContent className="space-y-4">
-          {(["username", "email", "company"] as (keyof typeof user)[]).map(
-            (field) => (
+          {(["username", "email", "company"] as const).map((field) => (
               <div
                 key={field}
                 className="flex justify-between items-center text-sm"
@@ -170,7 +228,8 @@ export default function Settings({ user }: UserProps) {
 
                   {/* Show Input / Dropdown if editing */}
                   {editingField === field ? (
-                    field === "company" ? (
+                  field === "company" ? (
+                    <>
                       <Select
                         onValueChange={(val) => setTempValue(val)}
                         defaultValue={tempValue}
@@ -180,25 +239,31 @@ export default function Settings({ user }: UserProps) {
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="ASPL">ASPL</SelectItem>
-                          <SelectItem value="PixeVision">
-                            PixeVision
-                          </SelectItem>
-                          <SelectItem value="ASPL OpenRE">
-                            ASPL OpenRE
-                          </SelectItem>
+                          <SelectItem value="PixeVision">PixeVision</SelectItem>
+                          <SelectItem value="ASPL OpenRE">ASPL OpenRE</SelectItem>
                         </SelectContent>
                       </Select>
-                    ) : (
+                      {userErrors.company && (
+                        <p className="text-red-500 text-xs mt-1">{userErrors.company}</p>
+                      )}
+                    </>
+                  ) : (
+                    <>
                       <Input
                         type="text"
                         value={tempValue}
                         onChange={(e) => setTempValue(e.target.value)}
-                        className="mt-1 w-48"
+                        className={`mt-1 w-48 ${userErrors[field] ? "border-red-500" : ""}`}
                       />
-                    )
-                  ) : (
-                    <span>{editableUser[field]}</span>
-                  )}
+                      {userErrors[field] && (
+                        <p className="text-red-500 text-xs mt-1">{userErrors[field]}</p>
+                      )}
+                    </>
+                  )
+                ) : (
+                  <span>{editableUser[field]}</span>
+                )}
+
                 </div>
 
                 {/* Right side buttons */}
