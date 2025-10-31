@@ -11,7 +11,7 @@ export default async function Page() {
     <SidebarProvider>
       <AppSidebar user={user} />
       <SidebarInset>
-        <Header title="Companies" buttonText="Add Company" />
+        <Header title="Companies"/>
         <Companies />
       </SidebarInset>
     </SidebarProvider>

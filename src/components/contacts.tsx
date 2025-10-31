@@ -127,9 +127,14 @@ export default function Contacts() {
       </div>
       <Card>
         <CardContent>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold">Contacts</h2>
+            <Button variant="default">Add Contact</Button>
+          </div>
           <Table>
             <TableCaption>A list of your recent contacts.</TableCaption>
             <TableHeader>
+              
               <TableRow>
                 <TableHead>Name</TableHead>
                 <TableHead>Email</TableHead>

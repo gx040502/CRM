@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,
+  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -11,6 +12,7 @@ import {
 } from "@/components/ui/table";
 import { contactsData } from "@/data/contactsData";
 import { dealsData } from "@/data/dealsData";
+import { useRouter } from "next/navigation";
 
 type User = Readonly<{
   id: number;
@@ -21,6 +23,7 @@ type User = Readonly<{
 }>;
 
 export default function UserDetails({ selectedUser }: Readonly<{ selectedUser: User }>) {
+  const router = useRouter();
   const userContacts = contactsData.filter((c) => c.owner.id === selectedUser.id);
   const userDeals = dealsData.filter((d) => d.users.some((u) => u.id === selectedUser.id));
 
@@ -72,29 +75,39 @@ export default function UserDetails({ selectedUser }: Readonly<{ selectedUser: U
             </CardHeader>
             <CardContent>
               <Table>
+                <TableCaption>A list of your recent contacts.</TableCaption>
                 <TableHeader>
+                  
                   <TableRow>
                     <TableHead>Name</TableHead>
-                    <TableHead>Company</TableHead>
                     <TableHead>Email</TableHead>
+                    <TableHead>Phone</TableHead>
+                    <TableHead>Job Title</TableHead>
+                    <TableHead>Company</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>Created At</TableHead>
+                    <TableHead className="text-right">Location</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {userContacts.length > 0 ? (
                     userContacts.map((contact) => (
-                      <TableRow key={contact.id}>
-                        <TableCell>{contact.name}</TableCell>
-                        <TableCell>{contact.company}</TableCell>
+                      <TableRow
+                        key={contact.email}
+                        onClick={() => router.push(`/contacts/${contact.id}`)}
+                        className="hover:bg-accent cursor-pointer transition-colors"
+                      >
+                        <TableCell className="font-medium">{contact.name}</TableCell>
                         <TableCell>{contact.email}</TableCell>
+                        <TableCell>{contact.phone}</TableCell>
+                        <TableCell>{contact.jobTitle}</TableCell>
+                        <TableCell>{contact.company}</TableCell>
                         <TableCell>{contact.status}</TableCell>
-                        <TableCell>{contact.createdAt.toLocaleDateString()}</TableCell>
+                        <TableCell className="text-right">{contact.location}</TableCell>
                       </TableRow>
                     ))
                   ) : (
                     <TableRow>
-                      <TableCell colSpan={5} className="text-muted-foreground text-center">
+                      <TableCell colSpan={7} className="py-4 text-center text-gray-500">
                         No contacts found.
                       </TableCell>
                     </TableRow>
