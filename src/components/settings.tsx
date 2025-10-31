@@ -193,7 +193,7 @@ export default function Settings({ user }: Readonly<UserProps>) {
                           <SelectValue placeholder="Select company" />
                         </SelectTrigger>
                         <SelectContent>
-                          {UserCompany.map((company: any) => (
+                          {Object.values(UserCompany).map((company) => (
                             <SelectItem key={company} value={company}>
                               {company}
                             </SelectItem>
