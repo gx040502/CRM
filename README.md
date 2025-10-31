@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CRM Application
+
+A modern Customer Relationship Management system with AI-powered features built on [Next.js](https://nextjs.org). This application helps businesses manage customer interactions, track sales, and leverage AI to enhance productivity and decision-making.
+
+## Prerequisites
+
+Before you begin, ensure you have the following installed:
+
+- **Node.js** (v20 or higher recommended)
+- **npm** (comes with Node.js)
+- **Database** - PostgreSQL, MySQL, or another Prisma-supported database
+- **Git** (for version control)
 
 ## Getting Started
 
-First, run the development server:
+Follow these steps to set up the application for development:
+
+### 1. Environment Configuration
+
+Create a `.env` file in the root directory using the `.env.example` template:
+
+```bash
+cp .env.example .env
+```
+
+Then, open the `.env` file and fill in the required values:
+
+- `DATABASE_URL` - Your database connection string
+- `ADMIN_PASSWORD` - Password for the admin account
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Database Setup
+
+Push the Prisma schema to your database:
+
+```bash
+npm run db:push
+```
+
+Seed the database with initial data:
+
+```bash
+npm run db:seed
+```
+
+### 4. Run the Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the application.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Available Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Development
 
-## Learn More
+- `npm run dev` - Start the development server on [http://localhost:3000](http://localhost:3000)
+- `npm run build` - Build the application for production
+- `npm run start` - Start the production server
+- `npm run lint` - Run ESLint to check code quality
 
-To learn more about Next.js, take a look at the following resources:
+### Database Management
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `npm run db:push` - Push the Prisma schema to your database (without migrations)
+- `npm run db:migrate` - Create and apply migrations
+- `npm run db:seed` - Seed the database with initial data
+- `npm run db:reset` - Reset the database (WARNING: deletes all data)
+- `npm run db:format` - Format the Prisma schema file
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Code Quality
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run prettier` - Check code formatting
+- `npm run prettier:fix` - Automatically fix code formatting
+- `npm run format` - Format both Prisma schema and code files
+- `npm run knip` - Find unused files, dependencies, and exports
