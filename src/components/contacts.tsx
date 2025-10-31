@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
@@ -18,72 +17,21 @@ import {
   TableBody,
   TableCaption,
   TableCell,
-  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { contactsData } from "@/data/contactsData";
+import { ContactStatus } from "@prisma/client";
 import { SearchIcon, Share } from "lucide-react";
-
-// ✅ Mock contact data
-export const contactsData = [
-  {
-    name: "Alice Tan",
-    email: "alice.tan@example.com",
-    phone: "+60 12-345 6789",
-    jobTitle: "Marketing Manager",
-    company: "ASPL",
-    status: "CONTACTED",
-    location: "Kuala Lumpur",
-    createdAt: new Date("2025-10-10"),
-  },
-  {
-    name: "Brian Lee",
-    email: "brian.lee@example.com",
-    phone: "+60 11-987 6543",
-    jobTitle: "Software Engineer",
-    company: "PixeVision",
-    status: "INTERESTED",
-    location: "Penang",
-    createdAt: new Date("2025-10-25"),
-  },
-  {
-    name: "Carmen Lim",
-    email: "carmen.lim@example.com",
-    phone: "+60 16-555 8888",
-    jobTitle: "Sales Executive",
-    company: "OpenRE",
-    status: "QUALIFIED",
-    location: "Johor Bahru",
-    createdAt: new Date("2025-09-20"),
-  },
-  {
-    name: "David Wong",
-    email: "david.wong@example.com",
-    phone: "+60 19-444 3333",
-    jobTitle: "Product Designer",
-    company: "ASPL",
-    status: "NEW",
-    location: "Selangor",
-    createdAt: new Date("2025-08-05"),
-  },
-  {
-    name: "Elaine Teo",
-    email: "elaine.teo@example.com",
-    phone: "+60 10-222 1111",
-    jobTitle: "Account Executive",
-    company: "PixeVision",
-    status: "FOLLOW_UP",
-    location: "Kedah",
-    createdAt: new Date("2025-10-01"),
-  },
-];
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export default function Contacts() {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
 
-  // 🔍 Filter contacts dynamically
   const filteredContacts = contactsData.filter((contact) => {
     const matchesSearch =
       contact.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -95,13 +43,16 @@ export default function Contacts() {
   });
 
   const totalContacts = filteredContacts.length;
-  const qualifiedLeads = filteredContacts.filter((c) => c.status === "QUALIFIED").length;
-  const followUps = filteredContacts.filter((c) => c.status === "FOLLOW_UP").length;
+  const qualifiedLeads = filteredContacts.filter(
+    (c) => (c.status as unknown as ContactStatus) === ContactStatus.QUALIFIED,
+  ).length;
+  const followUps = filteredContacts.filter(
+    (c) => (c.status as unknown as ContactStatus) === ContactStatus.FOLLOW_UP,
+  ).length;
   const totalCompanies = new Set(filteredContacts.map((c) => c.company)).size;
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-      {/* 🔹 Filters & Actions */}
       <div className="grid auto-rows-min gap-4 md:grid-cols-4">
         <InputGroup className="col-span-2">
           <InputGroupInput
@@ -113,7 +64,6 @@ export default function Contacts() {
             <SearchIcon />
           </InputGroupAddon>
         </InputGroup>
-
         <Select onValueChange={(value) => setStatusFilter(value)}>
           <SelectTrigger className="w-full">
             <SelectValue placeholder="Filter by status" />
@@ -136,14 +86,11 @@ export default function Contacts() {
             </SelectGroup>
           </SelectContent>
         </Select>
-
         <Button variant="outline" className="col-span-1">
           <Share className="mr-2 h-4 w-4" />
           Export
         </Button>
       </div>
-
-      {/* 🔹 Summary Cards */}
       <div className="grid auto-rows-min gap-4 md:grid-cols-4">
         <Card>
           <CardHeader>
@@ -178,8 +125,6 @@ export default function Contacts() {
           </CardContent>
         </Card>
       </div>
-
-      {/* 📋 Contact Table Only */}
       <Card>
         <CardContent>
           <Table>
@@ -198,7 +143,11 @@ export default function Contacts() {
             <TableBody>
               {filteredContacts.length > 0 ? (
                 filteredContacts.map((contact) => (
-                  <TableRow key={contact.email}>
+                  <TableRow
+                    key={contact.email}
+                    onClick={() => router.push(`/contacts/${contact.id}`)}
+                    className="hover:bg-accent cursor-pointer transition-colors"
+                  >
                     <TableCell className="font-medium">{contact.name}</TableCell>
                     <TableCell>{contact.email}</TableCell>
                     <TableCell>{contact.phone}</TableCell>
@@ -216,12 +165,6 @@ export default function Contacts() {
                 </TableRow>
               )}
             </TableBody>
-            <TableFooter>
-              <TableRow>
-                <TableCell colSpan={6}>Total Contacts</TableCell>
-                <TableCell className="text-right">{filteredContacts.length}</TableCell>
-              </TableRow>
-            </TableFooter>
           </Table>
         </CardContent>
       </Card>

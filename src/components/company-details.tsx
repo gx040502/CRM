@@ -1,6 +1,5 @@
 "use client";
 
-import { contactsData } from "@/components/contacts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -10,6 +9,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { contactsData } from "@/data/contactsData";
+import { useRouter } from "next/navigation";
 
 type Company = Readonly<{
   id: number;
@@ -17,16 +18,18 @@ type Company = Readonly<{
   industry?: string;
   website?: string;
   address?: string;
+  registrationNumber?: string;
 }>;
 
-export default function CompanyDetails({ company }: Readonly<{ company: Company }>) {
-  const filteredContacts = contactsData.filter((c) => c.company === company.name);
+export default function CompanyDetails({
+  selectedCompany,
+}: Readonly<{ selectedCompany: Company }>) {
+  const router = useRouter();
+  const filteredContacts = contactsData.filter((c) => c.company === selectedCompany.name);
 
   return (
     <div className="flex flex-col gap-6 p-6">
-      {/* Wrapper for side-by-side layout */}
-      <div className="flex flex-col lg:flex-row gap-6">
-        {/* Left: Contacts Table */}
+      <div className="flex flex-col gap-6 lg:flex-row">
         <div className="flex-1">
           <Card className="shadow-md">
             <CardHeader>
@@ -46,8 +49,12 @@ export default function CompanyDetails({ company }: Readonly<{ company: Company 
                 </TableHeader>
                 <TableBody>
                   {filteredContacts.length > 0 ? (
-                    filteredContacts.map((contact, index) => (
-                      <TableRow key={index}>
+                    filteredContacts.map((contact) => (
+                      <TableRow
+                        key={contact.id}
+                        onClick={() => router.push(`/contacts/${contact.id}`)}
+                        className="hover:bg-accent cursor-pointer transition-colors"
+                      >
                         <TableCell>{contact.name}</TableCell>
                         <TableCell>{contact.email}</TableCell>
                         <TableCell>{contact.phone}</TableCell>
@@ -68,29 +75,38 @@ export default function CompanyDetails({ company }: Readonly<{ company: Company 
             </CardContent>
           </Card>
         </div>
-
-        {/* Right: Company Info */}
         <div className="w-full lg:w-80">
           <Card className="shadow-lg">
             <CardHeader>
               <CardTitle>Company Info</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-sm">
-              <p>
-                <strong>Name:</strong> {company.name}
-              </p>
-              <p>
-                <strong>Industry:</strong> {company.industry}
-              </p>
-              <p>
-                <strong>Website:</strong>{" "}
-                <a href={company.website} className="text-blue-600 underline" target="_blank" rel="noreferrer">
-                  {company.website}
+              <div className="flex gap-1">
+                <span className="text-muted-foreground font-medium">Name:</span>
+                <span>{selectedCompany.name}</span>
+              </div>
+              <div className="flex gap-1">
+                <span className="text-muted-foreground font-medium">Industry:</span>
+                <span>{selectedCompany.industry}</span>
+              </div>
+              <div className="flex gap-1">
+                <span className="text-muted-foreground font-medium">Website:</span>
+                <a href={selectedCompany.website} className="text-blue-600 underline">
+                  {selectedCompany.website}
                 </a>
-              </p>
-              <p>
-                <strong>Address:</strong> {company.address}
-              </p>
+              </div>
+              <div className="flex gap-1">
+                <span className="text-muted-foreground font-medium">Address:</span>
+                {selectedCompany.address}
+              </div>
+              <div className="flex gap-1">
+                <span className="text-muted-foreground font-medium">
+                  Company Registration Number:
+                </span>
+                <a href={selectedCompany.website} className="text-blue-600 underline">
+                  {selectedCompany.registrationNumber}
+                </a>
+              </div>
             </CardContent>
           </Card>
         </div>

@@ -3,6 +3,8 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { dealsData } from "@/data/dealsData";
+import { TaskStatus } from "@/types/enums/task-status";
 import {
   closestCorners,
   DndContext,
@@ -16,40 +18,22 @@ import {
 } from "@dnd-kit/core";
 import { CirclePlus } from "lucide-react";
 import { useState } from "react";
-import { TaskStatus } from "@/types/enums/task-status";
 
 const TASK_STATUSES = Object.keys(TaskStatus) as Array<keyof typeof TaskStatus>;
 
 interface Deal {
-  id: string;
+  id: number;
   name: string;
-  value: number;
-  status: keyof typeof TaskStatus;
-  closeDate?: string;
+  expectedValue: number;
+  actualValue: number | null;
+  stage: TaskStatus;
+  closeDate?: string | Date;
+  users?: any;
 }
 
 export default function Task() {
-  const [deals, setDeals] = useState<Deal[]>([
-    { id: "1", name: "Acme Corp Deal", value: 50000, status: "NOT_STARTED", closeDate: "2025-11-15" },
-    { id: "2", name: "Tech Solutions", value: 75000, status: "PLANNING", closeDate: "2025-11-20" },
-    {
-      id: "3",
-      name: "Global Industries",
-      value: 120000,
-      status: "IN_PROGRESS",
-      closeDate: "2025-12-01",
-    },
-    { id: "4", name: "StartUp Inc", value: 35000, status: "REVIEW", closeDate: "2025-11-25" },
-    {
-      id: "5",
-      name: "Enterprise Co",
-      value: 200000,
-      status: "COMPLETED",
-      closeDate: "2025-12-10",
-    },
-  ]);
-
-  const [activeId, setActiveId] = useState<string | null>(null);
+  const [deals, setDeals] = useState<Deal[]>(dealsData);
+  const [activeId, setActiveId] = useState<number | null>(null);
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
 
@@ -58,8 +42,10 @@ export default function Task() {
     if (!over) return;
 
     setDeals((prev) =>
-      prev.map((d) =>
-        d.id === active.id ? { ...d, status: over.id as keyof typeof TaskStatus } : d,
+      prev.map((deal) =>
+        deal.id === active.id
+          ? { ...deal, stage: TaskStatus[over.id as keyof typeof TaskStatus] }
+          : deal,
       ),
     );
     setActiveId(null);
@@ -68,25 +54,24 @@ export default function Task() {
   const activeDeal = deals.find((d) => d.id === activeId);
 
   return (
-    <div className="flex items-start gap-4 p-4">
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCorners}
-        onDragStart={(e) => setActiveId(e.active.id as string)}
-        onDragEnd={onDragEnd}
-      >
-        {TASK_STATUSES.map((status) => (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCorners}
+      onDragStart={(e) => setActiveId(e.active.id as number)}
+      onDragEnd={onDragEnd}
+    >
+      <div className="flex items-start gap-4 p-4">
+        {TASK_STATUSES.map((stage) => (
           <Column
-            key={status}
-            id={status}
-            title={TaskStatus[status]}
-            deals={deals.filter((d) => d.status === status)}
+            key={stage}
+            id={stage}
+            title={TaskStatus[stage]}
+            deals={deals.filter((d) => d.stage === TaskStatus[stage])}
           />
         ))}
-
-        <DragOverlay>{activeDeal ? <DealCard deal={activeDeal} /> : null}</DragOverlay>
-      </DndContext>
-    </div>
+      </div>
+      <DragOverlay>{activeDeal && <DealCard deal={activeDeal} />}</DragOverlay>
+    </DndContext>
   );
 }
 
@@ -126,27 +111,30 @@ function DraggableDeal({ deal }: Readonly<{ deal: Deal }>) {
     id: deal.id,
   });
 
-  const style = transform
-    ? {
-        transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
-        opacity: isDragging ? 0.5 : 1,
-      }
-    : undefined;
-
   return (
-    <div ref={setNodeRef} style={style} {...listeners} {...attributes}>
+    <div
+      ref={setNodeRef}
+      style={{
+        transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
+        opacity: isDragging ? 0.5 : 1,
+      }}
+      {...listeners}
+      {...attributes}
+    >
       <DealCard deal={deal} />
     </div>
   );
 }
 
 function DealCard({ deal }: Readonly<{ deal: Deal }>) {
+  const displayValue = deal.actualValue || deal.expectedValue;
+
   return (
     <Card className="cursor-grab border shadow-none active:cursor-grabbing">
       <CardContent className="space-y-1 p-3">
         <h4 className="text-sm font-semibold">{deal.name}</h4>
         <div className="text-muted-foreground flex justify-between text-xs">
-          <span className="font-medium text-green-600">${deal.value.toLocaleString()}</span>
+          <span className="font-medium text-green-600">${displayValue.toLocaleString()}</span>
           {deal.closeDate && <span>{new Date(deal.closeDate).toLocaleDateString()}</span>}
         </div>
       </CardContent>

@@ -10,15 +10,15 @@ export default async function Page({ params }: Readonly<{ params: Promise<{ id: 
   const user = await requireAuth();
   const { id } = await params;
 
-  const company = companiesData.find((c) => c.id === Number(id));
-  if (!company) redirect("/companies");
+  const selectedCompany = companiesData.find((c) => c.id === Number(id));
+  if (!selectedCompany) redirect("/companies");
 
   return (
     <SidebarProvider>
       <AppSidebar user={user} />
       <SidebarInset>
-        <Header title="Companies" subTitle={company.name} />
-        <CompanyDetails company={company} />
+        <Header title="Companies" subTitle={selectedCompany.name} />
+        <CompanyDetails selectedCompany={selectedCompany} />
       </SidebarInset>
     </SidebarProvider>
   );

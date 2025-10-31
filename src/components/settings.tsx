@@ -1,31 +1,6 @@
 "use client";
-import { userInfoSchema, changePasswordSchema } from "@/schemas/settings-schema";
-import { useState } from "react";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-  CardFooter,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from "@/components/ui/select";
-import { User, KeyRound, Pencil, X, Check } from "lucide-react";
 import {
   AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
@@ -33,6 +8,24 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { changePasswordSchema, userInfoSchema } from "@/schemas/settings-schema";
+import { UserCompany } from "@prisma/client";
+import { Check, KeyRound, Pencil, User, X } from "lucide-react";
+import { useState } from "react";
 
 interface UserProps {
   user: {
@@ -44,28 +37,23 @@ interface UserProps {
   };
 }
 
-export default function Settings({ user }: UserProps) {
-  const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
-  const [passwordErrors, setPasswordErrors] = useState<{ 
-    oldPassword?: string; 
-    newPassword?: string 
-  }>({});
-
-  const [userErrors, setUserErrors] = useState<{ 
-    username?: string; 
-    email?: string; 
-    company?: string 
-  }>({});
-
+export default function Settings({ user }: Readonly<UserProps>) {
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [apiKey, setApiKey] = useState("");
+  const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
+  const [passwordErrors, setPasswordErrors] = useState<{
+    oldPassword?: string;
+    newPassword?: string;
+  }>({});
+  const [userErrors, setUserErrors] = useState<{
+    username?: string;
+    email?: string;
+    company?: string;
+  }>({});
 
-  // Editable user info
   const [editableUser, setEditableUser] = useState(user);
-  const [editingField, setEditingField] = useState<
-    null | "username" | "email" | "company"
-  >(null);
+  const [editingField, setEditingField] = useState<null | "username" | "email" | "company">(null);
   const [tempValue, setTempValue] = useState("");
 
   const handleChangePassword = () => {
@@ -78,19 +66,16 @@ export default function Settings({ user }: UserProps) {
         newErrors[field] = issue.message;
       });
       setPasswordErrors(newErrors);
-      return; // ❌ stop here, do not close dialog
+      return;
     }
 
-    // ✅ Valid
     setPasswordErrors({});
     alert("Password changed successfully (demo).");
 
-    // Reset form and close dialog
     setOldPassword("");
     setNewPassword("");
     setIsPasswordDialogOpen(false);
   };
-
 
   const handleSaveApiKey = () => {
     alert("Gemini API Key saved (demo).");
@@ -102,49 +87,40 @@ export default function Settings({ user }: UserProps) {
   };
 
   const handleSaveEdit = () => {
-  if (!editingField) return;
+    if (!editingField) return;
 
-  // Validate only if username or email or company
-  const result = userInfoSchema.safeParse({
-    username:
-      editingField === "username" ? tempValue : editableUser.username,
-    email: editingField === "email" ? tempValue : editableUser.email,
-    company: editingField === "company" ? tempValue : editableUser.company,
-  });
-
-  if (!result.success) {
-    // Map Zod issues to fields
-    const newErrors: { username?: string; email?: string; company?: string } = {};
-    result.error.issues.forEach((issue) => {
-      const field = issue.path[0] as keyof typeof newErrors;
-      newErrors[field] = issue.message;
+    const result = userInfoSchema.safeParse({
+      username: editingField === "username" ? tempValue : editableUser.username,
+      email: editingField === "email" ? tempValue : editableUser.email,
+      company: editingField === "company" ? tempValue : editableUser.company,
     });
-    setUserErrors(newErrors);
-    return;
-  }
 
-  // If valid, clear errors and update user
-  setUserErrors({});
-  setEditableUser({ ...editableUser, [editingField]: tempValue });
-  setEditingField(null);
-  alert(`${editingField} updated successfully!`);
-};
+    if (!result.success) {
+      const newErrors: { username?: string; email?: string; company?: string } = {};
+      result.error.issues.forEach((issue) => {
+        const field = issue.path[0] as keyof typeof newErrors;
+        newErrors[field] = issue.message;
+      });
+      setUserErrors(newErrors);
+      return;
+    }
 
-
+    setUserErrors({});
+    setEditableUser({ ...editableUser, [editingField]: tempValue });
+    setEditingField(null);
+    alert(`${editingField} updated successfully!`);
+  };
 
   const handleCancelEdit = () => {
     setEditingField(null);
-    setTempValue(""); 
+    setTempValue("");
     setUserErrors({});
   };
 
-
   return (
-    <div className="p-6 space-y-6">
-      {/* ----- USER PROFILE CARD ----- */}
-      <Card className="relative max-w-lg mx-auto shadow-md rounded-2xl">
-        <CardHeader className="flex flex-col items-center space-y-3 relative">
-          {/* --- Update Password Button (Top-Right Corner) --- */}
+    <div className="space-y-6 p-6">
+      <Card className="relative mx-auto max-w-lg rounded-2xl shadow-md">
+        <CardHeader className="relative flex flex-col items-center space-y-3">
           <div className="absolute top-4 right-4">
             <AlertDialog open={isPasswordDialogOpen} onOpenChange={setIsPasswordDialogOpen}>
               <AlertDialogTrigger asChild>
@@ -153,7 +129,6 @@ export default function Settings({ user }: UserProps) {
                   <span className="hidden sm:inline">Update Password</span>
                 </Button>
               </AlertDialogTrigger>
-
               <AlertDialogContent className="sm:max-w-[500px]">
                 <AlertDialogHeader>
                   <AlertDialogTitle>Update Password</AlertDialogTitle>
@@ -161,7 +136,6 @@ export default function Settings({ user }: UserProps) {
                     Enter your old and new password, then click “Save changes”.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
-
                 <div className="space-y-1">
                   <Label htmlFor="old-password">Old Password</Label>
                   <Input
@@ -172,10 +146,9 @@ export default function Settings({ user }: UserProps) {
                     onChange={(e) => setOldPassword(e.target.value)}
                   />
                   {passwordErrors.oldPassword && (
-                    <p className="text-red-500 text-sm">{passwordErrors.oldPassword}</p>
+                    <p className="text-sm text-red-500">{passwordErrors.oldPassword}</p>
                   )}
                 </div>
-
                 <div className="space-y-1">
                   <Label htmlFor="new-password">New Password</Label>
                   <Input
@@ -186,10 +159,9 @@ export default function Settings({ user }: UserProps) {
                     onChange={(e) => setNewPassword(e.target.value)}
                   />
                   {passwordErrors.newPassword && (
-                    <p className="text-red-500 text-sm">{passwordErrors.newPassword}</p>
+                    <p className="text-sm text-red-500">{passwordErrors.newPassword}</p>
                   )}
                 </div>
-
                 <AlertDialogFooter>
                   <Button onClick={handleChangePassword}>Save changes</Button>
                   <Button variant="outline" onClick={() => setIsPasswordDialogOpen(false)}>
@@ -199,52 +171,37 @@ export default function Settings({ user }: UserProps) {
               </AlertDialogContent>
             </AlertDialog>
           </div>
-
-          {/* --- Avatar & Info --- */}
-          <Avatar className="w-20 h-20">
+          <Avatar className="h-20 w-20">
             <AvatarFallback>
               <User className="h-8 w-8" />
             </AvatarFallback>
           </Avatar>
-          <CardTitle className="text-xl font-semibold">
-            {editableUser.username}
-          </CardTitle>
+          <CardTitle className="text-xl font-semibold">{editableUser.username}</CardTitle>
           <Badge variant="secondary">{editableUser.role}</Badge>
         </CardHeader>
-
         <Separator className="my-2" />
-
-        {/* --- Editable User Info Section --- */}
         <CardContent className="space-y-4">
           {(["username", "email", "company"] as const).map((field) => (
-              <div
-                key={field}
-                className="flex justify-between items-center text-sm"
-              >
-                <div className="flex flex-col">
-                  <span className="font-medium text-muted-foreground capitalize">
-                    {field}:
-                  </span>
-
-                  {/* Show Input / Dropdown if editing */}
-                  {editingField === field ? (
+            <div key={field} className="flex items-center justify-between text-sm">
+              <div className="flex flex-col">
+                <span className="text-muted-foreground font-medium capitalize">{field}:</span>
+                {editingField === field ? (
                   field === "company" ? (
                     <>
-                      <Select
-                        onValueChange={(val) => setTempValue(val)}
-                        defaultValue={tempValue}
-                      >
+                      <Select onValueChange={(val) => setTempValue(val)} defaultValue={tempValue}>
                         <SelectTrigger className="mt-1 w-48">
                           <SelectValue placeholder="Select company" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="ASPL">ASPL</SelectItem>
-                          <SelectItem value="PixeVision">PixeVision</SelectItem>
-                          <SelectItem value="ASPL OpenRE">ASPL OpenRE</SelectItem>
+                          {UserCompany.map((company: any) => (
+                            <SelectItem key={company} value={company}>
+                              {company}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                       {userErrors.company && (
-                        <p className="text-red-500 text-xs mt-1">{userErrors.company}</p>
+                        <p className="mt-1 text-xs text-red-500">{userErrors.company}</p>
                       )}
                     </>
                   ) : (
@@ -256,59 +213,46 @@ export default function Settings({ user }: UserProps) {
                         className={`mt-1 w-48 ${userErrors[field] ? "border-red-500" : ""}`}
                       />
                       {userErrors[field] && (
-                        <p className="text-red-500 text-xs mt-1">{userErrors[field]}</p>
+                        <p className="mt-1 text-xs text-red-500">{userErrors[field]}</p>
                       )}
                     </>
                   )
                 ) : (
                   <span>{editableUser[field]}</span>
                 )}
-
-                </div>
-
-                {/* Right side buttons */}
-                {editingField === field ? (
-                  <div className="flex gap-2">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={handleSaveEdit}
-                      className="text-green-600"
-                    >
-                      <Check className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={handleCancelEdit}
-                      className="text-red-600"
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
-                  </div>
-                ) : (
+              </div>
+              {editingField === field ? (
+                <div className="flex gap-2">
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => handleEditClick(field)}
+                    onClick={handleSaveEdit}
+                    className="text-green-600"
                   >
-                    <Pencil className="h-4 w-4 text-muted-foreground" />
+                    <Check className="h-4 w-4" />
                   </Button>
-                )}
-              </div>
-            )
-          )}
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleCancelEdit}
+                    className="text-red-600"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              ) : (
+                <Button variant="ghost" size="icon" onClick={() => handleEditClick(field)}>
+                  <Pencil className="text-muted-foreground h-4 w-4" />
+                </Button>
+              )}
+            </div>
+          ))}
         </CardContent>
       </Card>
-
-      {/* ----- GEMINI API KEY CARD ----- */}
-      <Card className="max-w-lg mx-auto shadow-md rounded-2xl">
+      <Card className="mx-auto max-w-lg rounded-2xl shadow-md">
         <CardHeader>
-          <CardTitle className="text-lg font-semibold">
-            Gemini API Key
-          </CardTitle>
+          <CardTitle className="text-lg font-semibold">Gemini API Key</CardTitle>
         </CardHeader>
-
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="api-key">Enter Gemini API Key</Label>
@@ -321,7 +265,6 @@ export default function Settings({ user }: UserProps) {
             />
           </div>
         </CardContent>
-
         <CardFooter className="flex justify-end">
           <Button onClick={handleSaveApiKey}>Save API Key</Button>
         </CardFooter>

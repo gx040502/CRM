@@ -1,27 +1,25 @@
-import UserDetails from "@/components/user-details";
 import { Header } from "@/components/header";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import UserDetails from "@/components/user-details";
+import { usersData } from "@/data/usersData";
 import { requireAuth } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { usersData } from "@/data/usersData";
 
 export default async function Page({ params }: Readonly<{ params: Promise<{ id: string }> }>) {
-  const currentUser = await requireAuth();
+  const user = await requireAuth();
   const { id } = await params;
 
-  const user = usersData.find((u) => u.id === Number(id));
-  if (!user) redirect("/users");
+  const selectedUser = usersData.find((u) => u.id === Number(id));
+  if (!selectedUser) redirect("/users");
 
   return (
     <SidebarProvider>
-      <AppSidebar user={currentUser} />
+      <AppSidebar user={user} />
       <SidebarInset>
-        <Header title="Users" subTitle={user.name} />
-        <UserDetails user={user} />
+        <Header title="Users" subTitle={selectedUser.name} />
+        <UserDetails selectedUser={selectedUser} />
       </SidebarInset>
     </SidebarProvider>
   );
 }
-
-
