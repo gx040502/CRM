@@ -97,7 +97,7 @@ function Column({
           <CirclePlus />
         </Button>
       </CardHeader>
-      <CardContent className="space-y-2 px-3 pb-4">
+      <CardContent className="space-y-2 px-3">
         {deals.map((deal) => (
           <DraggableDeal key={deal.id} deal={deal} />
         ))}

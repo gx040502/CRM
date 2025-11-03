@@ -16,7 +16,7 @@ import { useRouter } from "next/navigation";
 
 type User = Readonly<{
   id: number;
-  name: string;
+  username: string;
   email: string;
   role: string;
   company: string;
@@ -39,7 +39,7 @@ export default function UserDetails({ selectedUser }: Readonly<{ selectedUser: U
   const totalActiveDealValue = activeDeals.reduce((sum, d) => sum + d.expectedValue, 0);
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card className="shadow-md">
           <CardHeader>
@@ -67,17 +67,16 @@ export default function UserDetails({ selectedUser }: Readonly<{ selectedUser: U
           </CardContent>
         </Card>
       </div>
-      <div className="flex flex-col gap-6 lg:flex-row">
-        <div className="flex-1 space-y-6">
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
           <Card className="shadow-md">
             <CardHeader>
-              <CardTitle>Contacts Created by {selectedUser.name}</CardTitle>
+              <CardTitle>Contacts Created by {selectedUser.username}</CardTitle>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableCaption>A list of your recent contacts.</TableCaption>
                 <TableHeader>
-                  
                   <TableRow>
                     <TableHead>Name</TableHead>
                     <TableHead>Email</TableHead>
@@ -118,7 +117,7 @@ export default function UserDetails({ selectedUser }: Readonly<{ selectedUser: U
           </Card>
           <Card className="shadow-md">
             <CardHeader>
-              <CardTitle>Deals Associated with {selectedUser.name}</CardTitle>
+              <CardTitle>Deals Associated with {selectedUser.username}</CardTitle>
             </CardHeader>
             <CardContent>
               <Table>
@@ -152,7 +151,7 @@ export default function UserDetails({ selectedUser }: Readonly<{ selectedUser: U
             </CardContent>
           </Card>
         </div>
-        <div className="w-full lg:w-80">
+        <div className="lg:col-span-1">
           <Card className="shadow-lg">
             <CardHeader>
               <CardTitle>User Info</CardTitle>
@@ -160,7 +159,7 @@ export default function UserDetails({ selectedUser }: Readonly<{ selectedUser: U
             <CardContent className="space-y-2 text-sm">
               <div className="flex gap-1">
                 <span className="text-muted-foreground font-medium">Name:</span>
-                <span>{selectedUser.name}</span>
+                <span>{selectedUser.username}</span>
               </div>
               <div className="flex gap-1">
                 <span className="text-muted-foreground font-medium">Email:</span>

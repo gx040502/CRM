@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Separator } from "@radix-ui/react-separator";
+import { PlusIcon } from "lucide-react";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -45,7 +46,10 @@ export function Header({
       </div>
       {buttonText && (
         <div className="ml-auto px-4 text-sm">
-          <Button variant="outline">{buttonText}</Button>
+          <Button variant="outline">
+            <PlusIcon className="h-4 w-4" />
+            {buttonText}
+          </Button>
         </div>
       )}
     </header>
