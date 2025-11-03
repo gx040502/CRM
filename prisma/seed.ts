@@ -1,4 +1,6 @@
-import { PrismaClient, UserRole } from "@prisma/client";
+import { UserRole } from "@/generated/prisma/enums";
+import { UserCompany } from "@/types/enums/user-company";
+import { PrismaClient } from "@prisma/client";
 import * as bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
@@ -18,18 +20,20 @@ async function main() {
     where: { email: "admin@sales.com" },
     update: {},
     create: {
-      name: "Admin",
+      username: "Admin",
       email: "admin@sales.com",
       password: hashedPassword,
       role: UserRole.ADMIN,
+      company: UserCompany.ASPL,
     },
   });
 
   console.log("Admin user created:", {
-    name: admin.name,
     id: admin.id,
+    username: admin.username,
     email: admin.email,
     role: admin.role,
+    company: admin.company,
   });
 
   console.log("Seed completed successfully!");

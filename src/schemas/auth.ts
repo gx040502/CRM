@@ -1,7 +1,7 @@
 import z from "zod/v4";
 
 export const loginSchema = z.object({
-  email: z.email("Invalid email address"),
+  username: z.string("Invalid username"),
   password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
