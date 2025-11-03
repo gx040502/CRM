@@ -16,7 +16,7 @@ type Contact = Readonly<{
   createdAt: Date;
   owner: {
     id: number;
-    name: string;
+    username: string;
     email: string;
     role: string;
   };
@@ -27,13 +27,13 @@ export default function ContactDetails({
 }: Readonly<{ selectedContact: Contact }>) {
   return (
     <div className="flex flex-col gap-6 p-6">
-      <Card className="shadow-lg rounded-xl border border-gray-100">
+      <Card className="rounded-xl border border-gray-100 shadow-lg">
         <CardHeader className="border-b border-gray-200">
           <CardTitle className="text-2xl font-semibold">{selectedContact.name}</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-col lg:flex-row gap-8">
-            <div className="flex-1 flex flex-col gap-4 p-6 bg-white-50 rounded-lg">
+          <div className="flex flex-col gap-8 lg:flex-row">
+            <div className="bg-white-50 flex flex-1 flex-col gap-4 rounded-lg p-6">
               <div>
                 <span className="text-muted-foreground text-sm font-medium">Email</span>
                 <p className="text-base font-medium text-blue-600 underline">
@@ -60,7 +60,7 @@ export default function ContactDetails({
               </div>
             </div>
             <Separator orientation="vertical" className="bg-gray-300" />
-            <div className="flex-1 flex flex-col gap-6 p-6 bg-gray-50 border border-gray-200 rounded-lg justify-center">
+            <div className="flex flex-1 flex-col justify-center gap-6 rounded-lg border border-gray-200 bg-gray-50 p-6">
               <div>
                 <span className="text-muted-foreground text-sm font-medium">Status</span>
                 <p className="text-2xl font-bold text-gray-900">
@@ -69,11 +69,13 @@ export default function ContactDetails({
               </div>
               <div>
                 <span className="text-muted-foreground text-sm font-medium">Created Date</span>
-                <p className="text-base font-medium">{selectedContact.createdAt.toLocaleDateString()}</p>
+                <p className="text-base font-medium">
+                  {selectedContact.createdAt.toLocaleDateString()}
+                </p>
               </div>
               <div>
                 <span className="text-muted-foreground text-sm font-medium">Owner</span>
-                <p className="text-base font-medium">{selectedContact.owner.name}</p>
+                <p className="text-base font-medium">{selectedContact.owner.username}</p>
               </div>
             </div>
           </div>

@@ -28,9 +28,9 @@ export default function CompanyDetails({
   const filteredContacts = contactsData.filter((c) => c.company === selectedCompany.name);
 
   return (
-    <div className="flex flex-col gap-6 p-6">
-      <div className="flex flex-col gap-6 lg:flex-row">
-        <div className="flex-1">
+    <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
           <Card className="shadow-md">
             <CardHeader>
               <CardTitle>Contacts</CardTitle>
@@ -75,8 +75,8 @@ export default function CompanyDetails({
             </CardContent>
           </Card>
         </div>
-        <div className="w-full lg:w-80">
-          <Card className="shadow-lg">
+        <div className="lg:col-span-1">
+          <Card>
             <CardHeader>
               <CardTitle>Company Info</CardTitle>
             </CardHeader>
@@ -91,21 +91,28 @@ export default function CompanyDetails({
               </div>
               <div className="flex gap-1">
                 <span className="text-muted-foreground font-medium">Website:</span>
-                <a href={selectedCompany.website} className="text-blue-600 underline">
-                  {selectedCompany.website}
-                </a>
+                {selectedCompany.website ? (
+                  <a
+                    href={selectedCompany.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-600 underline"
+                  >
+                    {selectedCompany.website}
+                  </a>
+                ) : (
+                  <span>-</span>
+                )}
               </div>
               <div className="flex gap-1">
                 <span className="text-muted-foreground font-medium">Address:</span>
-                {selectedCompany.address}
+                <span>{selectedCompany.address || "-"}</span>
               </div>
               <div className="flex gap-1">
                 <span className="text-muted-foreground font-medium">
                   Company Registration Number:
                 </span>
-                <a href={selectedCompany.website} className="text-blue-600 underline">
-                  {selectedCompany.registrationNumber}
-                </a>
+                <span>{selectedCompany.registrationNumber || "-"}</span>
               </div>
             </CardContent>
           </Card>

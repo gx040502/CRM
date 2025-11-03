@@ -46,9 +46,7 @@ export default function Pipeline() {
 
     setContacts((prev) =>
       prev.map((contact) =>
-        contact.id === active.id
-          ? { ...contact, status: over.id as ContactStatus }
-          : contact,
+        contact.id === active.id ? { ...contact, status: over.id as ContactStatus } : contact,
       ),
     );
     setActiveId(null);
@@ -100,7 +98,7 @@ function Column({
           <CirclePlus />
         </Button>
       </CardHeader>
-      <CardContent className="space-y-2 px-3 pb-4">
+      <CardContent className="space-y-2 px-3">
         {contacts.map((contact) => (
           <DraggableContact key={contact.id} contact={contact} />
         ))}

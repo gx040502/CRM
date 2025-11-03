@@ -10,7 +10,7 @@ interface ViewToggleProps {
 
 export function ViewToggle({ view, setView }: Readonly<ViewToggleProps>) {
   return (
-    <div className="mb-4 flex items-center justify-end">
+    <div className="flex items-center justify-end">
       <Button
         variant={view === "card" ? "default" : "outline"}
         size="sm"

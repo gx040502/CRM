@@ -25,7 +25,7 @@ export default function SalesKPI() {
   const totalActiveDealValue = activeDeals.reduce((sum, d) => sum + d.expectedValue, 0);
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card className="shadow-md">
           <CardHeader>

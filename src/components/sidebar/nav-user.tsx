@@ -1,7 +1,4 @@
 "use client";
-import Link from "next/link";
-import { ChevronsUpDown, LogOut, Settings } from "lucide-react";
-
 import { logout } from "@/app/actions/auth";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -19,6 +16,8 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { ChevronsUpDown, LogOut, Settings } from "lucide-react";
+import Link from "next/link";
 
 export function NavUser({
   user,

@@ -17,7 +17,7 @@ export default async function Page({ params }: Readonly<{ params: Promise<{ id: 
     <SidebarProvider>
       <AppSidebar user={user} />
       <SidebarInset>
-        <Header title="Users" subTitle={selectedUser.name} />
+        <Header title="Users" subTitle={selectedUser.username} />
         <UserDetails selectedUser={selectedUser} />
       </SidebarInset>
     </SidebarProvider>
