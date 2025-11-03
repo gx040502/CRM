@@ -44,7 +44,6 @@ export default function SalesKPI() {
             <p className="text-3xl font-semibold">RM {salesTarget.toLocaleString()}</p>
           </CardContent>
         </Card>
-
         <Card className="shadow-md">
           <CardHeader>
             <CardTitle>Total Value of Active Deals</CardTitle>

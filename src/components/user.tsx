@@ -15,7 +15,7 @@ import { usersData } from "@/data/usersData";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button } from "@/components/ui/button"; // ✅ Import Button
+import { Button } from "@/components/ui/button";
 
 export default function UsersPage() {
   const router = useRouter();
@@ -23,7 +23,6 @@ export default function UsersPage() {
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-      {/* 🔍 Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-semibold">Users</h1>
 
@@ -32,14 +31,12 @@ export default function UsersPage() {
           <Button
             variant="default"
             className="h-10"
-            onClick={() => router.push("/users/add")} // ✅ Example route for Add User page
+            onClick={() => router.push("/users/add")} 
           >
             Add User
           </Button>
         </div>
       </div>
-
-      {/* 👤 User List */}
       {view === "card" ? (
         <div className="grid auto-rows-min gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {usersData.length > 0 ? (

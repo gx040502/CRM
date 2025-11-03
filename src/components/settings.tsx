@@ -51,14 +51,12 @@ export default function Settings({ user }: Readonly<UserProps>) {
     email?: string;
     company?: string;
   }>({});
-
   const [editableUser, setEditableUser] = useState(user);
   const [editingField, setEditingField] = useState<null | "username" | "email" | "company">(null);
   const [tempValue, setTempValue] = useState("");
 
   const handleChangePassword = () => {
     const result = changePasswordSchema.safeParse({ oldPassword, newPassword });
-
     if (!result.success) {
       const newErrors: { oldPassword?: string; newPassword?: string } = {};
       result.error.issues.forEach((issue) => {
@@ -68,33 +66,26 @@ export default function Settings({ user }: Readonly<UserProps>) {
       setPasswordErrors(newErrors);
       return;
     }
-
     setPasswordErrors({});
     alert("Password changed successfully (demo).");
-
     setOldPassword("");
     setNewPassword("");
     setIsPasswordDialogOpen(false);
   };
-
   const handleSaveApiKey = () => {
     alert("Gemini API Key saved (demo).");
   };
-
   const handleEditClick = (field: "username" | "email" | "company") => {
     setEditingField(field);
     setTempValue(editableUser[field]);
   };
-
   const handleSaveEdit = () => {
     if (!editingField) return;
-
     const result = userInfoSchema.safeParse({
       username: editingField === "username" ? tempValue : editableUser.username,
       email: editingField === "email" ? tempValue : editableUser.email,
       company: editingField === "company" ? tempValue : editableUser.company,
     });
-
     if (!result.success) {
       const newErrors: { username?: string; email?: string; company?: string } = {};
       result.error.issues.forEach((issue) => {
@@ -104,19 +95,16 @@ export default function Settings({ user }: Readonly<UserProps>) {
       setUserErrors(newErrors);
       return;
     }
-
     setUserErrors({});
     setEditableUser({ ...editableUser, [editingField]: tempValue });
     setEditingField(null);
     alert(`${editingField} updated successfully!`);
   };
-
   const handleCancelEdit = () => {
     setEditingField(null);
     setTempValue("");
     setUserErrors({});
   };
-
   return (
     <div className="space-y-6 p-6">
       <Card className="relative mx-auto max-w-lg rounded-2xl shadow-md">

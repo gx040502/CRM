@@ -24,14 +24,13 @@ export default function CompaniesPage() {
   const [view, setView] = useState<"card" | "table">("card");
   const [search, setSearch] = useState("");
 
-  // Filter companies based on search text
+
   const filteredCompanies = companiesData.filter(
     (company) =>
       company.name.toLowerCase().includes(search.toLowerCase()) ||
       company.industry.toLowerCase().includes(search.toLowerCase()) ||
       company.address.toLowerCase().includes(search.toLowerCase())
   );
-
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -53,7 +52,6 @@ export default function CompaniesPage() {
           <Button variant="default" className="h-10">Add Company</Button>
         </div>
       </div>
-
       {view === "card" ? (
         <div className="grid auto-rows-min gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredCompanies.length > 0 ? (

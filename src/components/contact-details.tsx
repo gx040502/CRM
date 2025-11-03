@@ -2,6 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ContactStatus } from "@prisma/client";
+import { Separator } from "./ui/separator";
 
 type Contact = Readonly<{
   id: number;
@@ -32,7 +33,6 @@ export default function ContactDetails({
         </CardHeader>
         <CardContent>
           <div className="flex flex-col lg:flex-row gap-8">
-            {/* Left Column Box */}
             <div className="flex-1 flex flex-col gap-4 p-6 bg-white-50 rounded-lg">
               <div>
                 <span className="text-muted-foreground text-sm font-medium">Email</span>
@@ -59,11 +59,7 @@ export default function ContactDetails({
                 <p className="text-base font-medium">{selectedContact.location}</p>
               </div>
             </div>
-
-            {/* Divider */}
-            <div className="w-px bg-gray-300"></div>
-
-            {/* Right Column Box */}
+            <Separator orientation="vertical" className="bg-gray-300" />
             <div className="flex-1 flex flex-col gap-6 p-6 bg-gray-50 border border-gray-200 rounded-lg justify-center">
               <div>
                 <span className="text-muted-foreground text-sm font-medium">Status</span>
