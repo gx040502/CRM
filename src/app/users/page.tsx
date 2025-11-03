@@ -1,7 +1,7 @@
-import UsersPage from "@/components/user";
 import { Header } from "@/components/header";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import UsersPage from "@/components/user";
 import { requireAuth } from "@/lib/auth";
 
 export default async function Page() {
@@ -12,7 +12,7 @@ export default async function Page() {
       <AppSidebar user={user} />
       <SidebarInset>
         <Header title="Users" />
-        <UsersPage />  
+        <UsersPage />
       </SidebarInset>
     </SidebarProvider>
   );
