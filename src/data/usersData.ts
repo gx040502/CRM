@@ -13,4 +13,11 @@ export const usersData = [
     role: "Manager",
     company: "PixeVision",
   },
+  {
+    id: 3,
+    name: "Michael Lee",
+    email: "michael.lee@example.com",
+    role: "Developer",
+    company: "TechCorp",
+  },
 ];

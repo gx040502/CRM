@@ -12,13 +12,21 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ViewToggle } from "@/components/view-toggle";
-import { usersData } from "@/data/usersData";
-import { SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { SearchIcon } from "lucide-react";
 
-export default function UsersPage() {
+type User = {
+  id: string;
+  username: string;
+  email: string;
+  role: string;
+  company: string;
+};
+
+export default function UsersClientPage({ usersData }: { usersData: User[] }) {
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [view, setView] = useState<"card" | "table">("card");
@@ -48,12 +56,16 @@ export default function UsersPage() {
         </InputGroup>
         <div className="col-span-1">
           <ViewToggle view={view} setView={setView} />
+          {/* <Button variant="default" onClick={() => router.push("/users/new")}>
+            Add User
+          </Button> */}
         </div>
       </div>
+
       {view === "card" ? (
         <div className="grid auto-rows-min gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredUsers.length > 0 ? (
-            filteredUsers.map((user) => (
+          {usersData.length > 0 ? (
+            usersData.map((user) => (
               <Link key={user.id} href={`/users/${user.id}`}>
                 <Card className="hover:bg-accent/40 cursor-pointer transition">
                   <CardHeader>

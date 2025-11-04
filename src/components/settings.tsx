@@ -106,8 +106,8 @@ export default function Settings({ user }: Readonly<UserProps>) {
     setUserErrors({});
   };
   return (
-    <div className="space-y-6 p-6">
-      <Card className="relative mx-auto max-w-lg rounded-2xl shadow-md">
+    <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+      <Card>
         <CardHeader className="relative flex flex-col items-center space-y-3">
           <div className="absolute top-4 right-4">
             <AlertDialog open={isPasswordDialogOpen} onOpenChange={setIsPasswordDialogOpen}>
@@ -237,7 +237,7 @@ export default function Settings({ user }: Readonly<UserProps>) {
           ))}
         </CardContent>
       </Card>
-      <Card className="mx-auto max-w-lg rounded-2xl shadow-md">
+      <Card >
         <CardHeader>
           <CardTitle className="text-lg font-semibold">Gemini API Key</CardTitle>
         </CardHeader>
