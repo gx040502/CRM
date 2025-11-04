@@ -1,5 +1,6 @@
 "use client";
 
+import { UserListWithoutPassword } from "@/app/actions/user";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import {
@@ -19,20 +20,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-type User = {
-  id: string;
-  username: string;
-  email: string;
-  role: string;
-  company: string;
-};
-
-export default function UsersClientPage({ usersData }: { usersData: User[] }) {
+export default function UserList({ userList }: Readonly<{ userList: UserListWithoutPassword }>) {
   const router = useRouter();
   const viewStore = useViewStore();
   const [search, setSearch] = useState("");
 
-  const filteredUsers = usersData.filter((user) => {
+  const filteredUsers = userList.filter((user) => {
     const searchLower = search.toLowerCase();
     return (
       user.username.toLowerCase().includes(searchLower) ||
@@ -61,8 +54,8 @@ export default function UsersClientPage({ usersData }: { usersData: User[] }) {
       </div>
       {viewStore.view === ViewType.CARD ? (
         <div className="grid auto-rows-min gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {usersData.length > 0 ? (
-            usersData.map((user) => (
+          {filteredUsers.length > 0 ? (
+            filteredUsers.map((user) => (
               <Link key={user.id} href={`/users/${user.id}`}>
                 <Card className="hover:bg-accent/40 cursor-pointer transition">
                   <CardHeader>

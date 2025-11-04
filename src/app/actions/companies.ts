@@ -1,6 +1,5 @@
 "use server";
 
-import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { CompanyFormData, companySchema } from "@/schemas/company";
 import { redirect } from "next/navigation";
@@ -36,8 +35,6 @@ export async function getCompany(id: number) {
 export type CompanyWithContacts = NonNullable<Awaited<ReturnType<typeof getCompany>>>;
 
 export async function createCompany(data: CompanyFormData) {
-  await requireAuth();
-
   const validationResult = companySchema.safeParse(data);
   if (!validationResult.success) {
     const firstError = validationResult.error.issues[0]?.message;

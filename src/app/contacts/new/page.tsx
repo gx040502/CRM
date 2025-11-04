@@ -10,7 +10,7 @@ export default async function Page() {
 
   const companies = await getCompaniesForContactForm();
   const companyOptions = companies.map((company) => ({
-    value: company.id.toString(),
+    value: company.id,
     label: company.name,
   }));
 

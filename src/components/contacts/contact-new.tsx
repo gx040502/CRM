@@ -23,83 +23,43 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { contactSchema } from "@/schemas/contact";
-import { ContactStatus } from "@prisma/client";
+import { ContactFormData, contactSchema } from "@/schemas/contact";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, ChevronsUpDown, Image as ImageIcon, Loader2, Upload, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useState, useTransition } from "react";
 import { useDropzone } from "react-dropzone";
-
-const statusOptions: { value: ContactStatus; label: string }[] = [
-  { value: "NEW", label: "New" },
-  { value: "CONTACTED", label: "Contacted" },
-  { value: "INTERESTED", label: "Interested" },
-  { value: "QUALIFIED", label: "Qualified" },
-  { value: "FOLLOW_UP", label: "Follow Up" },
-  { value: "MEETING_PRESENTATION", label: "Meeting/Presentation" },
-  { value: "DEMO_POC", label: "Demo/POC" },
-  { value: "PROPOSAL_SENT", label: "Proposal Sent" },
-  { value: "NEGOTIATION", label: "Negotiation" },
-  { value: "WON", label: "Won" },
-  { value: "LOST", label: "Lost" },
-  { value: "DELAYED", label: "Delayed" },
-];
+import { useForm } from "react-hook-form";
 
 export default function ContactNew({
   companyOptions,
-}: Readonly<{ companyOptions: { value: string; label: string }[] }>) {
+}: Readonly<{
+  companyOptions: { value: number; label: string }[];
+}>) {
   const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [openCombobox, setOpenCombobox] = useState(false);
-
-  // OCR-related state
   const [uploadedImage, setUploadedImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isProcessingOCR, setIsProcessingOCR] = useState(false);
   const [ocrError, setOcrError] = useState<string | null>(null);
 
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    jobTitle: "",
-    linkedIn: "",
-    companyId: "",
-    location: "",
-    remark: "",
-  });
-
-  const onDrop = useCallback(async (acceptedFiles: File[]) => {
-    if (acceptedFiles.length === 0) return;
-
-    const file = acceptedFiles[0];
-    setUploadedImage(file);
-    setOcrError(null);
-
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setImagePreview(reader.result as string);
-    };
-    reader.readAsDataURL(file);
-
-    await processOCR(file);
-  }, []);
-
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop,
-    accept: {
-      "image/*": [".png", ".jpg", ".jpeg", ".webp"],
+  const form = useForm<ContactFormData>({
+    resolver: zodResolver(contactSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      phone: "",
+      jobTitle: "",
+      linkedIn: "",
+      companyId: undefined,
+      remark: "",
     },
-    maxFiles: 1,
-    multiple: false,
   });
 
   const processOCR = async (file: File) => {
     setIsProcessingOCR(true);
     setOcrError(null);
-
     try {
     } catch (err) {
       console.error("OCR processing error:", err);
@@ -109,48 +69,35 @@ export default function ContactNew({
     }
   };
 
-  // Remove uploaded image
+  const onDrop = useCallback(async (acceptedFiles: File[]) => {
+    if (acceptedFiles.length === 0) return;
+    const file = acceptedFiles[0];
+    setUploadedImage(file);
+    setOcrError(null);
+
+    const reader = new FileReader();
+    reader.onloadend = () => setImagePreview(reader.result as string);
+    reader.readAsDataURL(file);
+
+    await processOCR(file);
+  }, []);
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: { "image/*": [".png", ".jpg", ".jpeg", ".webp"] },
+    maxFiles: 1,
+    multiple: false,
+  });
+
   const handleRemoveImage = () => {
     setUploadedImage(null);
     setImagePreview(null);
     setOcrError(null);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setFieldErrors({});
-
-    const validationResult = contactSchema.safeParse({
-      name: formData.name,
-      email: formData.email,
-      phone: formData.phone || undefined,
-      jobTitle: formData.jobTitle,
-      linkedIn: formData.linkedIn || undefined,
-      companyId: formData.companyId ? parseInt(formData.companyId, 10) : undefined,
-      location: formData.location || undefined,
-      remark: formData.remark || undefined,
-    });
-
-    if (!validationResult.success) {
-      const errorMap: Record<string, string> = {};
-      for (const issue of validationResult.error.issues) {
-        if (issue.path.length > 0) {
-          const key = issue.path[0].toString();
-          if (!errorMap[key]) {
-            errorMap[key] = issue.message;
-          }
-        }
-      }
-      setFieldErrors(errorMap);
-      return;
-    }
-
+  const onSubmit = (data: ContactFormData) => {
     startTransition(async () => {
-      const result = await createContact(validationResult.data);
-      if (result?.error) {
-        setError(result.error);
-      }
+      await createContact(data);
     });
   };
 
@@ -222,10 +169,10 @@ export default function ContactNew({
                   <p>{ocrError}</p>
                 </div>
               )}
-              {!isProcessingOCR && !ocrError && (
+              {!isProcessingOCR && !ocrError && uploadedImage && (
                 <div className="bg-primary/10 text-primary flex items-center gap-2 rounded-md p-3 text-sm">
                   <Check className="h-4 w-4 shrink-0" />
-                  <p>Business card processed successfully. Review the auto-filled details below.</p>
+                  <p>Business card processed successfully. Review the details below.</p>
                 </div>
               )}
             </div>
@@ -237,21 +184,14 @@ export default function ContactNew({
           <CardTitle>Contact Details</CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
             <FieldSet>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <Field>
                   <FieldLabel htmlFor="name">Full Name*</FieldLabel>
                   <FieldContent>
-                    <Input
-                      id="name"
-                      type="text"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      placeholder="Enter contact name"
-                      aria-invalid={!!fieldErrors.name}
-                    />
-                    {fieldErrors.name && <FieldError>{fieldErrors.name}</FieldError>}
+                    <Input id="name" placeholder="Enter contact name" {...form.register("name")} />
+                    <FieldError>{form.formState.errors.name?.message}</FieldError>
                   </FieldContent>
                 </Field>
                 <Field>
@@ -260,12 +200,10 @@ export default function ContactNew({
                     <Input
                       id="email"
                       type="email"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       placeholder="name@company.com"
-                      aria-invalid={!!fieldErrors.email}
+                      {...form.register("email")}
                     />
-                    {fieldErrors.email && <FieldError>{fieldErrors.email}</FieldError>}
+                    <FieldError>{form.formState.errors.email?.message}</FieldError>
                   </FieldContent>
                 </Field>
                 <Field>
@@ -273,13 +211,10 @@ export default function ContactNew({
                   <FieldContent>
                     <Input
                       id="jobTitle"
-                      type="text"
-                      value={formData.jobTitle}
-                      onChange={(e) => setFormData({ ...formData, jobTitle: e.target.value })}
                       placeholder="e.g., Marketing Manager"
-                      aria-invalid={!!fieldErrors.jobTitle}
+                      {...form.register("jobTitle")}
                     />
-                    {fieldErrors.jobTitle && <FieldError>{fieldErrors.jobTitle}</FieldError>}
+                    <FieldError>{form.formState.errors.jobTitle?.message}</FieldError>
                   </FieldContent>
                 </Field>
                 <Field>
@@ -288,28 +223,27 @@ export default function ContactNew({
                     <Input
                       id="phone"
                       type="tel"
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       placeholder="012345678"
-                      aria-invalid={!!fieldErrors.phone}
+                      {...form.register("phone")}
                     />
-                    {fieldErrors.phone && <FieldError>{fieldErrors.phone}</FieldError>}
+                    <FieldError>{form.formState.errors.phone?.message}</FieldError>
                   </FieldContent>
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor="company">Company*</FieldLabel>
+                  <FieldLabel htmlFor="companyId">Company*</FieldLabel>
                   <FieldContent>
                     <Popover open={openCombobox} onOpenChange={setOpenCombobox}>
                       <PopoverTrigger asChild>
                         <Button
+                          type="button"
                           variant="outline"
                           aria-expanded={openCombobox}
-                          aria-invalid={!!fieldErrors.companyId}
                           className="w-full justify-between font-normal"
                         >
-                          {formData.companyId
-                            ? companyOptions.find((company) => company.value === formData.companyId)
-                                ?.label
+                          {form.watch("companyId")
+                            ? companyOptions.find(
+                                (company) => company.value === form.watch("companyId"),
+                              )?.label
                             : "Select company..."}
                           <ChevronsUpDown className="opacity-50" />
                         </Button>
@@ -325,19 +259,15 @@ export default function ContactNew({
                                   key={company.value}
                                   value={company.label}
                                   onSelect={() => {
-                                    setFormData({
-                                      ...formData,
-                                      companyId: company.value,
-                                    });
+                                    form.setValue("companyId", company.value);
                                     setOpenCombobox(false);
                                   }}
-                                  className="cursor-pointer"
                                 >
                                   {company.label}
                                   <Check
                                     className={cn(
                                       "ml-auto h-4 w-4",
-                                      formData.companyId === company.value
+                                      form.watch("companyId") === company.value
                                         ? "opacity-100"
                                         : "opacity-0",
                                     )}
@@ -349,7 +279,7 @@ export default function ContactNew({
                         </Command>
                       </PopoverContent>
                     </Popover>
-                    {fieldErrors.companyId && <FieldError>{fieldErrors.companyId}</FieldError>}
+                    <FieldError>{form.formState.errors.companyId?.message}</FieldError>
                   </FieldContent>
                 </Field>
                 <Field>
@@ -357,13 +287,10 @@ export default function ContactNew({
                   <FieldContent>
                     <Input
                       id="linkedIn"
-                      type="text"
-                      value={formData.linkedIn}
-                      onChange={(e) => setFormData({ ...formData, linkedIn: e.target.value })}
                       placeholder="linkedin.com/in/username"
-                      aria-invalid={!!fieldErrors.linkedIn}
+                      {...form.register("linkedIn")}
                     />
-                    {fieldErrors.linkedIn && <FieldError>{fieldErrors.linkedIn}</FieldError>}
+                    <FieldError>{form.formState.errors.linkedIn?.message}</FieldError>
                   </FieldContent>
                 </Field>
               </div>
@@ -373,20 +300,13 @@ export default function ContactNew({
                 <FieldContent>
                   <Textarea
                     id="remark"
-                    value={formData.remark}
-                    onChange={(e) => setFormData({ ...formData, remark: e.target.value })}
-                    placeholder="Add any additional notes or remarks..."
                     rows={4}
-                    aria-invalid={!!fieldErrors.remark}
+                    placeholder="Add any additional notes or remarks..."
+                    {...form.register("remark")}
                   />
-                  {fieldErrors.remark && <FieldError>{fieldErrors.remark}</FieldError>}
+                  <FieldError>{form.formState.errors.remark?.message}</FieldError>
                 </FieldContent>
               </Field>
-              {error && (
-                <div className="bg-destructive/10 text-destructive mt-4 rounded-md p-3 text-sm">
-                  {error}
-                </div>
-              )}
               <div className="mt-4 flex gap-3">
                 <Button type="submit" disabled={isPending}>
                   {isPending ? "Creating..." : "Create Contact"}

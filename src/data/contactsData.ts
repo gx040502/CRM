@@ -1,4 +1,3 @@
-import { ContactStatus } from "@prisma/client";
 import { usersData } from "./usersData";
 
 export const contactsData = [
@@ -9,8 +8,6 @@ export const contactsData = [
     phone: "+60 12-345 6789",
     jobTitle: "Marketing Manager",
     company: "ASPL",
-    status: ContactStatus.CONTACTED,
-    location: "Kuala Lumpur",
     createdAt: new Date("2025-10-10"),
     owner: usersData[0],
   },
@@ -21,8 +18,6 @@ export const contactsData = [
     phone: "+60 11-987 6543",
     jobTitle: "Software Engineer",
     company: "PixeVision",
-    status: ContactStatus.INTERESTED,
-    location: "Penang",
     createdAt: new Date("2025-10-25"),
     owner: usersData[1],
   },
@@ -33,8 +28,6 @@ export const contactsData = [
     phone: "+60 16-555 8888",
     jobTitle: "Sales Executive",
     company: "OpenRE",
-    status: ContactStatus.INTERESTED,
-    location: "Johor Bahru",
     createdAt: new Date("2025-09-20"),
     owner: usersData[0],
   },
@@ -45,8 +38,6 @@ export const contactsData = [
     phone: "+60 19-444 3333",
     jobTitle: "Product Designer",
     company: "ASPL",
-    status: ContactStatus.NEW,
-    location: "Selangor",
     createdAt: new Date("2025-08-05"),
     owner: usersData[0],
   },
@@ -57,8 +48,6 @@ export const contactsData = [
     phone: "+60 10-222 1111",
     jobTitle: "Account Executive",
     company: "PixeVision",
-    status: ContactStatus.FOLLOW_UP,
-    location: "Kedah",
     createdAt: new Date("2025-10-01"),
     owner: usersData[1],
   },

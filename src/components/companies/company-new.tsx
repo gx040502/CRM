@@ -1,60 +1,33 @@
 "use client";
 
 import { createCompany } from "@/app/actions/companies";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldContent, FieldError, FieldLabel, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { companySchema } from "@/schemas/company";
+import { CompanyFormData, companySchema } from "@/schemas/company"; // your Zod schema for company
+import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useTransition } from "react";
+import { useForm } from "react-hook-form";
+import { Button } from "../ui/button";
 
 export default function CompanyNew() {
   const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-
-  const [formData, setFormData] = useState({
-    name: "",
-    industry: "",
-    website: "",
-    address: "",
-    registrationNumber: "",
+  const form = useForm<CompanyFormData>({
+    resolver: zodResolver(companySchema),
+    defaultValues: {
+      name: "",
+      registrationNumber: "",
+      industry: "",
+      website: "",
+      address: "",
+    },
   });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setFieldErrors({});
-
-    const validationResult = companySchema.safeParse({
-      name: formData.name,
-      industry: formData.industry,
-      website: formData.website || undefined,
-      address: formData.address || undefined,
-      registrationNumber: formData.registrationNumber || undefined,
-    });
-
-    if (!validationResult.success) {
-      const errorMap: Record<string, string> = {};
-      for (const issue of validationResult.error.issues) {
-        if (issue.path.length > 0) {
-          const key = issue.path[0].toString();
-          if (!errorMap[key]) {
-            errorMap[key] = issue.message;
-          }
-        }
-      }
-      setFieldErrors(errorMap);
-      return;
-    }
-
+  const onSubmit = (data: CompanyFormData) => {
     startTransition(async () => {
-      const result = await createCompany(validationResult.data);
-      if (result?.error) {
-        setError(result.error);
-      }
+      await createCompany(data);
     });
   };
 
@@ -65,21 +38,14 @@ export default function CompanyNew() {
           <CardTitle>Company Details</CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
             <FieldSet>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <Field>
                   <FieldLabel htmlFor="name">Company Name*</FieldLabel>
                   <FieldContent>
-                    <Input
-                      id="name"
-                      type="text"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      placeholder="Enter company name"
-                      aria-invalid={!!fieldErrors.name}
-                    />
-                    {fieldErrors.name && <FieldError>{fieldErrors.name}</FieldError>}
+                    <Input id="name" placeholder="Enter company name" {...form.register("name")} />
+                    <FieldError>{form.formState.errors.name?.message}</FieldError>
                   </FieldContent>
                 </Field>
                 <Field>
@@ -87,17 +53,10 @@ export default function CompanyNew() {
                   <FieldContent>
                     <Input
                       id="registrationNumber"
-                      type="text"
-                      value={formData.registrationNumber}
-                      onChange={(e) =>
-                        setFormData({ ...formData, registrationNumber: e.target.value })
-                      }
                       placeholder="e.g. 12345678"
-                      aria-invalid={!!fieldErrors.registrationNumber}
+                      {...form.register("registrationNumber")}
                     />
-                    {fieldErrors.registrationNumber && (
-                      <FieldError>{fieldErrors.registrationNumber}</FieldError>
-                    )}
+                    <FieldError>{form.formState.errors.registrationNumber?.message}</FieldError>
                   </FieldContent>
                 </Field>
                 <Field>
@@ -105,13 +64,10 @@ export default function CompanyNew() {
                   <FieldContent>
                     <Input
                       id="industry"
-                      type="text"
-                      value={formData.industry}
-                      onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
                       placeholder="e.g. Technology, Finance, Healthcare"
-                      aria-invalid={!!fieldErrors.industry}
+                      {...form.register("industry")}
                     />
-                    {fieldErrors.industry && <FieldError>{fieldErrors.industry}</FieldError>}
+                    <FieldError>{form.formState.errors.industry?.message}</FieldError>
                   </FieldContent>
                 </Field>
                 <Field>
@@ -119,13 +75,10 @@ export default function CompanyNew() {
                   <FieldContent>
                     <Input
                       id="website"
-                      type="text"
-                      value={formData.website}
-                      onChange={(e) => setFormData({ ...formData, website: e.target.value })}
                       placeholder="https://example.com"
-                      aria-invalid={!!fieldErrors.website}
+                      {...form.register("website")}
                     />
-                    {fieldErrors.website && <FieldError>{fieldErrors.website}</FieldError>}
+                    <FieldError>{form.formState.errors.website?.message}</FieldError>
                   </FieldContent>
                 </Field>
               </div>
@@ -134,20 +87,13 @@ export default function CompanyNew() {
                 <FieldContent>
                   <Textarea
                     id="address"
-                    value={formData.address}
-                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                     placeholder="Enter full company address..."
                     rows={4}
-                    aria-invalid={!!fieldErrors.address}
+                    {...form.register("address")}
                   />
-                  {fieldErrors.address && <FieldError>{fieldErrors.address}</FieldError>}
+                  <FieldError>{form.formState.errors.address?.message}</FieldError>
                 </FieldContent>
               </Field>
-              {error && (
-                <div className="bg-destructive/10 text-destructive mt-4 rounded-md p-3 text-sm">
-                  {error}
-                </div>
-              )}
               <div className="mt-4 flex gap-3">
                 <Button type="submit" disabled={isPending}>
                   {isPending ? "Creating..." : "Create Company"}

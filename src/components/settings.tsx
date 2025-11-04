@@ -1,4 +1,5 @@
 "use client";
+import { UserWithoutPassword } from "@/app/actions/user";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -22,22 +23,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { changePasswordSchema, userInfoSchema } from "@/schemas/settings-schema";
-import { UserCompany } from "@prisma/client";
+import { UserCompany } from "@/lib/types/prisma";
+import { changePasswordSchema, userInfoSchema } from "@/schemas/settings";
 import { Check, KeyRound, Pencil, User, X } from "lucide-react";
 import { useState } from "react";
 
-interface UserProps {
-  user: {
-    id: string;
-    username: string;
-    email: string;
-    role: string;
-    company: string;
-  };
-}
-
-export default function Settings({ user }: Readonly<UserProps>) {
+export default function Settings({ user }: Readonly<{ user: UserWithoutPassword }>) {
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [apiKey, setApiKey] = useState("");
@@ -237,7 +228,7 @@ export default function Settings({ user }: Readonly<UserProps>) {
           ))}
         </CardContent>
       </Card>
-      <Card >
+      <Card>
         <CardHeader>
           <CardTitle className="text-lg font-semibold">Gemini API Key</CardTitle>
         </CardHeader>
