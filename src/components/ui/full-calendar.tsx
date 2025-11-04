@@ -114,16 +114,7 @@ const Calendar = ({
   const [view, setView] = useState<View>(_defaultMode);
   const [date, setDate] = useState(defaultDate);
   const [events, setEvents] = useState<CalendarEvent[]>(defaultEvents);
-  const [today, setToday] = useState<Date | null>(null);
-
-  useEffect(() => {
-    setToday(new Date());
-  }, []);
-
-  const changeView = (view: View) => {
-    setView(view);
-    onChangeView?.(view);
-  };
+  const [today, setToday] = useState<Date>(new Date());
 
   return (
     <Context.Provider
@@ -523,11 +514,7 @@ const CalendarCurrentDate = () => {
 };
 
 const TimeTable = () => {
-  const [now, setNow] = useState<Date | null>(null);
-
-  useEffect(() => {
-    setNow(new Date());
-  }, []);
+  const [now] = useState<Date>(new Date());
 
   return (
     <div className="w-12 pr-2">
