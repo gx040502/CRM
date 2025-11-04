@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/table";
 import { ViewToggle } from "@/components/view-toggle";
 import { usersData } from "@/data/usersData";
+import { useViewStore } from "@/stores/view-store";
+import { ViewType } from "@/types/enums/view-type";
 import { SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -20,8 +22,8 @@ import { useState } from "react";
 
 export default function UsersPage() {
   const router = useRouter();
+  const viewStore = useViewStore();
   const [search, setSearch] = useState("");
-  const [view, setView] = useState<"card" | "table">("card");
 
   const filteredUsers = usersData.filter((user) => {
     const searchLower = search.toLowerCase();
@@ -47,10 +49,10 @@ export default function UsersPage() {
           </InputGroupAddon>
         </InputGroup>
         <div className="col-span-1">
-          <ViewToggle view={view} setView={setView} />
+          <ViewToggle />
         </div>
       </div>
-      {view === "card" ? (
+      {viewStore.view === ViewType.CARD ? (
         <div className="grid auto-rows-min gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredUsers.length > 0 ? (
             filteredUsers.map((user) => (
