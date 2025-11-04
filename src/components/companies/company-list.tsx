@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import {
@@ -12,23 +13,25 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ViewToggle } from "@/components/view-toggle";
-import { companiesData } from "@/data/companiesData";
-import { SearchIcon } from "lucide-react";
+import type { Company } from "@/lib/types/prisma";
+import { useViewStore } from "@/stores/view-store";
+import { ViewType } from "@/types/enums/view-type";
+import { SearchIcon, Share } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export default function CompaniesPage() {
+export default function CompanyList({ companyList }: Readonly<{ companyList: Company[] }>) {
   const router = useRouter();
-  const [view, setView] = useState<"card" | "table">("card");
+  const viewStore = useViewStore();
   const [search, setSearch] = useState("");
 
-  const filteredCompanies = companiesData.filter(
+  const filteredCompanies = companyList.filter(
     (company) =>
       company.name.toLowerCase().includes(search.toLowerCase()) ||
-      company.industry.toLowerCase().includes(search.toLowerCase()) ||
-      company.address.toLowerCase().includes(search.toLowerCase()),
+      company.industry?.toLowerCase().includes(search.toLowerCase()),
   );
+
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
       <div className="grid auto-rows-min gap-4 md:grid-cols-3">
@@ -42,11 +45,15 @@ export default function CompaniesPage() {
             <SearchIcon className="h-4 w-4" />
           </InputGroupAddon>
         </InputGroup>
-        <div className="col-span-1">
-          <ViewToggle view={view} setView={setView} />
+        <div className="col-span-1 flex items-center justify-between">
+          <Button variant="outline">
+            <Share className="mr-2 h-4 w-4" />
+            Export
+          </Button>
+          <ViewToggle />
         </div>
       </div>
-      {view === "card" ? (
+      {viewStore.view === ViewType.CARD ? (
         <div className="grid auto-rows-min gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredCompanies.length > 0 ? (
             filteredCompanies.map((company) => (

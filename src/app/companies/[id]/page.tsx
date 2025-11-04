@@ -1,8 +1,8 @@
-import CompanyDetails from "@/components/company-details";
+import { getCompany } from "@/app/actions/companies";
+import CompanyDetails from "@/components/companies/company-details";
 import { Header } from "@/components/header";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { companiesData } from "@/data/companiesData";
 import { requireAuth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 
@@ -10,15 +10,15 @@ export default async function Page({ params }: Readonly<{ params: Promise<{ id: 
   const user = await requireAuth();
   const { id } = await params;
 
-  const selectedCompany = companiesData.find((c) => c.id === Number(id));
-  if (!selectedCompany) redirect("/companies");
+  const company = await getCompany(Number(id));
+  if (!company) redirect("/companies");
 
   return (
     <SidebarProvider>
       <AppSidebar user={user} />
       <SidebarInset>
-        <Header title="Companies" subTitle={selectedCompany.name} />
-        <CompanyDetails selectedCompany={selectedCompany} />
+        <Header title="Companies" subTitle={company.name} />
+        <CompanyDetails company={company} />
       </SidebarInset>
     </SidebarProvider>
   );
