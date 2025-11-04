@@ -12,7 +12,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ViewToggle } from "@/components/view-toggle";
-import { usersData } from "@/data/usersData";
 import { useViewStore } from "@/stores/view-store";
 import { ViewType } from "@/types/enums/view-type";
 import { SearchIcon } from "lucide-react";
@@ -20,7 +19,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export default function UsersPage() {
+type User = {
+  id: string;
+  username: string;
+  email: string;
+  role: string;
+  company: string;
+};
+
+export default function UsersClientPage({ usersData }: { usersData: User[] }) {
   const router = useRouter();
   const viewStore = useViewStore();
   const [search, setSearch] = useState("");
@@ -54,8 +61,8 @@ export default function UsersPage() {
       </div>
       {viewStore.view === ViewType.CARD ? (
         <div className="grid auto-rows-min gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredUsers.length > 0 ? (
-            filteredUsers.map((user) => (
+          {usersData.length > 0 ? (
+            usersData.map((user) => (
               <Link key={user.id} href={`/users/${user.id}`}>
                 <Card className="hover:bg-accent/40 cursor-pointer transition">
                   <CardHeader>

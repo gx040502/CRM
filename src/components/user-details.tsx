@@ -15,25 +15,29 @@ import { dealsData } from "@/data/dealsData";
 import { useRouter } from "next/navigation";
 
 type User = Readonly<{
-  id: number;
+  id: string;
   username: string;
   email: string;
   role: string;
   company: string;
+  createdAt: Date;
+  updatedAt: Date;
 }>;
 
 export default function UserDetails({ selectedUser }: Readonly<{ selectedUser: User }>) {
   const router = useRouter();
-  const userContacts = contactsData.filter((c) => c.owner.id === selectedUser.id);
-  const userDeals = dealsData.filter((d) => d.users.some((u) => u.id === selectedUser.id));
-
+  const userContacts = contactsData.filter(
+    (c) => String(c.owner.id) === String(selectedUser.id)
+  );
+  const userDeals = dealsData.filter(
+    (d) => d.users.some((u) => String(u.id) === String(selectedUser.id))
+  );
   const totalContacts = userContacts.length;
   const currentMonth = new Date().getMonth();
   const contactsThisMonth = userContacts.filter(
     (c) => c.createdAt.getMonth() === currentMonth,
   ).length;
-
-  const salesTarget = 50000; // fixed target, you can make it dynamic later
+  const salesTarget = 50000; 
   const today = new Date();
   const activeDeals = userDeals.filter((d) => d.closeDate > today);
   const totalActiveDealValue = activeDeals.reduce((sum, d) => sum + d.expectedValue, 0);

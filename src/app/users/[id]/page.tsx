@@ -2,15 +2,18 @@ import { Header } from "@/components/header";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import UserDetails from "@/components/user-details";
-import { usersData } from "@/data/usersData";
 import { requireAuth } from "@/lib/auth";
+import prisma from "@/lib/prisma";
 import { redirect } from "next/navigation";
 
-export default async function Page({ params }: Readonly<{ params: Promise<{ id: string }> }>) {
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireAuth();
   const { id } = await params;
 
-  const selectedUser = usersData.find((u) => u.id === Number(id));
+  const selectedUser = await prisma.user.findUnique({
+    where: { id },
+  });
+
   if (!selectedUser) redirect("/users");
 
   return (
@@ -23,3 +26,4 @@ export default async function Page({ params }: Readonly<{ params: Promise<{ id: 
     </SidebarProvider>
   );
 }
+
