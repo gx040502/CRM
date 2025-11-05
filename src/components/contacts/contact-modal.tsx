@@ -2,12 +2,12 @@
 
 import { createCompany } from "@/app/actions/companies";
 import {
+  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
 import { FieldSet } from "@/components/ui/field";
 import { FormInput, FormTextarea } from "@/lib/form-utils";
 import { CompanyFormData, companySchema } from "@/schemas/company";
@@ -97,9 +97,9 @@ export function ContactModal({
               </div>
             )}
             <div className="mt-4 flex gap-3">
-              <Button type="submit" disabled={isPending}>
+              <AlertDialogAction type="submit" disabled={isPending}>
                 {isPending ? "Creating..." : "Create Company"}
-              </Button>
+              </AlertDialogAction>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
             </div>
           </FieldSet>

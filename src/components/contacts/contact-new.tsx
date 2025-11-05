@@ -13,7 +13,14 @@ import { ContactFormData, contactSchema } from "@/schemas/contact";
 import { OCRStatus } from "@/types/enums/ocr-status";
 import { CompanyDetails } from "@/types/ocr";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2Icon, Image as ImageIcon, Loader2, Upload, X } from "lucide-react";
+import {
+  CheckCircle2Icon,
+  CircleAlert,
+  Image as ImageIcon,
+  Loader2,
+  Upload,
+  X,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useState, useTransition } from "react";
@@ -161,18 +168,28 @@ export default function ContactNew({
                     </div>
                   )}
                   {ocrStatus === OCRStatus.DONE_NO_COMPANY && (
-                    <Alert variant="destructive">
-                      <CheckCircle2Icon />
-                      <AlertTitle>Company not found</AlertTitle>
-                      <AlertDescription className="gap-2">
-                        Please click below to create the company first.
-                        <AlertDialogTrigger asChild>
-                          <Button variant="destructive" className="w-full">
-                            Create company
-                          </Button>
-                        </AlertDialogTrigger>
-                      </AlertDescription>
-                    </Alert>
+                    <>
+                      <Alert variant="destructive">
+                        <CircleAlert />
+                        <AlertTitle>Company not found</AlertTitle>
+                        <AlertDescription className="gap-2">
+                          Please click below to create the company first.
+                          <AlertDialogTrigger asChild>
+                            <Button variant="destructive" className="w-full">
+                              Create company
+                            </Button>
+                          </AlertDialogTrigger>
+                        </AlertDescription>
+                      </Alert>
+                      <Alert>
+                        <CheckCircle2Icon />
+                        <AlertTitle>Some text were extracted successfully</AlertTitle>
+                        <AlertDescription>
+                          Please confirm the below details are correct and manual key in any missing
+                          fields.
+                        </AlertDescription>
+                      </Alert>
+                    </>
                   )}
                   {ocrStatus === OCRStatus.DONE_WITH_COMPANY && (
                     <Alert>
