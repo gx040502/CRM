@@ -1,9 +1,9 @@
 "use client";
-
+import type { DealListWithContact } from "@/app/actions/deals";
+import { updateDealStage } from "@/app/actions/deals";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { contactsData } from "@/data/contactsData";
 import {
   closestCorners,
   DndContext,
@@ -16,44 +16,38 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { ContactStatus } from "@prisma/client";
-import { CirclePlus } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import type { Deal } from "@/lib/types/prisma";
 
-const CONTACT_STATUSES = Object.values(ContactStatus);
+const DEAL_STAGES = Object.values(ContactStatus);
+type DealWithContact = DealListWithContact[number]; // ✅ one deal from the array
 
-interface Contact {
-  id: number;
-  name: string;
-  email: string;
-  phone: string;
-  jobTitle: string;
-  company: string;
-  status: ContactStatus;
-  location: string;
-  createdAt: Date;
-  owner: any;
-}
 
-export default function Pipeline() {
-  const [contacts, setContacts] = useState<Contact[]>(contactsData);
+export default function CompanyList({ dealList }: Readonly<{ dealList: DealListWithContact }>) {
+  const [deals, setDeals] = useState(dealList);
   const [activeId, setActiveId] = useState<number | null>(null);
-
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
-
-  const onDragEnd = (event: DragEndEvent) => {
+  
+  const onDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over) return;
+    const dealId = active.id as number;
+    const newStage = over.id as ContactStatus;
 
-    setContacts((prev) =>
-      prev.map((contact) =>
-        contact.id === active.id ? { ...contact, status: over.id as ContactStatus } : contact,
-      ),
+    setDeals((prev) =>
+      prev.map((deal) => (deal.id === dealId ? { ...deal, stage: newStage } : deal)),
     );
     setActiveId(null);
+    try {
+      await updateDealStage(dealId, newStage);
+    } catch (err) {
+      console.error("Error saving stage:", err);
+    }
   };
 
-  const activeContact = contacts.find((c) => c.id === activeId);
-
+  const activeDeal = deals.find((d) => d.id === activeId);
   return (
     <DndContext
       sensors={sensors}
@@ -62,16 +56,17 @@ export default function Pipeline() {
       onDragEnd={onDragEnd}
     >
       <div className="flex items-start gap-4 p-4">
-        {CONTACT_STATUSES.map((status) => (
+        {DEAL_STAGES.map((stage) => (
           <Column
-            key={status}
-            id={status}
-            title={status.replace(/_/g, " ")}
-            contacts={contacts.filter((c) => c.status === status)}
+            key={stage}
+            id={stage}
+            title={stage.replace(/_/g, " ")}
+            deals={deals.filter((d) => d.stage === stage)}
           />
         ))}
       </div>
-      <DragOverlay>{activeContact && <ContactCard contact={activeContact} />}</DragOverlay>
+
+      <DragOverlay>{activeDeal && <DealCard deal={activeDeal} />}</DragOverlay>
     </DndContext>
   );
 }
@@ -79,11 +74,11 @@ export default function Pipeline() {
 function Column({
   id,
   title,
-  contacts,
+  deals,
 }: Readonly<{
   id: ContactStatus;
   title: string;
-  contacts: Contact[];
+  deals: DealWithContact[];
 }>) {
   const { setNodeRef } = useDroppable({ id });
 
@@ -92,26 +87,24 @@ function Column({
       <CardHeader className="flex items-center justify-between px-3">
         <CardTitle className="flex items-center gap-2 text-sm font-bold">
           {title}
-          <Badge variant="outline">{contacts.length}</Badge>
+          <Badge variant="outline">{deals.length}</Badge>
         </CardTitle>
-        <Button size="icon" variant="ghost">
-          <CirclePlus />
-        </Button>
+        <Button size="icon" variant="ghost"></Button>
       </CardHeader>
+
       <CardContent className="space-y-2 px-3">
-        {contacts.map((contact) => (
-          <DraggableContact key={contact.id} contact={contact} />
+        {deals.map((deal) => (
+          <DraggableDeal key={deal.id} deal={deal} />
         ))}
       </CardContent>
     </Card>
   );
 }
 
-function DraggableContact({ contact }: Readonly<{ contact: Contact }>) {
+function DraggableDeal({ deal }: Readonly<{ deal: DealWithContact }>) {
   const { setNodeRef, listeners, attributes, transform, isDragging } = useDraggable({
-    id: contact.id,
+    id: deal.id,
   });
-
   return (
     <div
       ref={setNodeRef}
@@ -122,22 +115,25 @@ function DraggableContact({ contact }: Readonly<{ contact: Contact }>) {
       {...listeners}
       {...attributes}
     >
-      <ContactCard contact={contact} />
+      <DealCard deal={deal} />
     </div>
   );
 }
 
-function ContactCard({ contact }: Readonly<{ contact: Contact }>) {
+function DealCard({ deal }: Readonly<{ deal: DealWithContact }>) {
+  const router = useRouter();
+
   return (
-    <Card className="cursor-grab border shadow-none active:cursor-grabbing">
-      <CardContent className="space-y-1 p-3">
-        <h4 className="text-sm font-semibold">{contact.name}</h4>
-        <div className="text-muted-foreground space-y-0.5 text-xs">
-          <div className="font-medium">{contact.jobTitle}</div>
-          <div>{contact.company}</div>
-          <div className="text-[10px]">{contact.location}</div>
-        </div>
-      </CardContent>
-    </Card>
+    <Link href={`/deals/${deal.id}`}>
+      <Card className="cursor-grab border shadow-none active:cursor-grabbing">
+        <CardContent className="space-y-1 p-3">
+          <h4 className="text-sm font-semibold">{deal.name}</h4>
+          <div className="text-muted-foreground space-y-0.5 text-xs">
+            <div className="font-medium">Contact: {deal.contact?.name ?? "N/A"}</div>
+            <div>Expected: ${deal.expectedValue ?? 0}</div>
+          </div>
+        </CardContent>
+      </Card>
+    </Link>
   );
 }
