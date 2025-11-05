@@ -1,15 +1,15 @@
 "use client";
 
 import { createCompany } from "@/app/actions/companies";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldSet } from "@/components/ui/field";
 import { FormInput, FormTextarea } from "@/lib/form-utils";
-import { CompanyFormData, companySchema } from "@/schemas/company"; // your Zod schema for company
+import { CompanyFormData, companySchema } from "@/schemas/company";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useTransition } from "react";
 import { useForm } from "react-hook-form";
-import { Button } from "../ui/button";
 
 export default function CompanyNew() {
   const [isPending, startTransition] = useTransition();

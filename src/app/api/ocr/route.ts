@@ -46,6 +46,23 @@ export async function POST(req: NextRequest) {
 
     const extracted = JSON.parse(text);
 
+    const hasRegistrationNumber = Boolean(extracted.companyRegistrationNumber);
+    const existingCompany = hasRegistrationNumber
+      ? await prisma.company.findUnique({
+          where: { registrationNumber: extracted.companyRegistrationNumber },
+          select: { id: true, name: true },
+        })
+      : null;
+
+    const companyId = existingCompany?.id ?? null;
+    const companyDetails = {
+      name: extracted.companyName ?? "",
+      registrationNumber: extracted.companyRegistrationNumber ?? "",
+      industry: extracted.industry ?? "",
+      website: extracted.website ?? "",
+      address: extracted.address ?? "",
+    };
+
     return NextResponse.json({
       success: true,
       data: {
@@ -53,8 +70,9 @@ export async function POST(req: NextRequest) {
         email: extracted.email ?? "",
         phone: extracted.phone ?? "",
         jobTitle: extracted.jobTitle ?? "",
-        company: extracted.company ?? "",
         linkedIn: extracted.linkedIn ?? "",
+        companyId,
+        companyDetails,
       },
     });
   } catch (error) {

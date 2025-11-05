@@ -1,6 +1,8 @@
 "use client";
 
 import { createContact } from "@/app/actions/contacts";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldSeparator, FieldSet } from "@/components/ui/field";
@@ -9,16 +11,18 @@ import { ocrBusinessCard } from "@/lib/ocr-business-card";
 import { cn } from "@/lib/utils";
 import { ContactFormData, contactSchema } from "@/schemas/contact";
 import { OCRStatus } from "@/types/enums/ocr-status";
+import { CompanyDetails } from "@/types/ocr";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Image as ImageIcon, Loader2, Upload, X } from "lucide-react";
+import { CheckCircle2Icon, Image as ImageIcon, Loader2, Upload, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useState, useTransition } from "react";
 import { useDropzone } from "react-dropzone";
 import { useForm } from "react-hook-form";
+import { ContactModal } from "./contact-modal";
 
 export default function ContactNew({
-  companyOptions,
+  companyOptions: initialCompanyOptions,
 }: Readonly<{
   companyOptions: { value: number; label: string }[];
 }>) {
@@ -27,6 +31,8 @@ export default function ContactNew({
   const [file, setFile] = useState<File | null>(null);
   const [ocrStatus, setOcrStatus] = useState<OCRStatus>(OCRStatus.IDLE);
   const [ocrMessage, setOcrMessage] = useState("");
+  const [companyData, setCompanyData] = useState<CompanyDetails>(null);
+  const [companyOptions, setCompanyOptions] = useState(initialCompanyOptions);
 
   const form = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
@@ -52,7 +58,7 @@ export default function ContactNew({
       return;
     }
 
-    const { name, email, phone, jobTitle, linkedIn, company } = result.data || {};
+    const { name, email, phone, jobTitle, linkedIn, companyId, companyDetails } = result.data || {};
 
     form.setValue("name", name || "");
     form.setValue("email", email || "");
@@ -60,14 +66,24 @@ export default function ContactNew({
     form.setValue("jobTitle", jobTitle || "");
     form.setValue("linkedIn", linkedIn || "");
 
-    if (company) {
-      const match = companyOptions.find((c) =>
-        c.label.toLowerCase().includes(company.toLowerCase()),
-      );
-      if (match) form.setValue("companyId", match.value);
+    if (companyId) {
+      form.setValue("companyId", companyId);
+      setOcrStatus(OCRStatus.DONE_WITH_COMPANY);
+      return;
     }
 
-    setOcrStatus(OCRStatus.DONE);
+    setOcrStatus(OCRStatus.DONE_NO_COMPANY);
+    setCompanyData(
+      companyDetails
+        ? {
+            name: companyDetails.name,
+            registrationNumber: companyDetails.registrationNumber,
+            industry: companyDetails.industry,
+            website: companyDetails.website,
+            address: companyDetails.address,
+          }
+        : null,
+    );
   };
 
   const onDrop = useCallback((files: File[]) => {
@@ -98,136 +114,166 @@ export default function ContactNew({
       await createContact(data);
     });
 
+  const handleCompanyCreated = (company: { id: number; name: string }) => {
+    setCompanyOptions((prev) => [...prev, { value: company.id, label: company.name }]);
+    form.setValue("companyId", company.id);
+    setOcrStatus(OCRStatus.DONE_WITH_COMPANY);
+  };
+
   return (
-    <div className="flex flex-col gap-4 p-4 pt-0">
-      <Card>
-        <CardHeader>
-          <CardTitle>Card OCR Processing</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {!preview ? (
-            <div
-              {...getRootProps()}
-              className={cn(
-                "cursor-pointer rounded-lg border-2 border-dashed p-8 text-center transition-colors",
-                isDragActive
-                  ? "border-primary bg-primary/5"
-                  : "border-muted-foreground/25 hover:border-primary/50 hover:bg-accent/50",
-              )}
-            >
-              <input {...getInputProps()} />
-              <Upload className="text-primary mx-auto mb-3 h-8 w-8" />
-              <p>Upload Business Card</p>
-              <p className="text-muted-foreground text-xs">PNG, JPG, JPEG, WEBP</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-6">
-              <Image
-                src={preview}
-                alt="Preview"
-                width={300}
-                height={200}
-                className="bg-muted w-full rounded-lg border object-contain"
-              />
-              <div className="flex flex-col gap-3">
-                <Button variant="outline" onClick={removeImage}>
-                  <X className="mr-2 h-4 w-4" /> Remove
-                </Button>
-                <Button onClick={processOCR} disabled={ocrStatus === OCRStatus.PROCESSING}>
-                  {ocrStatus === OCRStatus.PROCESSING ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing...
-                    </>
-                  ) : (
-                    <>
-                      <ImageIcon className="mr-2 h-4 w-4" /> Extract Text
-                    </>
+    <AlertDialog>
+      <div className="flex flex-col gap-4 p-4 pt-0">
+        <Card>
+          <CardHeader>
+            <CardTitle>Card OCR Processing</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {preview ? (
+              <div className="grid grid-cols-2 gap-6">
+                <Image
+                  src={preview}
+                  alt="Preview"
+                  width={300}
+                  height={200}
+                  className="bg-muted w-full rounded-lg border object-contain"
+                />
+                <div className="flex flex-col gap-3">
+                  <Button variant="outline" onClick={removeImage}>
+                    <X className="h-4 w-4" />
+                    Remove
+                  </Button>
+                  <Button onClick={processOCR} disabled={ocrStatus === OCRStatus.PROCESSING}>
+                    {ocrStatus === OCRStatus.PROCESSING ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Processing...
+                      </>
+                    ) : (
+                      <>
+                        <ImageIcon className="h-4 w-4" />
+                        Extract Text
+                      </>
+                    )}
+                  </Button>
+                  {ocrStatus === OCRStatus.ERROR && (
+                    <div className="bg-destructive/10 text-destructive rounded-md p-3 text-sm">
+                      {ocrMessage}
+                    </div>
                   )}
-                </Button>
-                {ocrStatus === OCRStatus.ERROR && (
-                  <div className="bg-destructive/10 text-destructive rounded-md p-3 text-sm">
-                    {ocrMessage}
-                  </div>
+                  {ocrStatus === OCRStatus.DONE_NO_COMPANY && (
+                    <Alert variant="destructive">
+                      <CheckCircle2Icon />
+                      <AlertTitle>Company not found</AlertTitle>
+                      <AlertDescription className="gap-2">
+                        Please click below to create the company first.
+                        <AlertDialogTrigger asChild>
+                          <Button variant="destructive" className="w-full">
+                            Create company
+                          </Button>
+                        </AlertDialogTrigger>
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                  {ocrStatus === OCRStatus.DONE_WITH_COMPANY && (
+                    <Alert>
+                      <CheckCircle2Icon />
+                      <AlertTitle>Text extracted successfully</AlertTitle>
+                      <AlertDescription>
+                        Please view below and confirm the details are correct.
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div
+                {...getRootProps()}
+                className={cn(
+                  "cursor-pointer rounded-lg border-2 border-dashed p-8 text-center transition-colors",
+                  isDragActive
+                    ? "border-primary bg-primary/5"
+                    : "border-muted-foreground/25 hover:border-primary/50 hover:bg-accent/50",
                 )}
-                {ocrStatus === OCRStatus.DONE && (
-                  <div className="bg-primary/10 text-primary rounded-md p-3 text-sm">
-                    Text extracted successfully
-                  </div>
-                )}
+              >
+                <input {...getInputProps()} />
+                <Upload className="text-primary mx-auto mb-3 h-8 w-8" />
+                <div>Upload Business Card</div>
+                <div className="text-muted-foreground text-xs">PNG, JPG, JPEG</div>
               </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>Contact Details</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <FieldSet>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <FormInput
-                  form={form}
-                  name="name"
-                  label="Full Name*"
-                  props={{ placeholder: "Enter contact name" }}
-                />
-                <FormInput
-                  form={form}
-                  name="email"
-                  label="Email*"
-                  props={{
-                    type: "email",
-                    placeholder: "name@company.com",
-                  }}
-                />
-                <FormInput
-                  form={form}
-                  name="jobTitle"
-                  label="Job Title*"
-                  props={{
-                    placeholder: "e.g. Marketing Manager",
-                  }}
-                />
-                <FormInput
-                  form={form}
-                  name="phone"
-                  label="Phone"
-                  props={{ type: "tel", placeholder: "012345678" }}
-                />
-                <FormCombobox
-                  form={form}
-                  name="companyId"
-                  label="Company*"
-                  options={companyOptions}
-                  placeholder="Select company"
-                  searchPlaceholder="Search companies..."
-                  emptyText="No company found"
-                />
-                <FormInput
-                  form={form}
-                  name="linkedIn"
-                  label="LinkedIn"
-                  props={{
-                    placeholder: "linkedin.com/in/username",
-                  }}
-                />
-              </div>
-              <FieldSeparator />
-              <FormTextarea form={form} name="remark" label="Remark" />
-              <div className="mt-4 flex gap-3">
-                <Button type="submit" disabled={isPending}>
-                  {isPending ? "Creating..." : "Create Contact"}
-                </Button>
-                <Button asChild variant="outline" disabled={isPending}>
-                  <Link href="/contacts">Cancel</Link>
-                </Button>
-              </div>
-            </FieldSet>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+            )}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Contact Details</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={form.handleSubmit(onSubmit)}>
+              <FieldSet>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <FormInput
+                    form={form}
+                    name="name"
+                    label="Full Name*"
+                    props={{ placeholder: "Enter contact name" }}
+                  />
+                  <FormInput
+                    form={form}
+                    name="email"
+                    label="Email*"
+                    props={{
+                      type: "email",
+                      placeholder: "name@company.com",
+                    }}
+                  />
+                  <FormInput
+                    form={form}
+                    name="jobTitle"
+                    label="Job Title*"
+                    props={{
+                      placeholder: "e.g. Marketing Manager",
+                    }}
+                  />
+                  <FormInput
+                    form={form}
+                    name="phone"
+                    label="Phone"
+                    props={{ type: "tel", placeholder: "012345678" }}
+                  />
+                  <FormCombobox
+                    form={form}
+                    name="companyId"
+                    label="Company*"
+                    options={companyOptions}
+                    placeholder="Select company"
+                    searchPlaceholder="Search companies..."
+                    emptyText="No company found"
+                  />
+                  <FormInput
+                    form={form}
+                    name="linkedIn"
+                    label="LinkedIn"
+                    props={{
+                      placeholder: "linkedin.com/in/username",
+                    }}
+                  />
+                </div>
+                <FieldSeparator />
+                <FormTextarea form={form} name="remark" label="Remark" />
+                <div className="mt-4 flex gap-3">
+                  <Button type="submit" disabled={isPending}>
+                    {isPending ? "Creating..." : "Create Contact"}
+                  </Button>
+                  <Button asChild variant="outline" disabled={isPending}>
+                    <Link href="/contacts">Cancel</Link>
+                  </Button>
+                </div>
+              </FieldSet>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+      <ContactModal companyDetails={companyData} onCompanyCreated={handleCompanyCreated} />
+    </AlertDialog>
   );
 }
