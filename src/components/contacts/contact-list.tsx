@@ -1,17 +1,9 @@
 "use client";
 
+import { ContactListWithCompany } from "@/app/actions/contacts";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -21,39 +13,33 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { contactsData } from "@/data/contactsData";
-import { ContactStatus } from "@prisma/client";
 import { SearchIcon, Share } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export default function Contacts() {
+export default function ContactList({
+  contactList,
+}: Readonly<{ contactList: ContactListWithCompany }>) {
   const router = useRouter();
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
 
-  const filteredContacts = contactsData.filter((contact) => {
+  const filteredContacts = contactList.filter((contact) => {
     const matchesSearch =
       contact.name.toLowerCase().includes(search.toLowerCase()) ||
       contact.email.toLowerCase().includes(search.toLowerCase()) ||
-      contact.company.toLowerCase().includes(search.toLowerCase());
+      (contact.company?.name?.toLowerCase().includes(search.toLowerCase()) ?? false);
 
-    const matchesStatus = statusFilter ? contact.status === statusFilter : true;
-    return matchesSearch && matchesStatus;
+    return matchesSearch;
   });
 
   const totalContacts = filteredContacts.length;
-  const qualifiedLeads = filteredContacts.filter(
-    (c) => (c.status as unknown as ContactStatus) === ContactStatus.QUALIFIED,
-  ).length;
-  const followUps = filteredContacts.filter(
-    (c) => (c.status as unknown as ContactStatus) === ContactStatus.FOLLOW_UP,
-  ).length;
-  const totalCompanies = new Set(filteredContacts.map((c) => c.company)).size;
+  const qualifiedLeads = 0;
+  const followUps = 0;
+  const totalCompanies = new Set(filteredContacts.map((c) => c.company?.name).filter(Boolean)).size;
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-      <div className="grid auto-rows-min gap-4 md:grid-cols-4">
+      <div className="grid auto-rows-min gap-4 md:grid-cols-3">
         <InputGroup className="col-span-2">
           <InputGroupInput
             placeholder="Search contacts..."
@@ -64,28 +50,6 @@ export default function Contacts() {
             <SearchIcon />
           </InputGroupAddon>
         </InputGroup>
-        <Select onValueChange={(value) => setStatusFilter(value)}>
-          <SelectTrigger className="w-full">
-            <SelectValue placeholder="Filter by status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectLabel>Contact Status</SelectLabel>
-              <SelectItem value="NEW">New</SelectItem>
-              <SelectItem value="CONTACTED">Contacted</SelectItem>
-              <SelectItem value="INTERESTED">Interested</SelectItem>
-              <SelectItem value="QUALIFIED">Qualified</SelectItem>
-              <SelectItem value="FOLLOW_UP">Follow Up</SelectItem>
-              <SelectItem value="MEETING_PRESENTATION">Meeting & Presentation</SelectItem>
-              <SelectItem value="DEMO_POC">Demo/POC</SelectItem>
-              <SelectItem value="PROPOSAL_SENT">Proposal Sent</SelectItem>
-              <SelectItem value="NEGOTIATION">Negotiation</SelectItem>
-              <SelectItem value="WON">Won</SelectItem>
-              <SelectItem value="LOST">Lost</SelectItem>
-              <SelectItem value="DELAYED">Delayed</SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
         <Button variant="outline" className="col-span-1">
           <Share className="mr-2 h-4 w-4" />
           Export
@@ -152,9 +116,7 @@ export default function Contacts() {
                     <TableCell>{contact.email}</TableCell>
                     <TableCell>{contact.phone}</TableCell>
                     <TableCell>{contact.jobTitle}</TableCell>
-                    <TableCell>{contact.company}</TableCell>
-                    <TableCell>{contact.status}</TableCell>
-                    <TableCell className="text-right">{contact.location}</TableCell>
+                    <TableCell>{contact.company?.name || "-"}</TableCell>
                   </TableRow>
                 ))
               ) : (

@@ -1,5 +1,6 @@
 "use client";
 
+import { UserWithoutPassword } from "@/app/actions/user";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -14,26 +15,20 @@ import { contactsData } from "@/data/contactsData";
 import { dealsData } from "@/data/dealsData";
 import { useRouter } from "next/navigation";
 
-type User = Readonly<{
-  id: number;
-  username: string;
-  email: string;
-  role: string;
-  company: string;
-}>;
-
-export default function UserDetails({ selectedUser }: Readonly<{ selectedUser: User }>) {
+export default function UserDetails({
+  selectedUser,
+}: Readonly<{ selectedUser: UserWithoutPassword }>) {
   const router = useRouter();
-  const userContacts = contactsData.filter((c) => c.owner.id === selectedUser.id);
-  const userDeals = dealsData.filter((d) => d.users.some((u) => u.id === selectedUser.id));
-
+  const userContacts = contactsData.filter((c) => String(c.owner.id) === String(selectedUser.id));
+  const userDeals = dealsData.filter((d) =>
+    d.users.some((u) => String(u.id) === String(selectedUser.id)),
+  );
   const totalContacts = userContacts.length;
   const currentMonth = new Date().getMonth();
   const contactsThisMonth = userContacts.filter(
     (c) => c.createdAt.getMonth() === currentMonth,
   ).length;
-
-  const salesTarget = 50000; // fixed target, you can make it dynamic later
+  const salesTarget = 50000;
   const today = new Date();
   const activeDeals = userDeals.filter((d) => d.closeDate > today);
   const totalActiveDealValue = activeDeals.reduce((sum, d) => sum + d.expectedValue, 0);
@@ -100,8 +95,6 @@ export default function UserDetails({ selectedUser }: Readonly<{ selectedUser: U
                         <TableCell>{contact.phone}</TableCell>
                         <TableCell>{contact.jobTitle}</TableCell>
                         <TableCell>{contact.company}</TableCell>
-                        <TableCell>{contact.status}</TableCell>
-                        <TableCell className="text-right">{contact.location}</TableCell>
                       </TableRow>
                     ))
                   ) : (

@@ -1,4 +1,5 @@
 "use client";
+import { UserWithoutPassword } from "@/app/actions/user";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -22,22 +23,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { changePasswordSchema, userInfoSchema } from "@/schemas/settings-schema";
-import { UserCompany } from "@prisma/client";
+import { UserCompany } from "@/lib/types/prisma";
+import { changePasswordSchema, userInfoSchema } from "@/schemas/settings";
 import { Check, KeyRound, Pencil, User, X } from "lucide-react";
 import { useState } from "react";
 
-interface UserProps {
-  user: {
-    id: string;
-    username: string;
-    email: string;
-    role: string;
-    company: string;
-  };
-}
-
-export default function Settings({ user }: Readonly<UserProps>) {
+export default function Settings({ user }: Readonly<{ user: UserWithoutPassword }>) {
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [apiKey, setApiKey] = useState("");
@@ -106,8 +97,8 @@ export default function Settings({ user }: Readonly<UserProps>) {
     setUserErrors({});
   };
   return (
-    <div className="space-y-6 p-6">
-      <Card className="relative mx-auto max-w-lg rounded-2xl shadow-md">
+    <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+      <Card>
         <CardHeader className="relative flex flex-col items-center space-y-3">
           <div className="absolute top-4 right-4">
             <AlertDialog open={isPasswordDialogOpen} onOpenChange={setIsPasswordDialogOpen}>
@@ -237,7 +228,7 @@ export default function Settings({ user }: Readonly<UserProps>) {
           ))}
         </CardContent>
       </Card>
-      <Card className="mx-auto max-w-lg rounded-2xl shadow-md">
+      <Card>
         <CardHeader>
           <CardTitle className="text-lg font-semibold">Gemini API Key</CardTitle>
         </CardHeader>

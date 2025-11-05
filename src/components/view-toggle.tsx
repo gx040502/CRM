@@ -1,30 +1,29 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { useViewStore } from "@/stores/view-store";
+import { ViewType } from "@/types/enums/view-type";
 import { LayoutGrid, List } from "lucide-react";
 
-interface ViewToggleProps {
-  view: "card" | "table";
-  setView: (view: "card" | "table") => void;
-}
+export function ViewToggle() {
+  const { view, setView } = useViewStore();
 
-export function ViewToggle({ view, setView }: Readonly<ViewToggleProps>) {
   return (
     <div className="flex items-center justify-end">
       <Button
-        variant={view === "card" ? "default" : "outline"}
+        variant={view === ViewType.CARD ? "default" : "outline"}
         size="sm"
         className="flex items-center gap-1"
-        onClick={() => setView("card")}
+        onClick={() => setView(ViewType.CARD)}
       >
         <LayoutGrid className="h-4 w-4" />
         Cards
       </Button>
       <Button
-        variant={view === "table" ? "default" : "outline"}
+        variant={view === ViewType.TABLE ? "default" : "outline"}
         size="sm"
         className="ml-2 flex items-center gap-1"
-        onClick={() => setView("table")}
+        onClick={() => setView(ViewType.TABLE)}
       >
         <List className="h-4 w-4" />
         Table

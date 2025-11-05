@@ -1,5 +1,6 @@
 "use client";
 
+import { CompanyWithContacts } from "@/app/actions/companies";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -9,23 +10,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { contactsData } from "@/data/contactsData";
 import { useRouter } from "next/navigation";
 
-type Company = Readonly<{
-  id: number;
-  name: string;
-  industry?: string;
-  website?: string;
-  address?: string;
-  registrationNumber?: string;
-}>;
-
-export default function CompanyDetails({
-  selectedCompany,
-}: Readonly<{ selectedCompany: Company }>) {
+export default function CompanyDetails({ company }: Readonly<{ company: CompanyWithContacts }>) {
   const router = useRouter();
-  const filteredContacts = contactsData.filter((c) => c.company === selectedCompany.name);
+  const contactList = company.contacts;
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
@@ -48,8 +37,8 @@ export default function CompanyDetails({
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredContacts.length > 0 ? (
-                    filteredContacts.map((contact) => (
+                  {contactList.length > 0 ? (
+                    contactList.map((contact) => (
                       <TableRow
                         key={contact.id}
                         onClick={() => router.push(`/contacts/${contact.id}`)}
@@ -59,8 +48,6 @@ export default function CompanyDetails({
                         <TableCell>{contact.email}</TableCell>
                         <TableCell>{contact.phone}</TableCell>
                         <TableCell>{contact.jobTitle}</TableCell>
-                        <TableCell>{contact.status}</TableCell>
-                        <TableCell>{contact.location}</TableCell>
                       </TableRow>
                     ))
                   ) : (
@@ -83,22 +70,28 @@ export default function CompanyDetails({
             <CardContent className="space-y-2 text-sm">
               <div className="flex gap-1">
                 <span className="text-muted-foreground font-medium">Name:</span>
-                <span>{selectedCompany.name}</span>
+                <span>{company.name}</span>
+              </div>
+              <div className="flex gap-1">
+                <span className="text-muted-foreground font-medium">
+                  Company Registration Number:
+                </span>
+                <span>{company.registrationNumber}</span>
               </div>
               <div className="flex gap-1">
                 <span className="text-muted-foreground font-medium">Industry:</span>
-                <span>{selectedCompany.industry}</span>
+                <span>{company.industry}</span>
               </div>
               <div className="flex gap-1">
                 <span className="text-muted-foreground font-medium">Website:</span>
-                {selectedCompany.website ? (
+                {company.website ? (
                   <a
-                    href={selectedCompany.website}
+                    href={company.website}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-blue-600 underline"
                   >
-                    {selectedCompany.website}
+                    {company.website}
                   </a>
                 ) : (
                   <span>-</span>
@@ -106,13 +99,7 @@ export default function CompanyDetails({
               </div>
               <div className="flex gap-1">
                 <span className="text-muted-foreground font-medium">Address:</span>
-                <span>{selectedCompany.address || "-"}</span>
-              </div>
-              <div className="flex gap-1">
-                <span className="text-muted-foreground font-medium">
-                  Company Registration Number:
-                </span>
-                <span>{selectedCompany.registrationNumber || "-"}</span>
+                <span>{company.address || "-"}</span>
               </div>
             </CardContent>
           </Card>

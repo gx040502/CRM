@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Separator } from "@radix-ui/react-separator";
 import { PlusIcon } from "lucide-react";
+import Link from "next/link";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -12,14 +13,19 @@ import {
 } from "./ui/breadcrumb";
 import { SidebarTrigger } from "./ui/sidebar";
 
+type ButtonData = {
+  title: string;
+  url: string;
+};
+
 export function Header({
   title,
   subTitle,
-  buttonText,
+  buttonData,
 }: Readonly<{
   title: string;
   subTitle?: string;
-  buttonText?: string;
+  buttonData?: ButtonData;
 }>) {
   const convertToUrl = (str: string) => `/${str.toLowerCase().trim().replaceAll(" ", "-")}`;
 
@@ -44,11 +50,13 @@ export function Header({
           </BreadcrumbList>
         </Breadcrumb>
       </div>
-      {buttonText && (
+      {buttonData && (
         <div className="ml-auto px-4 text-sm">
-          <Button variant="outline">
-            <PlusIcon className="h-4 w-4" />
-            {buttonText}
+          <Button asChild variant="outline">
+            <Link href={buttonData.url}>
+              <PlusIcon className="h-4 w-4" />
+              {buttonData.title}
+            </Link>
           </Button>
         </div>
       )}

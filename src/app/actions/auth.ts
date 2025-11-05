@@ -17,11 +17,8 @@ export async function login(data: LoginFormData) {
   const isValidPassword = await bcrypt.compare(password, user.password);
   if (!isValidPassword) return { error: "Invalid email or password" };
 
-  // Clean up any expired sessions from all users
   await prisma.session.deleteMany({
-    where: {
-      expiresAt: { lt: new Date() },
-    },
+    where: { expiresAt: { lt: new Date() } },
   });
 
   // Create a new session
