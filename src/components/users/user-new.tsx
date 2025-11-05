@@ -3,17 +3,8 @@
 import { createUser } from "@/app/actions/user";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, FieldContent, FieldError, FieldLabel, FieldSet } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { FieldSet } from "@/components/ui/field";
+import { FormInput, FormPasswordInput, FormSelect } from "@/lib/form-utils";
 import { UserCompany, UserRole } from "@/lib/types/prisma";
 import { UserFormData, userSchema } from "@/schemas/user";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -51,99 +42,47 @@ export default function UserNew() {
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <FieldSet>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <Field>
-                  <FieldLabel htmlFor="username">Username*</FieldLabel>
-                  <FieldContent>
-                    <Input
-                      id="username"
-                      {...form.register("username")}
-                      placeholder="Enter username"
-                    />
-                    <FieldError>{form.formState.errors.username?.message}</FieldError>
-                  </FieldContent>
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="email">Email*</FieldLabel>
-                  <FieldContent>
-                    <Input id="email" {...form.register("email")} placeholder="example@gmail.com" />
-                    <FieldError>{form.formState.errors.email?.message}</FieldError>
-                  </FieldContent>
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="role">Role*</FieldLabel>
-                  <FieldContent>
-                    <Select
-                      value={form.watch("role")}
-                      onValueChange={(val) => form.setValue("role", val as UserRole)}
-                    >
-                      <SelectTrigger id="role" className="w-full">
-                        <SelectValue placeholder="Select Role" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          <SelectLabel>Role</SelectLabel>
-                          {Object.values(UserRole).map((role) => (
-                            <SelectItem key={role} value={role}>
-                              {role}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
-                    <FieldError>{form.formState.errors.role?.message}</FieldError>
-                  </FieldContent>
-                </Field>
-
-                <Field>
-                  <FieldLabel htmlFor="password">Password*</FieldLabel>
-                  <FieldContent>
-                    <Input
-                      id="password"
-                      type="password"
-                      {...form.register("password")}
-                      placeholder="••••••••"
-                    />
-                    <FieldError>{form.formState.errors.password?.message}</FieldError>
-                  </FieldContent>
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="company">Company*</FieldLabel>
-                  <FieldContent>
-                    <Select
-                      value={form.watch("company")}
-                      onValueChange={(val) => form.setValue("company", val as UserCompany)}
-                    >
-                      <SelectTrigger id="company" className="w-full">
-                        <SelectValue placeholder="Select Company" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          <SelectLabel>Company</SelectLabel>
-                          {Object.values(UserCompany).map((company) => (
-                            <SelectItem key={company} value={company}>
-                              {company}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
-                    <FieldError>{form.formState.errors.company?.message}</FieldError>
-                  </FieldContent>
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="confirmPassword">Confirm Password*</FieldLabel>
-                  <FieldContent>
-                    <Input
-                      id="confirmPassword"
-                      type="password"
-                      {...form.register("confirmPassword")}
-                      placeholder="xxxxxxxx"
-                    />
-                    <FieldError>{form.formState.errors.confirmPassword?.message}</FieldError>
-                  </FieldContent>
-                </Field>
+                <FormInput
+                  form={form}
+                  name="username"
+                  label="Username*"
+                  props={{ placeholder: "Enter username" }}
+                />
+                <FormInput
+                  form={form}
+                  name="email"
+                  label="Email*"
+                  props={{ placeholder: "example@company.com" }}
+                />
+                <FormSelect
+                  form={form}
+                  name="role"
+                  label="Role*"
+                  options={Object.values(UserRole)}
+                  placeholder="Select Role"
+                  selectLabel="Role"
+                />
+                <FormPasswordInput
+                  form={form}
+                  name="password"
+                  label="Password*"
+                  props={{ placeholder: "Enter password" }}
+                />
+                <FormSelect
+                  form={form}
+                  name="company"
+                  label="Company*"
+                  options={Object.values(UserCompany)}
+                  placeholder="Select Company"
+                  selectLabel="Company"
+                />
+                <FormPasswordInput
+                  form={form}
+                  name="confirmPassword"
+                  label="Confirm Password*"
+                  props={{ placeholder: "Re-enter password" }}
+                />
               </div>
-
               <div className="mt-4 flex gap-3">
                 <Button type="submit" disabled={isPending}>
                   {isPending ? "Creating..." : "Create User"}

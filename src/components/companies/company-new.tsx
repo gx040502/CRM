@@ -2,9 +2,8 @@
 
 import { createCompany } from "@/app/actions/companies";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, FieldContent, FieldError, FieldLabel, FieldSet } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { FieldSet } from "@/components/ui/field";
+import { FormInput, FormTextarea } from "@/lib/form-utils";
 import { CompanyFormData, companySchema } from "@/schemas/company"; // your Zod schema for company
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
@@ -41,59 +40,43 @@ export default function CompanyNew() {
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <FieldSet>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <Field>
-                  <FieldLabel htmlFor="name">Company Name*</FieldLabel>
-                  <FieldContent>
-                    <Input id="name" placeholder="Enter company name" {...form.register("name")} />
-                    <FieldError>{form.formState.errors.name?.message}</FieldError>
-                  </FieldContent>
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="registrationNumber">Registration Number*</FieldLabel>
-                  <FieldContent>
-                    <Input
-                      id="registrationNumber"
-                      placeholder="e.g. 12345678"
-                      {...form.register("registrationNumber")}
-                    />
-                    <FieldError>{form.formState.errors.registrationNumber?.message}</FieldError>
-                  </FieldContent>
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="industry">Industry*</FieldLabel>
-                  <FieldContent>
-                    <Input
-                      id="industry"
-                      placeholder="e.g. Technology, Finance, Healthcare"
-                      {...form.register("industry")}
-                    />
-                    <FieldError>{form.formState.errors.industry?.message}</FieldError>
-                  </FieldContent>
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="website">Website</FieldLabel>
-                  <FieldContent>
-                    <Input
-                      id="website"
-                      placeholder="https://example.com"
-                      {...form.register("website")}
-                    />
-                    <FieldError>{form.formState.errors.website?.message}</FieldError>
-                  </FieldContent>
-                </Field>
+                <FormInput
+                  form={form}
+                  name="name"
+                  label="Company Name*"
+                  props={{ placeholder: "Enter company name" }}
+                />
+                <FormInput
+                  form={form}
+                  name="registrationNumber"
+                  label="Registration Number*"
+                  props={{
+                    placeholder: "e.g. 12345678",
+                  }}
+                />
+                <FormInput
+                  form={form}
+                  name="industry"
+                  label="Industry*"
+                  props={{
+                    placeholder: "e.g. Technology, Finance, Healthcare",
+                  }}
+                />
+                <FormInput
+                  form={form}
+                  name="website"
+                  label="Website"
+                  props={{ placeholder: "https://example.com" }}
+                />
               </div>
-              <Field>
-                <FieldLabel htmlFor="address">Address</FieldLabel>
-                <FieldContent>
-                  <Textarea
-                    id="address"
-                    placeholder="Enter full company address..."
-                    rows={4}
-                    {...form.register("address")}
-                  />
-                  <FieldError>{form.formState.errors.address?.message}</FieldError>
-                </FieldContent>
-              </Field>
+              <FormTextarea
+                form={form}
+                name="address"
+                label="Address"
+                props={{
+                  placeholder: "Enter full company address",
+                }}
+              />
               <div className="mt-4 flex gap-3">
                 <Button type="submit" disabled={isPending}>
                   {isPending ? "Creating..." : "Create Company"}

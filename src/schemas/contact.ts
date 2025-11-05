@@ -3,7 +3,7 @@ import z from "zod/v4";
 export const contactSchema = z.object({
   name: z.string().min(1, "Name is required").max(100, "Name must be less than 100 characters"),
   email: z
-    .email("Please enter a valid email address (e.g., name@company.com)")
+    .email("Please enter a valid email address (e.g. name@company.com)")
     .min(1, "Email address is required"),
   phone: z
     .string()
