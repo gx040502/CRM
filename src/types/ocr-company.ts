@@ -1,4 +1,4 @@
-export type CompanyDetails = {
+export type OCRCompany = {
   name: string;
   registrationNumber: string;
   industry: string;

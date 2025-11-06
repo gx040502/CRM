@@ -11,7 +11,7 @@ import { ocrBusinessCard } from "@/lib/ocr-business-card";
 import { cn } from "@/lib/utils";
 import { ContactFormData, contactSchema } from "@/schemas/contact";
 import { OCRStatus } from "@/types/enums/ocr-status";
-import { CompanyDetails } from "@/types/ocr";
+import { OCRCompany } from "@/types/ocr-company";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   CheckCircle2Icon,
@@ -23,23 +23,22 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useState, useTransition } from "react";
+import { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { useForm } from "react-hook-form";
-import { ContactModal } from "./contact-modal";
+import { CreateCompanyModal } from "./create-company-modal";
 
-export default function ContactNew({
-  companyOptions: initialCompanyOptions,
+export default function ContactForm({
+  companyList: initialCompanyOptions,
 }: Readonly<{
-  companyOptions: { value: number; label: string }[];
+  companyList: { value: number; label: string }[];
 }>) {
-  const [isPending, startTransition] = useTransition();
   const [preview, setPreview] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [ocrStatus, setOcrStatus] = useState<OCRStatus>(OCRStatus.IDLE);
   const [ocrMessage, setOcrMessage] = useState("");
-  const [companyData, setCompanyData] = useState<CompanyDetails>(null);
-  const [companyOptions, setCompanyOptions] = useState(initialCompanyOptions);
+  const [companyData, setCompanyData] = useState<OCRCompany>(null);
+  const [companyList, setCompanyList] = useState(initialCompanyOptions);
 
   const form = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
@@ -106,7 +105,7 @@ export default function ContactNew({
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
-    accept: { "image/*": [".png", ".jpg", ".jpeg", ".webp"] },
+    accept: { "image/*": [".png", ".jpg", ".jpeg"] },
     maxFiles: 1,
   });
 
@@ -116,15 +115,17 @@ export default function ContactNew({
     setOcrStatus(OCRStatus.IDLE);
   };
 
-  const onSubmit = (data: ContactFormData) =>
-    startTransition(async () => {
-      await createContact(data);
-    });
-
   const handleCompanyCreated = (company: { id: number; name: string }) => {
-    setCompanyOptions((prev) => [...prev, { value: company.id, label: company.name }]);
+    setCompanyList((prev) => [...prev, { value: company.id, label: company.name }]);
     form.setValue("companyId", company.id);
     setOcrStatus(OCRStatus.DONE_WITH_COMPANY);
+  };
+
+  const onSubmit = async (data: ContactFormData) => {
+    const result = await createContact(data);
+    if (result?.error) {
+      form.setError("root", { type: "server", message: result.error });
+    }
   };
 
   return (
@@ -163,9 +164,10 @@ export default function ContactNew({
                     )}
                   </Button>
                   {ocrStatus === OCRStatus.ERROR && (
-                    <div className="bg-destructive/10 text-destructive rounded-md p-3 text-sm">
-                      {ocrMessage}
-                    </div>
+                    <Alert variant="destructive">
+                      <CircleAlert />
+                      <AlertTitle>{ocrMessage}</AlertTitle>
+                    </Alert>
                   )}
                   {ocrStatus === OCRStatus.DONE_NO_COMPANY && (
                     <>
@@ -261,7 +263,7 @@ export default function ContactNew({
                     form={form}
                     name="companyId"
                     label="Company*"
-                    options={companyOptions}
+                    options={companyList}
                     placeholder="Select company"
                     searchPlaceholder="Search companies..."
                     emptyText="No company found"
@@ -277,11 +279,17 @@ export default function ContactNew({
                 </div>
                 <FieldSeparator />
                 <FormTextarea form={form} name="remark" label="Remark" />
+                {form.formState.errors.root?.message && (
+                  <Alert variant="destructive">
+                    <CircleAlert />
+                    <AlertTitle>{form.formState.errors.root.message}</AlertTitle>
+                  </Alert>
+                )}
                 <div className="mt-4 flex gap-3">
-                  <Button type="submit" disabled={isPending}>
-                    {isPending ? "Creating..." : "Create Contact"}
+                  <Button type="submit" disabled={form.formState.isSubmitting}>
+                    {form.formState.isSubmitting ? "Creating..." : "Create Contact"}
                   </Button>
-                  <Button asChild variant="outline" disabled={isPending}>
+                  <Button asChild variant="outline" disabled={form.formState.isSubmitting}>
                     <Link href="/contacts">Cancel</Link>
                   </Button>
                 </div>
@@ -290,7 +298,7 @@ export default function ContactNew({
           </CardContent>
         </Card>
       </div>
-      <ContactModal companyDetails={companyData} onCompanyCreated={handleCompanyCreated} />
+      <CreateCompanyModal companyDetails={companyData} onCompanyCreated={handleCompanyCreated} />
     </AlertDialog>
   );
 }

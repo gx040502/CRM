@@ -1,6 +1,7 @@
 "use client";
 
 import { createCompany } from "@/app/actions/companies";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import {
   AlertDialogAction,
   AlertDialogCancel,
@@ -11,20 +12,18 @@ import {
 import { FieldSet } from "@/components/ui/field";
 import { FormInput, FormTextarea } from "@/lib/form-utils";
 import { CompanyFormData, companySchema } from "@/schemas/company";
-import { CompanyDetails } from "@/types/ocr";
+import { OCRCompany } from "@/types/ocr-company";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState, useTransition } from "react";
+import { CircleAlert } from "lucide-react";
 import { useForm } from "react-hook-form";
 
-export function ContactModal({
+export function CreateCompanyModal({
   companyDetails,
   onCompanyCreated,
 }: Readonly<{
-  companyDetails?: CompanyDetails;
+  companyDetails?: OCRCompany;
   onCompanyCreated?: (company: { id: number; name: string }) => void;
 }>) {
-  const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
   const form = useForm<CompanyFormData>({
     resolver: zodResolver(companySchema),
     defaultValues: {
@@ -36,15 +35,13 @@ export function ContactModal({
     },
   });
 
-  const onSubmit = (data: CompanyFormData) => {
-    startTransition(async () => {
-      const result = await createCompany(data, { noRedirect: true });
-      if (result.error) {
-        setError(result.error);
-      } else if (result.success && result.company) {
-        onCompanyCreated?.(result.company);
-      }
-    });
+  const onSubmit = async (data: CompanyFormData) => {
+    const result = await createCompany(data, { noRedirect: true });
+    if (result.error) {
+      form.setError("root", { type: "server", message: result.error });
+    } else if (result.success && result.company) {
+      onCompanyCreated?.(result.company);
+    }
   };
 
   return (
@@ -91,14 +88,15 @@ export function ContactModal({
                 placeholder: "Enter full company address",
               }}
             />
-            {error && (
-              <div className="bg-destructive/10 text-destructive rounded-md p-3 text-sm">
-                {error}
-              </div>
+            {form.formState.errors.root?.message && (
+              <Alert variant="destructive">
+                <CircleAlert />
+                <AlertTitle>{form.formState.errors.root.message}</AlertTitle>
+              </Alert>
             )}
             <div className="mt-4 flex gap-3">
-              <AlertDialogAction type="submit" disabled={isPending}>
-                {isPending ? "Creating..." : "Create Company"}
+              <AlertDialogAction type="submit" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting ? "Creating..." : "Create Company"}
               </AlertDialogAction>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
             </div>

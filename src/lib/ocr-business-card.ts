@@ -1,4 +1,4 @@
-import { CompanyDetails } from "@/types/ocr";
+import { OCRCompany } from "@/types/ocr-company";
 
 interface BusinessCardData {
   name: string;
@@ -8,7 +8,7 @@ interface BusinessCardData {
   company: string;
   linkedIn: string;
   companyId?: number | null;
-  companyDetails?: CompanyDetails;
+  companyDetails?: OCRCompany;
 }
 
 interface OCRResult {
