@@ -19,3 +19,5 @@ export const addDealSchema = z.object({
   userId: z.string().min(1, "User is required"),
   contactId: z.string().min(1, "Contact is required"),
 });
+
+export type AddDealFormData = z.infer<typeof addDealSchema>;

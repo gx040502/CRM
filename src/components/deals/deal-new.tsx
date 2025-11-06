@@ -1,5 +1,6 @@
 "use client";
 
+import { ContactListWithCompany } from "@/app/actions/contacts";
 import { createDeal } from "@/app/actions/deals";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,7 +31,8 @@ type AddDealPageProps = {
   }[];
 };
 
-export default function AddDealPage({ user, userContacts }: Readonly<AddDealPageProps>) {
+
+export default function AddDealPage({ user, contactList }: Readonly<{ user:any,contactList:ContactListWithCompany }>) {
   const router = useRouter();
 
   const [form, setForm] = useState({
@@ -48,7 +50,7 @@ export default function AddDealPage({ user, userContacts }: Readonly<AddDealPage
   const [users, setUsers] = useState<{ id: string; username: string }[]>([
     { id: user.id, username: user.username },
   ]);
-  const [contacts, setContacts] = useState(userContacts);
+  const [contacts, setContacts] = useState(contactList);
 
   const handleChange = (key: string, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));

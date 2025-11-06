@@ -17,14 +17,8 @@ export default async function Page() {
     <SidebarProvider>
       <AppSidebar user={user} />
         <SidebarInset>
-          <div className="flex flex-col">
-            <div>
               <Header title="Pipeline" buttonData={buttonData} />
-            </div>
-            <div>
               <Pipeline dealList={deals} />
-            </div>
-          </div>
         </SidebarInset>
     </SidebarProvider>
 
