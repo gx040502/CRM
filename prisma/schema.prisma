@@ -69,11 +69,11 @@ model Company {
   id                 Int      @id @default(autoincrement())
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
-  name               String
+  name               String @unique
   industry           String?
   website            String?
   address            String?
-  registrationNumber String
+  registrationNumber String   @unique
 
   contacts Contact[]
 }
@@ -88,7 +88,7 @@ model Deal {
   actualValue   Float?
   closeDate     DateTime
 
-  users      User[] // many-to-many with User
+  users      User[]
   contacts   Contact[]  @relation("ContactDeals")
   activities Activity[] @relation("DealActivities")
 }

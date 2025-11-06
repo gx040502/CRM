@@ -8,19 +8,20 @@ import { FormInput, FormPasswordInput } from "@/lib/form-utils";
 import { cn } from "@/lib/utils";
 import { LoginFormData, loginSchema } from "@/schemas/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useTransition } from "react";
+import { CircleAlert } from "lucide-react";
 import { useForm } from "react-hook-form";
+import { Alert, AlertTitle } from "./ui/alert";
 
 export function LoginForm({ className, ...props }: React.ComponentProps<"div">) {
-  const [isPending, startTransition] = useTransition();
   const form = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
   });
 
   const onSubmit = async (data: LoginFormData) => {
-    startTransition(async () => {
-      await login(data);
-    });
+    const result = await login(data);
+    if (result?.error) {
+      form.setError("root", { type: "server", message: result.error });
+    }
   };
 
   return (
@@ -45,9 +46,15 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
                 label="Password"
                 props={{ placeholder: "Enter password" }}
               />
+              {form.formState.errors.root?.message && (
+                <Alert variant="destructive">
+                  <CircleAlert />
+                  <AlertTitle>{form.formState.errors.root.message}</AlertTitle>
+                </Alert>
+              )}
               <Field>
-                <Button type="submit" disabled={isPending}>
-                  {isPending ? "Logging in..." : "Login"}
+                <Button type="submit" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting ? "Logging in..." : "Login"}
                 </Button>
               </Field>
             </FieldGroup>

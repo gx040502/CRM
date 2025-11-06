@@ -100,8 +100,6 @@ export default function ContactList({
                 <TableHead>Phone</TableHead>
                 <TableHead>Job Title</TableHead>
                 <TableHead>Company</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Location</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -116,7 +114,7 @@ export default function ContactList({
                     <TableCell>{contact.email}</TableCell>
                     <TableCell>{contact.phone}</TableCell>
                     <TableCell>{contact.jobTitle}</TableCell>
-                    <TableCell>{contact.company?.name || "-"}</TableCell>
+                    <TableCell>{contact.company?.name}</TableCell>
                   </TableRow>
                 ))
               ) : (
