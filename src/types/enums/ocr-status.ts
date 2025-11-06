@@ -1,6 +1,7 @@
 export enum OCRStatus {
   IDLE,
   PROCESSING,
-  DONE,
+  DONE_WITH_COMPANY,
+  DONE_NO_COMPANY,
   ERROR,
 }
