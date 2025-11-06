@@ -1,18 +1,18 @@
 "use client";
 
 import { createCompany } from "@/app/actions/companies";
+import { Alert, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldSet } from "@/components/ui/field";
 import { FormInput, FormTextarea } from "@/lib/form-utils";
-import { CompanyFormData, companySchema } from "@/schemas/company"; // your Zod schema for company
+import { CompanyFormData, companySchema } from "@/schemas/company";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { CircleAlert } from "lucide-react";
 import Link from "next/link";
-import { useTransition } from "react";
 import { useForm } from "react-hook-form";
-import { Button } from "../ui/button";
 
-export default function CompanyNew() {
-  const [isPending, startTransition] = useTransition();
+export default function CompanyForm() {
   const form = useForm<CompanyFormData>({
     resolver: zodResolver(companySchema),
     defaultValues: {
@@ -24,10 +24,11 @@ export default function CompanyNew() {
     },
   });
 
-  const onSubmit = (data: CompanyFormData) => {
-    startTransition(async () => {
-      await createCompany(data);
-    });
+  const onSubmit = async (data: CompanyFormData) => {
+    const result = await createCompany(data);
+    if (result?.error) {
+      form.setError("root", { type: "server", message: result.error });
+    }
   };
 
   return (
@@ -77,11 +78,17 @@ export default function CompanyNew() {
                   placeholder: "Enter full company address",
                 }}
               />
+              {form.formState.errors.root?.message && (
+                <Alert variant="destructive">
+                  <CircleAlert />
+                  <AlertTitle>{form.formState.errors.root.message}</AlertTitle>
+                </Alert>
+              )}
               <div className="mt-4 flex gap-3">
-                <Button type="submit" disabled={isPending}>
-                  {isPending ? "Creating..." : "Create Company"}
+                <Button type="submit" disabled={form.formState.isSubmitting}>
+                  {form.formState.isSubmitting ? "Creating..." : "Create Company"}
                 </Button>
-                <Button asChild variant="outline" disabled={isPending}>
+                <Button asChild variant="outline" disabled={form.formState.isSubmitting}>
                   <Link href="/companies">Cancel</Link>
                 </Button>
               </div>

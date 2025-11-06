@@ -73,7 +73,7 @@ model Company {
   industry           String?
   website            String?
   address            String?
-  registrationNumber String
+  registrationNumber String   @unique
 
   contacts Contact[]
 }

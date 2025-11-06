@@ -1,4 +1,4 @@
-import { NodeEnvEnum } from "@/types/enums/node-env";
+import { NodeEnv } from "@/types/enums/node-env";
 import { PrismaClient } from "@prisma/client";
 import { withAccelerate } from "@prisma/extension-accelerate";
 
@@ -8,6 +8,6 @@ const globalForPrisma = globalThis as unknown as {
 
 const prisma = globalForPrisma.prisma || new PrismaClient().$extends(withAccelerate());
 
-if (process.env.NODE_ENV !== NodeEnvEnum.PRODUCTION) globalForPrisma.prisma = prisma;
+if (process.env.NODE_ENV !== NodeEnv.PRODUCTION) globalForPrisma.prisma = prisma;
 
 export default prisma;

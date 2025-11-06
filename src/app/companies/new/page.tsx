@@ -1,4 +1,4 @@
-import CompanyNew from "@/components/companies/company-new";
+import CompanyForm from "@/components/companies/company-form";
 import { Header } from "@/components/header";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -12,7 +12,7 @@ export default async function Page() {
       <AppSidebar user={user} />
       <SidebarInset>
         <Header title="Companies" subTitle="New" />
-        <CompanyNew />
+        <CompanyForm />
       </SidebarInset>
     </SidebarProvider>
   );

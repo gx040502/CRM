@@ -34,7 +34,7 @@ export async function getCompany(id: number) {
 }
 export type CompanyWithContacts = NonNullable<Awaited<ReturnType<typeof getCompany>>>;
 
-export async function createCompany(data: CompanyFormData) {
+export async function createCompany(data: CompanyFormData, options?: { noRedirect?: boolean }) {
   const validationResult = companySchema.safeParse(data);
   if (!validationResult.success) {
     const firstError = validationResult.error.issues[0]?.message;
@@ -64,6 +64,10 @@ export async function createCompany(data: CompanyFormData) {
   } catch (error) {
     console.error("Error creating company:", error);
     return { error: "Failed to create company" };
+  }
+
+  if (options?.noRedirect) {
+    return { success: true, company };
   }
 
   redirect(`/companies/${company.id}`);

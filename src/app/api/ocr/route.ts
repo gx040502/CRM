@@ -7,9 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 export async function POST(req: NextRequest) {
   try {
     const user = await getSession();
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const userRecord = await prisma.user.findUnique({
       where: { id: user.id },
@@ -33,30 +31,45 @@ export async function POST(req: NextRequest) {
 
     const base64Image = Buffer.from(await file.arrayBuffer()).toString("base64");
 
-    const genAI = new GoogleGenerativeAI(userRecord.geminiKey);
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
+    const gemini = new GoogleGenerativeAI(userRecord.geminiKey);
+    const model = gemini.getGenerativeModel({ model: "gemini-2.5-flash-lite" });
 
-    const result = await model.generateContent([
+    const response = await model.generateContent([
       OCRPrompt,
       { inlineData: { data: base64Image, mimeType: file.type } },
     ]);
 
-    let text = result.response.text().trim();
+    let text = response.response.text().trim();
     text = text.replaceAll(/```json|```/g, "").trim();
+    const data = JSON.parse(text);
 
-    const extracted = JSON.parse(text);
+    const existingCompany = data.companyRegistrationNumber
+      ? await prisma.company.findUnique({
+          where: { registrationNumber: data.companyRegistrationNumber },
+          select: { id: true, name: true },
+        })
+      : null;
 
-    return NextResponse.json({
+    const result = {
       success: true,
       data: {
-        name: extracted.name ?? "",
-        email: extracted.email ?? "",
-        phone: extracted.phone ?? "",
-        jobTitle: extracted.jobTitle ?? "",
-        company: extracted.company ?? "",
-        linkedIn: extracted.linkedIn ?? "",
+        name: data.name ?? "",
+        email: data.email ?? "",
+        phone: data.phone ?? "",
+        jobTitle: data.jobTitle ?? "",
+        linkedIn: data.linkedIn ?? "",
+        companyId: existingCompany?.id ?? null,
+        companyDetails: {
+          name: data.companyName ?? "",
+          registrationNumber: data.companyRegistrationNumber ?? "",
+          industry: data.industry ?? "",
+          website: data.website ?? "",
+          address: data.address ?? "",
+        },
       },
-    });
+    };
+
+    return NextResponse.json(result);
   } catch (error) {
     console.error("OCR processing error:", error);
 

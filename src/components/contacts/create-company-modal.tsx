@@ -1,0 +1,108 @@
+"use client";
+
+import { createCompany } from "@/app/actions/companies";
+import { Alert, AlertTitle } from "@/components/ui/alert";
+import {
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { FieldSet } from "@/components/ui/field";
+import { FormInput, FormTextarea } from "@/lib/form-utils";
+import { CompanyFormData, companySchema } from "@/schemas/company";
+import { OCRCompany } from "@/types/ocr-company";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { CircleAlert } from "lucide-react";
+import { useForm } from "react-hook-form";
+
+export function CreateCompanyModal({
+  companyDetails,
+  onCompanyCreated,
+}: Readonly<{
+  companyDetails?: OCRCompany;
+  onCompanyCreated?: (company: { id: number; name: string }) => void;
+}>) {
+  const form = useForm<CompanyFormData>({
+    resolver: zodResolver(companySchema),
+    defaultValues: {
+      name: companyDetails?.name ?? "",
+      registrationNumber: companyDetails?.registrationNumber ?? "",
+      industry: companyDetails?.industry ?? "",
+      website: companyDetails?.website ?? "",
+      address: companyDetails?.address ?? "",
+    },
+  });
+
+  const onSubmit = async (data: CompanyFormData) => {
+    const result = await createCompany(data, { noRedirect: true });
+    if (result.error) {
+      form.setError("root", { type: "server", message: result.error });
+    } else if (result.success && result.company) {
+      onCompanyCreated?.(result.company);
+    }
+  };
+
+  return (
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Create company details</AlertDialogTitle>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="mt-4">
+          <FieldSet>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <FormInput
+                form={form}
+                name="name"
+                label="Company Name*"
+                props={{ placeholder: "Enter company name" }}
+              />
+              <FormInput
+                form={form}
+                name="registrationNumber"
+                label="Registration Number*"
+                props={{
+                  placeholder: "e.g. 12345678",
+                }}
+              />
+              <FormInput
+                form={form}
+                name="industry"
+                label="Industry*"
+                props={{
+                  placeholder: "e.g. Technology, Finance, Healthcare",
+                }}
+              />
+              <FormInput
+                form={form}
+                name="website"
+                label="Website"
+                props={{ placeholder: "https://example.com" }}
+              />
+            </div>
+            <FormTextarea
+              form={form}
+              name="address"
+              label="Address"
+              props={{
+                placeholder: "Enter full company address",
+              }}
+            />
+            {form.formState.errors.root?.message && (
+              <Alert variant="destructive">
+                <CircleAlert />
+                <AlertTitle>{form.formState.errors.root.message}</AlertTitle>
+              </Alert>
+            )}
+            <div className="mt-4 flex gap-3">
+              <AlertDialogAction type="submit" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting ? "Creating..." : "Create Company"}
+              </AlertDialogAction>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+            </div>
+          </FieldSet>
+        </form>
+      </AlertDialogHeader>
+    </AlertDialogContent>
+  );
+}

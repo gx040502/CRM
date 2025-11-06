@@ -2,7 +2,7 @@
 
 import prisma from "@/lib/prisma";
 import { LoginFormData } from "@/schemas/auth";
-import { NodeEnvEnum } from "@/types/enums/node-env";
+import { NodeEnv } from "@/types/enums/node-env";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -32,7 +32,7 @@ export async function login(data: LoginFormData) {
   const cookieStore = await cookies();
   cookieStore.set("session_token", session.token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === NodeEnvEnum.PRODUCTION,
+    secure: process.env.NODE_ENV === NodeEnv.PRODUCTION,
     sameSite: "lax",
     maxAge: 60 * 60 * 24 * 7, // 7 days
   });
