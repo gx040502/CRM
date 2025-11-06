@@ -3,7 +3,7 @@ import { z } from "zod";
 
 export const addDealSchema = z.object({
   name: z.string().min(1, "Deal name is required"),
-  stage: z.enum(ContactStatus).refine((val) => !!val, { message: "Status is required" }),
+  stage: z.enum(ContactStatus, { message: "Status is required" }),
   expectedValue: z.string().refine((val) => !isNaN(Number(val)) && Number(val) > 0, {
     message: "Expected value must be a positive number",
   }),
@@ -13,9 +13,10 @@ export const addDealSchema = z.object({
     .refine((val) => !val || !isNaN(Number(val)), {
       message: "Actual value must be a number",
     }),
-  closeDate: z.string().refine((val) => Boolean(Date.parse(val)), {
-    message: "Invalid date format",
-  }),
+  closeDate: z
+    .string()
+    .refine((val) => !val || !isNaN(Date.parse(val)), "Closed date must be a valid date")
+    .optional(),
   userId: z.string().min(1, "User is required"),
   contactId: z.string().min(1, "Contact is required"),
 });

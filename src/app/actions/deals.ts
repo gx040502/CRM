@@ -3,7 +3,6 @@
 import prisma from "@/lib/prisma";
 import { AddDealFormData, addDealSchema } from "@/schemas/deal";
 import { ContactStatus } from "@/lib/types/prisma";
-import { redirect } from "next/navigation";
 
 export async function getDeals() {
   try {
@@ -69,33 +68,34 @@ export type DealDetailWithContact_User = NonNullable<
   Awaited<ReturnType<typeof getDeal>>
 >;
 
-export async function createDeal(formData: any) {
+export async function createDeal(formData: AddDealFormData) {
+  const validationResult = addDealSchema.safeParse(formData);
+  if (!validationResult.success) {
+    const firstError = validationResult.error.issues[0]?.message;
+    return { error: firstError || "Validation failed" };
+  }
+
+  const { name, stage, expectedValue, actualValue, closeDate, userId, contactId } = validationResult.data;
   try {
-    const result = addDealSchema.safeParse(formData);
-    if (!result.success) {
-      return { error: result.error.flatten().fieldErrors };
-    }
-    const { name, stage, expectedValue, actualValue, closeDate, userId, contactId } = result.data;
     const newDeal = await prisma.deal.create({
       data: {
         name,
-        stage,
+        stage: stage as ContactStatus,
         expectedValue: parseFloat(expectedValue),
         actualValue: actualValue ? parseFloat(actualValue) : null,
-        closeDate: new Date(closeDate),
-        user: { connect: { id: userId } },
-        contact: { connect: { id: parseInt(contactId) } },
+        closeDate: closeDate ? new Date(closeDate) : new Date(),
+        userId,
+        contactId: Number(contactId),
       },
-      select: { id: true }, 
     });
 
-    return { success: true, id: newDeal.id };
-  } catch (err: any) {
-    console.error("Error creating deal:", err);
-    return { error: { _general: [err.message || "Something went wrong"] } };
+    // Return the created deal id so the client can navigate to the details page.
+    return { id: newDeal.id };
+  } catch (error) {
+    console.error("Error creating deal:", error);
+    return { error: "Error creating deal" };
   }
 }
-
 
 export async function updateDealStage(
   dealId: number,
@@ -109,5 +109,3 @@ export async function updateDealStage(
 
   return updatedDeal;
 }
-
-

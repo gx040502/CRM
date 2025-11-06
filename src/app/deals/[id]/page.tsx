@@ -32,7 +32,7 @@ export default async function Page({ params }: Readonly<{ params: Promise<{ id: 
       <AppSidebar user={user} />
       <SidebarInset>
         <Header title="Pipeline" subTitle={mappedDeal.name} />
-        <DealDetails selectedDeal={mappedDeal} />
+        <DealDetails selectedDeal={mappedDeal as any} />
       </SidebarInset>
     </SidebarProvider>
   );

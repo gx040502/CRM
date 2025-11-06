@@ -172,7 +172,7 @@ interface FormComboboxProps<T extends FieldValues> {
   form: UseFormReturn<T>;
   name: Path<T>;
   label: string;
-  options: { value: number; label: string }[];
+  options: { value: string; label: string }[];
   placeholder?: string;
   searchPlaceholder?: string;
   emptyText?: string;
@@ -188,7 +188,7 @@ export function FormCombobox<T extends FieldValues>({
   emptyText = "No results",
 }: Readonly<FormComboboxProps<T>>) {
   const [open, setOpen] = useState(false);
-  const value = useWatch({ control: form.control, name }) as number | undefined;
+  const value = useWatch({ control: form.control, name }) as string | undefined;
 
   return (
     <Field>
