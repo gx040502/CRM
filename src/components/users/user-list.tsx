@@ -1,6 +1,7 @@
 "use client";
 
 import { UserListWithoutPassword } from "@/app/actions/user";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import {
@@ -59,12 +60,12 @@ export default function UserList({ userList }: Readonly<{ userList: UserListWith
               <Link key={user.id} href={`/users/${user.id}`}>
                 <Card className="hover:bg-accent/40 cursor-pointer transition">
                   <CardHeader>
-                    <CardTitle className="text-lg font-semibold">{user.username}</CardTitle>
-                    <CardDescription>{user.role}</CardDescription>
+                    <CardTitle>{user.username}</CardTitle>
+                    <Badge variant="secondary">{user.role}</Badge>
                   </CardHeader>
-                  <CardContent className="space-y-2">
-                    <p className="text-muted-foreground text-sm">{user.company}</p>
-                    <p className="text-muted-foreground text-sm">{user.email}</p>
+                  <CardContent>
+                    <CardDescription>{user.company}</CardDescription>
+                    <CardDescription>{user.email}</CardDescription>
                   </CardContent>
                 </Card>
               </Link>

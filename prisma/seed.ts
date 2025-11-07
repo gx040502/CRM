@@ -1,4 +1,4 @@
-import { UserRole } from "@/generated/prisma/enums";
+import { UserRole } from "@/lib/types/prisma";
 import { UserCompany } from "@/types/enums/user-company";
 import { PrismaClient } from "@prisma/client";
 import * as bcrypt from "bcryptjs";
@@ -8,7 +8,6 @@ const prisma = new PrismaClient();
 async function main() {
   console.log("Starting database seed...");
 
-  // Hash the password
   const adminPassword = process.env.ADMIN_PASSWORD;
   if (!adminPassword) {
     throw new Error("ADMIN_PASSWORD environment variable is required for seeding");

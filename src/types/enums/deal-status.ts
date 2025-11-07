@@ -1,4 +1,4 @@
-export enum ContactStatus {
+export enum DealStatus {
   NEW = "New",
   CONTACTED = "Contacted",
   INTERESTED = "Interested",
