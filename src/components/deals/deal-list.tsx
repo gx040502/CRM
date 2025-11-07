@@ -37,9 +37,7 @@ export default function DealList({ dealList }: Readonly<{ dealList: DealListWith
     const newStage = over.id as DealStatus;
 
     setDeals((prev) =>
-      prev.map((deal) =>
-        deal.id === dealId ? { ...deal, stage: newStage as DealWithContact["stage"] } : deal,
-      ),
+      prev.map((deal) => (deal.id === dealId ? { ...deal, stage: newStage } : deal)),
     );
     setActiveId(null);
 
@@ -58,15 +56,17 @@ export default function DealList({ dealList }: Readonly<{ dealList: DealListWith
       onDragStart={(e) => setActiveId(e.active.id as number)}
       onDragEnd={onDragEnd}
     >
-      <div className="flex items-start gap-4 p-4">
-        {DEAL_STAGES.map((stage) => (
-          <Column
-            key={stage}
-            id={stage}
-            title={DealStatusEnum[stage]}
-            deals={deals.filter((d) => d.stage === stage)}
-          />
-        ))}
+      <div className="flex h-full flex-col overflow-x-auto p-4">
+        <div className="flex items-start gap-4">
+          {DEAL_STAGES.map((stage) => (
+            <Column
+              key={stage}
+              id={stage}
+              title={DealStatusEnum[stage]}
+              deals={deals.filter((d) => d.stage === stage)}
+            />
+          ))}
+        </div>
       </div>
       <DragOverlay>{activeDeal && <DealCard deal={activeDeal} />}</DragOverlay>
     </DndContext>

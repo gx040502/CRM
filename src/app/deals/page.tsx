@@ -17,9 +17,11 @@ export default async function Page() {
   return (
     <SidebarProvider>
       <AppSidebar user={user} />
-      <SidebarInset>
+      <SidebarInset className="overflow-x-hidden">
         <Header title="Deals" buttonData={buttonData} />
-        <DealList dealList={dealList} />
+        <div className="flex min-h-0 flex-1">
+          <DealList dealList={dealList} />
+        </div>
       </SidebarInset>
     </SidebarProvider>
   );
