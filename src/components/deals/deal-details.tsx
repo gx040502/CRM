@@ -1,132 +1,63 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DealDetailWithContactAndUser } from "@/app/actions/deals";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import Link from "next/link";
-import { DealDetailWithContact_User } from "@/app/actions/deals";
 
 export default function DealDetails({
   selectedDeal,
-}: Readonly<{ selectedDeal: DealDetailWithContact_User }>) {
-  if (!selectedDeal) {
-    return (
-      <div className="flex justify-center items-center h-full text-gray-500">
-        No deal details available.
-      </div>
-    );
-  }
+}: Readonly<{ selectedDeal: DealDetailWithContactAndUser }>) {
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <Card className="shadow-md">
-            <CardHeader className="border-b border-gray-200">
-              <CardTitle className="text-3xl font-bold">
-                {selectedDeal.name}
-              </CardTitle>
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-3xl">{selectedDeal.name}</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="flex flex-col">
-                <span className="text-lg font-medium text-gray-600">Stage:</span>
-                <span className="text-xl font-semibold text-black">
-                  {selectedDeal.stage}
-                </span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-lg font-medium text-gray-600">
-                  Expected Value:
-                </span>
-                <span className="text-xl font-semibold text-black">
-                  {selectedDeal.expectedValue ?? "-"}
-                </span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-lg font-medium text-gray-600">
-                  Actual Value:
-                </span>
-                <span className="text-xl font-semibold text-black">
-                  {selectedDeal.actualValue ?? "-"}
-                </span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-lg font-medium text-gray-600">
-                  Close Date:
-                </span>
-                <span className="text-xl font-semibold text-black">
-                  {selectedDeal.closeDate
-                    ? new Date(selectedDeal.closeDate).toLocaleDateString()
-                    : "-"}
-                </span>
-              </div>
+            <CardContent>
+              <CardDescription>Stage: {selectedDeal.stage}</CardDescription>
+              <CardDescription>Expected Value: {selectedDeal.expectedValue}</CardDescription>
+              <CardDescription>Actual Value: {selectedDeal.actualValue ?? "N/A"}</CardDescription>
+              <CardDescription>
+                Close Date: {selectedDeal.closeDate?.toLocaleDateString()}
+              </CardDescription>
             </CardContent>
           </Card>
         </div>
-        <div className="flex flex-col gap-5 lg:col-span-1">
-          {selectedDeal.contact && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Contact</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2 text-sm">
-                <div className="flex gap-1">
-                  <div className="text-muted-foreground font-medium">Name:</div>
-                  <div>{selectedDeal.contact.name}</div>
-                </div>
-                {selectedDeal.contact.company && (
-                  <div className="flex gap-1">
-                    <div className="text-muted-foreground font-medium">
-                      Company:
-                    </div>
-                    <div>{selectedDeal.contact.company.name}</div>
-                  </div>
-                )}
-                {selectedDeal.contact.email && (
-                  <div className="flex gap-1">
-                    <div className="text-muted-foreground font-medium">
-                      Email:
-                    </div>
-                    <div>{selectedDeal.contact.email}</div>
-                  </div>
-                )}
-                {selectedDeal.contact.phone && (
-                  <div className="flex gap-1">
-                    <div className="text-muted-foreground font-medium">
-                      Phone:
-                    </div>
-                    <div>{selectedDeal.contact.phone}</div>
-                  </div>
-                )}
-                {selectedDeal.contact.jobTitle && (
-                  <div className="flex gap-1">
-                    <div className="text-muted-foreground font-medium">
-                      Job Title:
-                    </div>
-                    <div>{selectedDeal.contact.jobTitle}</div>
-                  </div>
-                )}
-                <Button asChild size="sm" variant="outline" className="px-2 mt-2">
-                  <Link href={`/contacts/${selectedDeal.contact.id}`}>
-                    View Details
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-          )}
-          <Card className="shadow-md">
+        <div className="flex flex-col gap-4 lg:col-span-1">
+          <Card>
+            <CardHeader>
+              <CardTitle>Contact</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <CardDescription>Name: {selectedDeal.contact.name}</CardDescription>
+              <CardDescription>Company: {selectedDeal.contact.company.name}</CardDescription>
+              <CardDescription>Email: {selectedDeal.contact.email}</CardDescription>
+              <CardDescription>Phone: {selectedDeal.contact.phone}</CardDescription>
+              <CardDescription>Job Title: {selectedDeal.contact.jobTitle}</CardDescription>
+            </CardContent>
+            <CardFooter className="flex-col">
+              <Button asChild variant="outline" className="w-full">
+                <Link href={`/contacts/${selectedDeal.contact.id}`}>View Details</Link>
+              </Button>
+            </CardFooter>
+          </Card>
+          <Card>
             <CardHeader>
               <CardTitle>Assigned User</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2 text-sm">
-              <div className="flex gap-1">
-                <div className="text-muted-foreground font-medium">Username:</div>
-                <div>{selectedDeal.user?.username ?? "-"}</div>
-              </div>
-              {selectedDeal.user?.email && (
-                <div className="flex gap-1">
-                  <div className="text-muted-foreground font-medium">Email:</div>
-                  <div>{selectedDeal.user.email}</div>
-                </div>
-              )}
+            <CardContent>
+              <CardDescription>Username: {selectedDeal.user.username}</CardDescription>
+              <CardDescription>Email: {selectedDeal.user.email}</CardDescription>
             </CardContent>
           </Card>
         </div>

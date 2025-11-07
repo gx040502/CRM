@@ -66,8 +66,8 @@ const data = {
       isActive: true,
       items: [
         {
-          title: "Pipeline",
-          url: "/pipeline",
+          title: "Deals",
+          url: "/deals",
         },
         {
           title: "Task",

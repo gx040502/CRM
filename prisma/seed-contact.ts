@@ -1,25 +1,19 @@
-import { ContactStatus, PrismaClient } from "@prisma/client";
+import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
 async function main() {
   console.log("Starting contact seed...");
 
-  const companies = await prisma.company.findMany();
-  const users = await prisma.user.findMany();
+  const company = await prisma.company.findUnique({
+    where: { registrationNumber: "123456-A" },
+  });
+  if (!company) throw new Error("Company not found. Please seed the company first.");
 
-  if (companies.length === 0) {
-    throw new Error("No companies found. Please seed companies first.");
-  }
-  if (users.length === 0) {
-    throw new Error("No users found. Please seed users first.");
-  }
-
-  const adminUser = users.find((u) => u.email === "admin@sales.com");
-
-  if (!adminUser) {
-    throw new Error("Admin user not found. Please seed the admin user first.");
-  }
+  const user = await prisma.user.findUnique({
+    where: { email: "admin@sales.com" },
+  });
+  if (!user) throw new Error("User not found. Please seed the user first.");
 
   const contactsData = [
     {
@@ -29,8 +23,8 @@ async function main() {
       linkedIn: "https://www.linkedin.com/in/alicetan",
       jobTitle: "Marketing Manager",
       remark: "Interested in CRM automation tools.",
-      companyId: companies.find((c) => c.name === "ASPL")?.id,
-      ownerId: adminUser.id,
+      companyId: company.id,
+      ownerId: user.id,
       createdAt: new Date("2025-10-10"),
     },
     {
@@ -40,19 +34,13 @@ async function main() {
       linkedIn: "https://www.linkedin.com/in/davidwong",
       jobTitle: "Product Designer",
       remark: "Recently introduced to CRM platform.",
-      companyId: companies.find((c) => c.name === "ASPL")?.id,
-      ownerId: adminUser.id,
+      companyId: company.id,
+      ownerId: user.id,
       createdAt: new Date("2025-08-05"),
     },
-
   ];
 
   for (const contact of contactsData) {
-    if (!contact.companyId) {
-      console.warn(`Skipping ${contact.name} (company not found)`);
-      continue;
-    }
-
     await prisma.contact.upsert({
       where: { email: contact.email },
       update: {},
@@ -63,7 +51,7 @@ async function main() {
         linkedIn: contact.linkedIn,
         jobTitle: contact.jobTitle,
         remark: contact.remark,
-        companyId: contact.companyId!,
+        companyId: contact.companyId,
         ownerId: contact.ownerId,
         createdAt: contact.createdAt,
       },

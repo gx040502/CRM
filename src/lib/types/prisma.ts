@@ -1,3 +1,3 @@
-export type { Company, Contact, ContactStatus, Deal, User } from "@prisma/client";
+export type { Company, Contact, Deal, User } from "@prisma/client";
 
-export { UserCompany, UserRole } from "@prisma/client";
+export { DealStatus, UserCompany, UserRole } from "@prisma/client";

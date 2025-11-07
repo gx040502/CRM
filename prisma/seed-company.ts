@@ -5,30 +5,25 @@ const prisma = new PrismaClient();
 async function main() {
   console.log("Seeding companies...");
 
-  const companiesData = [
-    {
-      name: "ASPL",
-      industry: "Software Development",
-      website: "https://www.aspl.com.my",
-      address: "Kuala Lumpur, Malaysia",
-      registrationNumber: "123456-A",
-    }
-  ];
+  const company = {
+    name: "Fake Company",
+    industry: "Software Development",
+    website: "https://www.fakeCompany.com.my",
+    address: "Kuala Lumpur, Malaysia",
+    registrationNumber: "123456-A",
+  };
 
-  
-  for (const company of companiesData) {
-    await prisma.company.upsert({
-      where: { name: company.name }, 
-      update: {},
-      create: {
-        name: company.name,
-        industry: company.industry,
-        website: company.website,
-        address: company.address,
-        registrationNumber: company.registrationNumber,
-      },
-    });
-  }
+  await prisma.company.upsert({
+    where: { name: company.name },
+    update: {},
+    create: {
+      name: company.name,
+      industry: company.industry,
+      website: company.website,
+      address: company.address,
+      registrationNumber: company.registrationNumber,
+    },
+  });
 
   console.log("Company seeding complete!");
 }

@@ -19,7 +19,7 @@ enum UserCompany {
   OPENRE
 }
 
-enum ContactStatus {
+enum DealStatus {
   NEW
   CONTACTED
   INTERESTED
@@ -86,7 +86,7 @@ model Deal {
   expectedValue Float
   actualValue   Float?
   closeDate     DateTime
-  stage         ContactStatus @default(NEW)
+  stage         DealStatus @default(NEW)
 
   user       User       @relation(fields: [userId], references: [id])
   userId     String

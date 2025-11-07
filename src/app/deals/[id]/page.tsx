@@ -9,30 +9,16 @@ import { redirect } from "next/navigation";
 export default async function Page({ params }: Readonly<{ params: Promise<{ id: string }> }>) {
   const user = await requireAuth();
   const { id } = await params;
-  
-  const selectedDeal = await getDeal(id);
-  const mappedDeal = selectedDeal
-    ? {
-        ...selectedDeal,
-        contact: selectedDeal.contact
-          ? {
-              ...selectedDeal.contact,
-              phone: selectedDeal.contact.phone ?? undefined,
-              email: selectedDeal.contact.email ?? undefined,
-              linkedIn: selectedDeal.contact.linkedIn ?? undefined,
-              
-            }
-          : null,
-      }
-    : null;
-  if (!mappedDeal) redirect("/pipeline");
+
+  const selectedDeal = await getDeal(Number(id));
+  if (!selectedDeal) redirect("/deals");
 
   return (
     <SidebarProvider>
       <AppSidebar user={user} />
       <SidebarInset>
-        <Header title="Pipeline" subTitle={mappedDeal.name} />
-        <DealDetails selectedDeal={mappedDeal as any} />
+        <Header title="Deals" subTitle={selectedDeal.name} />
+        <DealDetails selectedDeal={selectedDeal} />
       </SidebarInset>
     </SidebarProvider>
   );

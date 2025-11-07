@@ -1,9 +1,12 @@
 "use client";
+
 import type { DealListWithContact } from "@/app/actions/deals";
 import { updateDealStage } from "@/app/actions/deals";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DealStatus } from "@/lib/types/prisma";
+import { DealStatus as DealStatusEnum } from "@/types/enums/deal-status";
 import {
   closestCorners,
   DndContext,
@@ -15,31 +18,31 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { ContactStatus } from "@prisma/client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { Deal } from "@/lib/types/prisma";
 
-const DEAL_STAGES = Object.values(ContactStatus);
-type DealWithContact = DealListWithContact[number]; // ✅ one deal from the array
+const DEAL_STAGES = Object.keys(DealStatus) as DealStatus[];
+type DealWithContact = DealListWithContact[number];
 
-
-export default function CompanyList({ dealList }: Readonly<{ dealList: DealListWithContact }>) {
+export default function DealList({ dealList }: Readonly<{ dealList: DealListWithContact }>) {
   const [deals, setDeals] = useState(dealList);
   const [activeId, setActiveId] = useState<number | null>(null);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
-  
+
   const onDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over) return;
+
     const dealId = active.id as number;
-    const newStage = over.id as ContactStatus;
+    const newStage = over.id as DealStatus;
 
     setDeals((prev) =>
-      prev.map((deal) => (deal.id === dealId ? { ...deal, stage: newStage } : deal)),
+      prev.map((deal) =>
+        deal.id === dealId ? { ...deal, stage: newStage as DealWithContact["stage"] } : deal,
+      ),
     );
     setActiveId(null);
+
     try {
       await updateDealStage(dealId, newStage);
     } catch (err) {
@@ -60,12 +63,11 @@ export default function CompanyList({ dealList }: Readonly<{ dealList: DealListW
           <Column
             key={stage}
             id={stage}
-            title={stage.replace(/_/g, " ")}
+            title={DealStatusEnum[stage]}
             deals={deals.filter((d) => d.stage === stage)}
           />
         ))}
       </div>
-
       <DragOverlay>{activeDeal && <DealCard deal={activeDeal} />}</DragOverlay>
     </DndContext>
   );
@@ -76,7 +78,7 @@ function Column({
   title,
   deals,
 }: Readonly<{
-  id: ContactStatus;
+  id: string;
   title: string;
   deals: DealWithContact[];
 }>) {
@@ -85,14 +87,13 @@ function Column({
   return (
     <Card ref={setNodeRef} className="min-w-[260px] shadow-none">
       <CardHeader className="flex items-center justify-between px-3">
-        <CardTitle className="flex items-center gap-2 text-sm font-bold">
+        <CardTitle className="flex items-center gap-2 font-bold">
           {title}
           <Badge variant="outline">{deals.length}</Badge>
         </CardTitle>
         <Button size="icon" variant="ghost"></Button>
       </CardHeader>
-
-      <CardContent className="space-y-2 px-3">
+      <CardContent className="px-3">
         {deals.map((deal) => (
           <DraggableDeal key={deal.id} deal={deal} />
         ))}
@@ -121,17 +122,15 @@ function DraggableDeal({ deal }: Readonly<{ deal: DealWithContact }>) {
 }
 
 function DealCard({ deal }: Readonly<{ deal: DealWithContact }>) {
-  const router = useRouter();
-
   return (
     <Link href={`/deals/${deal.id}`}>
-      <Card className="cursor-grab border shadow-none active:cursor-grabbing">
-        <CardContent className="space-y-1 p-3">
-          <h4 className="text-sm font-semibold">{deal.name}</h4>
-          <div className="text-muted-foreground space-y-0.5 text-xs">
-            <div className="font-medium">Contact: {deal.contact?.name ?? "N/A"}</div>
-            <div>Expected: ${deal.expectedValue ?? 0}</div>
-          </div>
+      <Card className="shadow-none">
+        <CardHeader>
+          <CardTitle>{deal.name}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <CardDescription>Contact: {deal.contact.name}</CardDescription>
+          <CardDescription>Expected: ${deal.expectedValue}</CardDescription>
         </CardContent>
       </Card>
     </Link>

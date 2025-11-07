@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
 import {
   Command,
   CommandEmpty,
@@ -20,7 +21,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Check, ChevronsUpDown, Eye, EyeOff } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { CalendarIcon, Check, ChevronsUpDown, Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { FieldValues, Path, UseFormReturn, useWatch } from "react-hook-form";
 
@@ -41,7 +43,13 @@ export function FormInput<T extends FieldValues>({
     <Field>
       <FieldLabel htmlFor={name}>{label}</FieldLabel>
       <FieldContent>
-        <Input id={name} {...form.register(name)} {...props} />
+        <Input
+          id={name}
+          {...form.register(name, {
+            valueAsNumber: props?.type === "number",
+          })}
+          {...props}
+        />
         <FieldError>{form.formState.errors[name]?.message as string}</FieldError>
       </FieldContent>
     </Field>
@@ -172,7 +180,7 @@ interface FormComboboxProps<T extends FieldValues> {
   form: UseFormReturn<T>;
   name: Path<T>;
   label: string;
-  options: { value: string; label: string }[];
+  options: { value: number; label: string }[];
   placeholder?: string;
   searchPlaceholder?: string;
   emptyText?: string;
@@ -188,7 +196,7 @@ export function FormCombobox<T extends FieldValues>({
   emptyText = "No results",
 }: Readonly<FormComboboxProps<T>>) {
   const [open, setOpen] = useState(false);
-  const value = useWatch({ control: form.control, name }) as string | undefined;
+  const value = useWatch({ control: form.control, name }) as number | undefined;
 
   return (
     <Field>
@@ -222,6 +230,78 @@ export function FormCombobox<T extends FieldValues>({
                 </CommandGroup>
               </CommandList>
             </Command>
+          </PopoverContent>
+        </Popover>
+        <FieldError>{form.formState.errors[name]?.message as string}</FieldError>
+      </FieldContent>
+    </Field>
+  );
+}
+
+interface FormDateProps<T extends FieldValues> {
+  form: UseFormReturn<T>;
+  name: Path<T>;
+  label: string;
+  placeholder?: string;
+  disablePast?: boolean;
+  disableFuture?: boolean;
+}
+
+export function FormDate<T extends FieldValues>({
+  form,
+  name,
+  label,
+  placeholder = "Pick a date",
+  disablePast = false,
+  disableFuture = false,
+}: Readonly<FormDateProps<T>>) {
+  const [open, setOpen] = useState(false);
+  const value = useWatch({ control: form.control, name }) as Date | undefined;
+
+  const formatDate = (date: Date | undefined) => {
+    if (!date) return undefined;
+    return date.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+  };
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  return (
+    <Field>
+      <FieldLabel>{label}</FieldLabel>
+      <FieldContent>
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outline"
+              className={cn(
+                "w-full justify-start text-left font-normal",
+                !value && "text-muted-foreground",
+              )}
+            >
+              <CalendarIcon className="mr-2 h-4 w-4" />
+              {value ? formatDate(value) : placeholder}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0" align="start">
+            <Calendar
+              mode="single"
+              selected={value}
+              onSelect={(date) => {
+                form.setValue(name, date as any);
+                setOpen(false);
+              }}
+              disabled={(date) => {
+                if (disablePast && date < today) return true;
+                if (disableFuture && date > today) return true;
+                return false;
+              }}
+              initialFocus
+            />
           </PopoverContent>
         </Popover>
         <FieldError>{form.formState.errors[name]?.message as string}</FieldError>
