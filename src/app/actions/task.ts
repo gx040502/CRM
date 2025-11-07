@@ -57,7 +57,7 @@ export async function createTask(formData: TaskFormData) {
         userId,
       },
     });
-    redirect(`/tasks/${newTask.id}`);
+    redirect(`/task/${newTask.id}`);
   } catch (error) {
     console.error("Error creating task:", error);
     return { error: "Failed to create task" };

@@ -35,7 +35,7 @@ export default function TaskNew( { user } : Readonly<{ user: any }> ) {
     });
 
   return (
-    <div className="flex flex-col gap-4 p-4 pt-0">
+    <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
       <Card>
         <CardHeader>
           <CardTitle>Task Details</CardTitle>
@@ -44,16 +44,6 @@ export default function TaskNew( { user } : Readonly<{ user: any }> ) {
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <FieldSet>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <FormInput
-                  form={form}
-                  name="title"
-                  label="Task Title*"
-                />
-                <FormTextarea
-                  form={form}
-                  name="description"
-                  label="Description*"
-                />
                 <FormInput
                   form={form}
                   name="startDate"
@@ -66,7 +56,12 @@ export default function TaskNew( { user } : Readonly<{ user: any }> ) {
                   label="Due Date*"
                   props={{ type: "date" }}
                 />
-                <FormSelect
+                <FormInput
+                  form={form}
+                  name="title"
+                  label="Task Title*"
+                />
+                  <FormSelect
                   form={form}
                   name="status"
                   label="Status*"
@@ -74,13 +69,20 @@ export default function TaskNew( { user } : Readonly<{ user: any }> ) {
                   placeholder="Select status"
                 />
               </div>
-              <FieldSeparator />
+                <FormTextarea
+                  form={form}
+                  name="description"
+                  label="Description*"
+                  props={{
+                  placeholder: "Enter description here",
+                }}
+                />
               <div className="mt-4 flex gap-3">
                 <Button type="submit" disabled={isPending}>
                   {isPending ? "Creating..." : "Create Task"}
                 </Button>
                 <Button asChild variant="outline" disabled={isPending}>
-                  <Link href="/tasks">Cancel</Link>
+                  <Link href="/task">Cancel</Link>
                 </Button>
               </div>
             </FieldSet>
