@@ -1,13 +1,17 @@
-export interface BusinessCardData {
+import { OCRCompany } from "@/types/ocr-company";
+
+interface BusinessCardData {
   name: string;
   email: string;
   phone: string;
   jobTitle: string;
   company: string;
   linkedIn: string;
+  companyId?: number | null;
+  companyDetails?: OCRCompany;
 }
 
-export interface OCRResult {
+interface OCRResult {
   success: boolean;
   data?: Partial<BusinessCardData>;
   error?: string;

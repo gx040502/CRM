@@ -3,25 +3,21 @@
 import { ContactListWithCompany } from "@/app/actions/contacts";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuCheckboxItem,
-} from "@/components/ui/dropdown-menu";
-import { SearchIcon, ChevronDown, ArrowUpDown } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useState, useMemo } from "react";
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -34,6 +30,9 @@ import {
   useReactTable,
   VisibilityState,
 } from "@tanstack/react-table";
+import { ArrowUpDown, ChevronDown, SearchIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
 
 export type ContactTableRow = {
   name: string;
@@ -45,7 +44,9 @@ export type ContactTableRow = {
   id: number;
 };
 
-export default function ContactList({ contactList }: Readonly<{ contactList: ContactListWithCompany }>) {
+export default function ContactList({
+  contactList,
+}: Readonly<{ contactList: ContactListWithCompany }>) {
   const router = useRouter();
   const [search, setSearch] = useState("");
 
@@ -68,127 +69,126 @@ export default function ContactList({ contactList }: Readonly<{ contactList: Con
       phone: c.phone || "-",
       jobTitle: c.jobTitle || "-",
       company: c.company?.name || "-",
-      status:  "-",
+      status: "-",
     }));
   }, [filteredContacts]);
 
-const columns: ColumnDef<ContactTableRow>[] = useMemo(
-  () => [
-    {
-      accessorKey: "name",
-      header: ({ column }) => (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="flex items-center gap-1"
-        >
-          Name
-            <ArrowUpDown
-              className={`transition-transform ${
-                column.getIsSorted() === "asc"
-                  ? "rotate-180 text-blue-500"
-                  : column.getIsSorted() === "desc"
-                  ? "rotate-0 text-blue-500"
-                  : "text-gray-400"
-              } h-4 w-4`}
-            />
-        </Button>
-      ),
-    },
-    {
-      accessorKey: "email",
-      header: ({ column }) => {
-        return (
+  const columns: ColumnDef<ContactTableRow>[] = useMemo(
+    () => [
+      {
+        accessorKey: "name",
+        header: ({ column }) => (
           <Button
             variant="ghost"
             onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
             className="flex items-center gap-1"
           >
-            Email
+            Name
             <ArrowUpDown
               className={`transition-transform ${
                 column.getIsSorted() === "asc"
                   ? "rotate-180 text-blue-500"
                   : column.getIsSorted() === "desc"
-                  ? "rotate-0 text-blue-500"
-                  : "text-gray-400"
+                    ? "rotate-0 text-blue-500"
+                    : "text-gray-400"
               } h-4 w-4`}
             />
           </Button>
-        )
+        ),
       },
-    },
-    {
-      accessorKey: "phone",
-      header: ({ column }) => (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="flex items-center gap-1"
-        >
-          Phone
+      {
+        accessorKey: "email",
+        header: ({ column }) => {
+          return (
+            <Button
+              variant="ghost"
+              onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+              className="flex items-center gap-1"
+            >
+              Email
+              <ArrowUpDown
+                className={`transition-transform ${
+                  column.getIsSorted() === "asc"
+                    ? "rotate-180 text-blue-500"
+                    : column.getIsSorted() === "desc"
+                      ? "rotate-0 text-blue-500"
+                      : "text-gray-400"
+                } h-4 w-4`}
+              />
+            </Button>
+          );
+        },
+      },
+      {
+        accessorKey: "phone",
+        header: ({ column }) => (
+          <Button
+            variant="ghost"
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+            className="flex items-center gap-1"
+          >
+            Phone
             <ArrowUpDown
               className={`transition-transform ${
                 column.getIsSorted() === "asc"
                   ? "rotate-180 text-blue-500"
                   : column.getIsSorted() === "desc"
-                  ? "rotate-0 text-blue-500"
-                  : "text-gray-400"
+                    ? "rotate-0 text-blue-500"
+                    : "text-gray-400"
               } h-4 w-4`}
             />
-        </Button>
-      ),
-    },
-    {
-      accessorKey: "jobTitle",
-      header: ({ column }) => (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="flex items-center gap-1"
-        >
-          Job Title
+          </Button>
+        ),
+      },
+      {
+        accessorKey: "jobTitle",
+        header: ({ column }) => (
+          <Button
+            variant="ghost"
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+            className="flex items-center gap-1"
+          >
+            Job Title
             <ArrowUpDown
               className={`transition-transform ${
                 column.getIsSorted() === "asc"
                   ? "rotate-180 text-blue-500"
                   : column.getIsSorted() === "desc"
-                  ? "rotate-0 text-blue-500"
-                  : "text-gray-400"
+                    ? "rotate-0 text-blue-500"
+                    : "text-gray-400"
               } h-4 w-4`}
             />
-        </Button>
-      ),
-    },
-    {
-      accessorKey: "company",
-      header: ({ column }) => (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="flex items-center gap-1"
-        >
-          Company
+          </Button>
+        ),
+      },
+      {
+        accessorKey: "company",
+        header: ({ column }) => (
+          <Button
+            variant="ghost"
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+            className="flex items-center gap-1"
+          >
+            Company
             <ArrowUpDown
               className={`transition-transform ${
                 column.getIsSorted() === "asc"
                   ? "rotate-180 text-blue-500"
                   : column.getIsSorted() === "desc"
-                  ? "rotate-0 text-blue-500"
-                  : "text-gray-400"
+                    ? "rotate-0 text-blue-500"
+                    : "text-gray-400"
               } h-4 w-4`}
             />
-        </Button>
-      ),
-    },
-    {
-      accessorKey: "status",
-      header: "Status"
-    },
-  ],
-  []
-);
-
+          </Button>
+        ),
+      },
+      {
+        accessorKey: "status",
+        header: "Status",
+      },
+    ],
+    [],
+  );
 
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -237,7 +237,8 @@ const columns: ColumnDef<ContactTableRow>[] = useMemo(
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {table.getAllColumns()
+            {table
+              .getAllColumns()
               .filter((col) => col.getCanHide())
               .map((col) => (
                 <DropdownMenuCheckboxItem
@@ -276,7 +277,9 @@ const columns: ColumnDef<ContactTableRow>[] = useMemo(
             <CardTitle className="text-sm font-medium">Companies</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{new Set(filteredContacts.map((c) => c.company?.name).filter(Boolean)).size}</div>
+            <div className="text-2xl font-bold">
+              {new Set(filteredContacts.map((c) => c.company?.name).filter(Boolean)).size}
+            </div>
           </CardContent>
         </Card>
         <Card>
@@ -293,7 +296,6 @@ const columns: ColumnDef<ContactTableRow>[] = useMemo(
       <Card>
         <CardContent>
           <Table>
-            <TableCaption>A list of your recent contacts.</TableCaption>
             <TableHeader>
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>
@@ -332,29 +334,28 @@ const columns: ColumnDef<ContactTableRow>[] = useMemo(
             </TableBody>
           </Table>
           <div className="flex items-center justify-between py-4">
-          <div className="space-x-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => table.previousPage()}
-              disabled={!table.getCanPreviousPage()}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => table.nextPage()}
-              disabled={!table.getCanNextPage()}
-            >
-              Next
-            </Button>
+            <div className="space-x-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.previousPage()}
+                disabled={!table.getCanPreviousPage()}
+              >
+                Previous
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => table.nextPage()}
+                disabled={!table.getCanNextPage()}
+              >
+                Next
+              </Button>
+            </div>
+            <div>
+              Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
+            </div>
           </div>
-          <div>
-            Page {table.getState().pagination.pageIndex + 1} of{' '}
-            {table.getPageCount()}
-          </div>
-        </div>
         </CardContent>
       </Card>
     </div>

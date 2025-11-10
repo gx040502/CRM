@@ -129,8 +129,8 @@ model Task {
   title       String
   description String?
   status      TaskStatus @default(NOT_STARTED)
-  startDate   DateTime?
-  dueDate     DateTime?
+  startDate   DateTime
+  dueDate     DateTime
 
   user   User   @relation(fields: [userId], references: [id])
   userId String
