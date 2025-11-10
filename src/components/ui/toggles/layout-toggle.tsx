@@ -5,28 +5,28 @@ import { useViewStore } from "@/stores/view-store";
 import { ViewType } from "@/types/enums/view-type";
 import { LayoutGrid, List } from "lucide-react";
 
-export function ViewToggle() {
-  const { view, setView } = useViewStore();
+export function LayoutToggle() {
+  const { layout, setLayout } = useViewStore();
 
   return (
-    <div className="flex items-center justify-end">
+    <div className="flex items-center justify-end gap-2 pr-4 pb-4">
       <Button
-        variant={view === ViewType.CARD ? "default" : "outline"}
+        variant={layout === ViewType.KANBAN ? "default" : "outline"}
         size="sm"
+        onClick={() => setLayout(ViewType.KANBAN)}
         className="flex items-center gap-1"
-        onClick={() => setView(ViewType.CARD)}
       >
         <LayoutGrid className="h-4 w-4" />
-        Cards
+        Kanban
       </Button>
       <Button
-        variant={view === ViewType.TABLE ? "default" : "outline"}
+        variant={layout === ViewType.LIST ? "default" : "outline"}
         size="sm"
-        className="ml-2 flex items-center gap-1"
-        onClick={() => setView(ViewType.TABLE)}
+        onClick={() => setLayout(ViewType.LIST)}
+        className="flex items-center gap-1"
       >
         <List className="h-4 w-4" />
-        Table
+        List
       </Button>
     </div>
   );

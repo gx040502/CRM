@@ -3,6 +3,7 @@ import DealList from "@/components/deals/deal-list";
 import { Header } from "@/components/header";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { LayoutToggle } from "@/components/ui/toggles/layout-toggle";
 import { requireAuth } from "@/lib/auth";
 
 export default async function Page() {
@@ -19,9 +20,8 @@ export default async function Page() {
       <AppSidebar user={user} />
       <SidebarInset className="overflow-x-hidden">
         <Header title="Deals" buttonData={buttonData} />
-        <div className="flex min-h-0 flex-1">
-          <DealList dealList={dealList} />
-        </div>
+        <LayoutToggle />
+        <DealList dealList={dealList} />
       </SidebarInset>
     </SidebarProvider>
   );

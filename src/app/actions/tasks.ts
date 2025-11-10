@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { TaskFormData, taskSchema } from "@/schemas/task";
 import { TaskStatus } from "@prisma/client";
@@ -9,10 +10,9 @@ export async function getTasks() {
   try {
     const tasks = await prisma.task.findMany({
       orderBy: { title: "asc" },
-      include: {
-        user: { select: { id: true, username: true } }
-      }
+      include: { user: { select: { id: true, username: true } } },
     });
+
     return tasks;
   } catch (error) {
     console.error("Error fetching tasks:", error);
@@ -22,46 +22,49 @@ export async function getTasks() {
 export type TaskListWithUser = NonNullable<Awaited<ReturnType<typeof getTasks>>>;
 
 export async function getTask(id: number) {
-    try {
-        const task = await prisma.task.findUnique({
-            where: { id },
-            include: {
-                user: { select: { id: true, username: true } }
-            }
-        });
-        return task;
-    } catch (error) {
-        console.error("Error fetching task:", error);
-        return null;
-    }
+  try {
+    const task = await prisma.task.findUnique({
+      where: { id },
+      include: { user: { select: { id: true, username: true } } },
+    });
+
+    return task;
+  } catch (error) {
+    console.error("Error fetching task:", error);
+    return null;
+  }
 }
 export type taskWithUser = NonNullable<Awaited<ReturnType<typeof getTask>>>;
 
 export async function createTask(formData: TaskFormData) {
-  const result = taskSchema.safeParse(formData);
-  if (!result.success) {
-    const firstError = result.error.issues[0]?.message;
+  const user = await requireAuth();
+
+  const validationResult = taskSchema.safeParse(formData);
+  if (!validationResult.success) {
+    const firstError = validationResult.error.issues[0]?.message;
     return { error: firstError || "Validation failed" };
   }
 
-  const { title, description, status, startDate, dueDate, userId } = result.data;
+  const { title, description, status, startDate, dueDate } = validationResult.data;
 
+  let task;
   try {
-    const newTask = await prisma.task.create({
+    task = await prisma.task.create({
       data: {
         title,
         description,
         status,
-        startDate: startDate ? new Date(startDate) : null,
-        dueDate: dueDate ? new Date(dueDate) : null,
-        userId,
+        startDate,
+        dueDate,
+        userId: user.id,
       },
     });
-    redirect(`/task/${newTask.id}`);
   } catch (error) {
     console.error("Error creating task:", error);
     return { error: "Failed to create task" };
   }
+
+  redirect(`/tasks/${task.id}`);
 }
 
 export async function updateTaskStage(taskId: number, status: TaskStatus) {

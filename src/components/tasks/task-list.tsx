@@ -1,22 +1,13 @@
 "use client";
 
-import { TaskListWithUser, updateTaskStage } from "@/app/actions/task";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { dealsData } from "@/data/dealsData";
-import { TaskStatus } from "@prisma/client";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import { useRouter } from "next/navigation";
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { TaskListWithUser, updateTaskStage } from "@/app/actions/tasks";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { TaskStatus } from "@/lib/types/prisma";
+import { useViewStore } from "@/stores/view-store";
+import { TaskStatus as TaskStatusEnum } from "@/types/enums/task-status";
+import { ViewType } from "@/types/enums/view-type";
 import {
   closestCorners,
   DndContext,
@@ -28,166 +19,160 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { useState } from "react";
 import { format } from "date-fns";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { useTaskViewStore } from "@/stores/task-view-store";
-import { TaskViewToggle } from "../task-view-toggle";
-import { ViewType } from "@/types/enums/view-type";
+import { useState } from "react";
 
-const TASK_STATUSES = Object.keys(TaskStatus) as Array<keyof typeof TaskStatus>;
 type Task = TaskListWithUser[number];
 
-export default function Task({ taskList }: Readonly<{ taskList: TaskListWithUser }>) {
+const TASK_STATUSES = Object.keys(TaskStatus) as Array<keyof typeof TaskStatus>;
+
+const STATUS_COLORS: Record<TaskStatus, string> = {
+  NOT_STARTED: "bg-gray-500",
+  PLANNING: "bg-blue-500",
+  IN_PROGRESS: "bg-yellow-500",
+  REVIEW: "bg-purple-500",
+  COMPLETED: "bg-green-500",
+  CANCELLED: "bg-red-500",
+  KIV: "bg-orange-500",
+  ON_HOLD: "bg-pink-500",
+};
+
+export default function TaskList({ taskList }: Readonly<{ taskList: TaskListWithUser }>) {
   const [tasks, setTasks] = useState(taskList);
   const [activeId, setActiveId] = useState<number | null>(null);
-  const { view } = useTaskViewStore(); 
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
+  const { layout } = useViewStore();
 
-  const onDragEnd = async (event: DragEndEvent) => {
+  const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over) return;
+
     const taskId = active.id as number;
     const newStatus = over.id as TaskStatus;
 
-    setTasks((prev) =>
-      prev.map((task) => (task.id === taskId ? { ...task, status: newStatus } : task)),
+    setTasks((prevTasks) =>
+      prevTasks.map((task) => (task.id === taskId ? { ...task, status: newStatus } : task)),
     );
     setActiveId(null);
+
     try {
       await updateTaskStage(taskId, newStatus);
-    } catch (err) {
-      console.error("Error saving stage:", err);
+    } catch (error) {
+      console.error("Failed to update task status:", error);
     }
   };
 
+  if (layout === ViewType.KANBAN) {
+    return (
+      <KanbanView
+        tasks={tasks}
+        activeId={activeId}
+        setActiveId={setActiveId}
+        onDragEnd={handleDragEnd}
+      />
+    );
+  }
 
-  const activeTask = tasks.find((d) => d.id === activeId);
+  return <ListView tasks={tasks} onDragEnd={handleDragEnd} />;
+}
+
+interface KanbanViewProps {
+  tasks: Task[];
+  activeId: number | null;
+  setActiveId: (id: number | null) => void;
+  onDragEnd: (event: DragEndEvent) => void;
+}
+
+function KanbanView({ tasks, activeId, setActiveId, onDragEnd }: Readonly<KanbanViewProps>) {
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
+  const activeTask = tasks.find((task) => task.id === activeId);
 
   return (
-    <div className="p-4">
-      <div className="flex justify-end mb-4">
-        <TaskViewToggle />
-      </div>
-      {view === ViewType.KANBAN ? (
+    <div className="flex h-full flex-col overflow-x-auto p-4 pt-0">
+      <div className="flex flex-nowrap items-start gap-6">
         <DndContext
           sensors={sensors}
           collisionDetection={closestCorners}
-          onDragStart={(e) => setActiveId(e.active.id as number)}
+          onDragStart={(event) => setActiveId(event.active.id as number)}
           onDragEnd={onDragEnd}
         >
-          <div className="flex items-start gap-4">
-            {TASK_STATUSES.map((status) => (
-              <Column
-                key={status}
-                id={status}
-                title={status.replace(/_/g, " ")}
-                tasks={tasks.filter((d) => d.status === status)}
-              />
-            ))}
-          </div>
+          {TASK_STATUSES.map((status) => (
+            <KanbanColumn
+              key={status}
+              status={status}
+              title={TaskStatusEnum[status]}
+              tasks={tasks.filter((task) => task.status === status)}
+            />
+          ))}
           <DragOverlay>{activeTask && <TaskCard task={activeTask} />}</DragOverlay>
         </DndContext>
-      ) : (
-        <ListView tasks={tasks} setTasks={setTasks} />
-      )}
+      </div>
     </div>
   );
 }
 
-function Column({
-  id,
-  title,
-  tasks,
-}: Readonly<{
-  id: keyof typeof TaskStatus;
+interface KanbanColumnProps {
+  status: keyof typeof TaskStatus;
   title: string;
   tasks: Task[];
-}>) {
-  const { setNodeRef } = useDroppable({ id });
+}
+
+function KanbanColumn({ status, title, tasks }: Readonly<KanbanColumnProps>) {
+  const { setNodeRef } = useDroppable({ id: status });
 
   return (
-    <Card ref={setNodeRef} className="min-w-[260px] shadow-none">
-      <CardHeader className="flex items-center justify-between px-3">
-        <CardTitle className="flex items-center gap-2 text-sm font-bold">
-          {title}
-          <Badge variant="outline">{tasks.length}</Badge>
+    <div className="flex h-[calc(100vh-17vh)] w-[300px] flex-shrink-0 flex-col shadow-none">
+      <div className="mb-2 flex items-center justify-between">
+        <CardTitle className="flex items-center gap-2">
+          <div className="text-semibold text-sm">{title}</div>
+          <div className="text-muted-foreground text-xs">{tasks.length}</div>
         </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-2 px-3">
+      </div>
+      <div ref={setNodeRef} className="space-y-2 overflow-x-hidden overflow-y-auto pr-2">
         {tasks.map((task) => (
-          <DraggableTask key={task.id} task={task} />
+          <DraggableTaskCard key={task.id} task={task} />
         ))}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
 
-function DraggableTask({ task }: Readonly<{ task: Task }>) {
+function DraggableTaskCard({ task }: Readonly<{ task: Task }>) {
   const { setNodeRef, listeners, attributes, transform, isDragging } = useDraggable({
     id: task.id,
   });
 
+  const style = {
+    transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
   return (
-    <div
-      ref={setNodeRef}
-      style={{
-        transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
-        opacity: isDragging ? 0.5 : 1,
-      }}
-      {...listeners}
-      {...attributes}
-    >
+    <div ref={setNodeRef} style={style} {...listeners} {...attributes}>
       <TaskCard task={task} />
     </div>
   );
 }
 
-function getStatusColor(status: TaskStatus) {
-  switch (status) {
-    case "NOT_STARTED":
-      return "bg-gray-200 text-gray-800";
-    case "PLANNING":
-      return "bg-blue-100 text-blue-700";
-    case "IN_PROGRESS":
-      return "bg-yellow-100 text-yellow-700";
-    case "REVIEW":
-      return "bg-purple-100 text-purple-700";
-    case "COMPLETED":
-      return "bg-green-100 text-green-700";
-    case "CANCELLED":
-      return "bg-red-100 text-red-700";
-    case "KIV":
-      return "bg-orange-100 text-orange-700";
-    case "ON_HOLD":
-      return "bg-pink-100 text-pink-700";
-    default:
-      return "bg-gray-100 text-gray-800";
-  }
-}
-
 export function TaskCard({ task }: Readonly<{ task: Task }>) {
-  const start = task.startDate
-    ? format(new Date(task.startDate), "dd MMM yyyy")
-    : "No start date";
-  const due = task.dueDate
-    ? format(new Date(task.dueDate), "dd MMM yyyy")
-    : "No due date";
+  const statusColor = STATUS_COLORS[task.status];
+  const userInitials = task.user.username.slice(0, 2).toUpperCase();
 
   return (
-    <Link href={`/task/${task.id}`}>
-      <Card className="cursor-grab border shadow-sm hover:shadow-md transition-all active:cursor-grabbing">
-        <CardContent className="space-y-2 p-3">
-          <div className="flex items-center justify-between">
-            <h4 className="text-sm font-semibold line-clamp-1">{task.title}</h4>
-            <Badge className={getStatusColor(task.status)}>
-              {task.status.replace(/_/g, " ")}
-            </Badge>
+    <Link href={`/tasks/${task.id}`}>
+      <Card>
+        <CardContent className="flex flex-col">
+          <div className="flex flex-row items-start gap-2">
+            <Avatar className={`mt-1 h-3 w-3 flex-shrink-0 ${statusColor}`} />
+            <CardTitle className="min-w-0 flex-1 text-sm leading-tight break-words">
+              {task.title}
+            </CardTitle>
           </div>
-
-          <div className="text-xs text-muted-foreground flex flex-col">
-            <span>Start: {start}</span>
-            <span>Due: {due}</span>
+          <div className="flex items-center justify-end">
+            <Avatar className="h-5 w-5 text-[10px]">
+              <AvatarFallback>{userInitials}</AvatarFallback>
+            </Avatar>
           </div>
         </CardContent>
       </Card>
@@ -195,145 +180,97 @@ export function TaskCard({ task }: Readonly<{ task: Task }>) {
   );
 }
 
-function ListView({
-  tasks,
-  setTasks,
-}: Readonly<{ tasks: Task[]; setTasks: React.Dispatch<React.SetStateAction<Task[]>> }>) {
+interface ListViewProps {
+  tasks: Task[];
+  onDragEnd: (event: DragEndEvent) => void;
+}
+
+function ListView({ tasks, onDragEnd }: Readonly<ListViewProps>) {
   return (
-    <DndContext
-      collisionDetection={closestCorners}
-      onDragEnd={async (event) => {
-        const { active, over } = event;
-        if (!over) return;
-
-        const taskId = active.id as number;
-        const newStatus = over.id as TaskStatus;
-
-        setTasks((prev) =>
-          prev.map((task) => (task.id === taskId ? { ...task, status: newStatus } : task))
-        );
-
-        try {
-          await updateTaskStage(taskId, newStatus);
-        } catch (err) {
-          console.error("Error updating status:", err);
-        }
-      }}
-    >
-      <div className="flex flex-col gap-8">
-        {TASK_STATUSES.map((status) => (
-          <ListStatusSection
-            key={status}
-            id={status}
-            title={status.replace(/_/g, " ")}
-            tasks={tasks.filter((t) => t.status === status)}
-          />
-        ))}
-      </div>
-    </DndContext>
+    <div className="flex h-full flex-col p-4 pt-0">
+      <DndContext collisionDetection={closestCorners} onDragEnd={onDragEnd}>
+        <div className="w-full space-y-2">
+          {TASK_STATUSES.map((status) => (
+            <ListStatusSection
+              key={status}
+              status={status}
+              title={TaskStatusEnum[status]}
+              tasks={tasks.filter((task) => task.status === status)}
+            />
+          ))}
+        </div>
+      </DndContext>
+    </div>
   );
 }
 
-function ListStatusSection({
-  id,
-  title,
-  tasks,
-}: Readonly<{
-  id: keyof typeof TaskStatus;
+interface ListStatusSectionProps {
+  status: keyof typeof TaskStatus;
   title: string;
   tasks: Task[];
-}>) {
-  const { setNodeRef } = useDroppable({ id });
-  const [search, setSearch] = useState("");
+}
 
-  const filteredTasks = tasks.filter(
-    (task) =>
-      task.title.toLowerCase().includes(search.toLowerCase()) ||
-      task.description?.toLowerCase().includes(search.toLowerCase())
-  );
+function ListStatusSection({ status, title, tasks }: Readonly<ListStatusSectionProps>) {
+  const { setNodeRef, isOver } = useDroppable({ id: status });
+  const [isOpen, setIsOpen] = useState(tasks.length > 0);
+
+  const triggerClassName = `bg-muted hover:bg-muted/80 flex cursor-pointer items-center gap-2 rounded-md px-3 py-3 transition-all ${
+    isOver ? "outline outline-2 outline-blue-500" : ""
+  }`;
 
   return (
-    <Card ref={setNodeRef} className="shadow-sm">
-      <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            {title}
-            <Badge variant="outline">{tasks.length}</Badge>
-          </CardTitle>
-        </div>
-
-        {/* ✅ Move search bar here for better layout */}
-        <InputGroup className="w-full sm:w-64">
-          <InputGroupInput
-            placeholder="Search tasks..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <InputGroupAddon className="flex h-10 items-center">
-          </InputGroupAddon>
-        </InputGroup>
-      </CardHeader>
-
-      <CardContent>
-        <Table>
-          <TableCaption>A list of tasks under {title.toLowerCase()}.</TableCaption>
-          <TableBody>
-            {filteredTasks.length > 0 ? (
-              filteredTasks.map((task) => <ListDraggableRow key={task.id} task={task} />)
-            ) : (
-              <TableRow>
-                <TableCell colSpan={4} className="py-4 text-center text-gray-500">
-                  No tasks found.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </CardContent>
-    </Card>
+    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+      <div ref={setNodeRef}>
+        <CollapsibleTrigger asChild>
+          <div className={triggerClassName}>
+            <ChevronRight
+              className="text-muted-foreground h-3 w-3 transition-transform duration-200 data-[state=open]:rotate-90"
+              data-state={isOpen ? "open" : "closed"}
+            />
+            <div className="text-xs font-semibold">{title}</div>
+            <div className="text-muted-foreground text-xs">{tasks.length}</div>
+          </div>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          {tasks.map((task) => (
+            <ListTaskRow key={task.id} task={task} />
+          ))}
+        </CollapsibleContent>
+      </div>
+    </Collapsible>
   );
 }
 
-function ListDraggableRow({ task }: Readonly<{ task: Task }>) {
-  const { setNodeRef, listeners, attributes, transform, isDragging } = useDraggable({
+function ListTaskRow({ task }: Readonly<{ task: Task }>) {
+  const { setNodeRef, listeners, attributes, transform } = useDraggable({
     id: task.id,
   });
 
-  const start = task.startDate
-    ? format(new Date(task.startDate), "dd MMM yyyy")
-    : "No start date";
-  const due = task.dueDate ? format(new Date(task.dueDate), "dd MMM yyyy") : "No due date";
-   const router = useRouter();
-  return (
-      <TableRow
-        ref={setNodeRef}
-        style={{
-          transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
-          opacity: isDragging ? 0.5 : 1,
-          cursor: "grab",
-        }}
-        {...listeners}
-        {...attributes}
-        className="transition-colors hover:bg-muted cursor-pointer active:cursor-grabbing"
-        onClick={() => router.push(`/task/${task.id}`)}
-      >
-        <TableCell className="font-medium">
-          <Link
-            href={`/task/${task.id}`}
-            className="block w-full h-full text-primary hover:underline"
-          >
-            {task.title}
-          </Link>
-        </TableCell>
-        <TableCell className="text-muted-foreground">{start}</TableCell>
-        <TableCell className="text-muted-foreground">{due}</TableCell>
-        <TableCell>
-          <Badge className={getStatusColor(task.status)}>
-            {task.status.replace(/_/g, " ")}
-          </Badge>
-        </TableCell>
-      </TableRow>
+  const statusColor = STATUS_COLORS[task.status];
+  const dueDate = task.dueDate ? format(new Date(task.dueDate), "MMM d") : null;
+  const userInitials = task.user.username.slice(0, 2).toUpperCase();
 
+  const style = {
+    transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style} {...listeners} {...attributes}>
+      <Link
+        href={`/tasks/${task.id}`}
+        className="group hover:bg-accent mt-1 flex items-center rounded-md py-2 text-sm transition-colors"
+      >
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <Avatar className={`ml-2 h-3 w-3 ${statusColor}`} />
+          <div className="min-w-0 flex-1 font-medium">{task.title}</div>
+        </div>
+        <div className="mr-4 flex items-center gap-3">
+          <Avatar className="h-5 w-5 text-[10px]">
+            <AvatarFallback>{userInitials}</AvatarFallback>
+          </Avatar>
+          {dueDate && <div className="text-muted-foreground text-xs">{dueDate}</div>}
+        </div>
+      </Link>
+    </div>
   );
 }
-

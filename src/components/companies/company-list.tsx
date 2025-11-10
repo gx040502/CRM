@@ -12,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ViewToggle } from "@/components/view-toggle";
+import { ViewToggle } from "@/components/ui/toggles/view-toggle";
 import type { Company } from "@/lib/types/prisma";
 import { useViewStore } from "@/stores/view-store";
 import { ViewType } from "@/types/enums/view-type";

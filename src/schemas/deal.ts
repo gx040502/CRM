@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 
 export const dealSchema = z.object({
   name: z.string().min(1, "Deal name is required"),
-  stage: z.enum(DealStatus).refine((val) => !!val, { message: "Status is required" }),
+  stage: z.enum(DealStatus, { message: "Status is required" }),
   expectedValue: z
     .number({ message: "Expected value is required" })
     .positive("Expected value must be a positive number"),

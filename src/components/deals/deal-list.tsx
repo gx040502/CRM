@@ -2,11 +2,12 @@
 
 import type { DealListWithContact } from "@/app/actions/deals";
 import { updateDealStage } from "@/app/actions/deals";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { DealStatus } from "@/lib/types/prisma";
+import { useViewStore } from "@/stores/view-store";
 import { DealStatus as DealStatusEnum } from "@/types/enums/deal-status";
+import { ViewType } from "@/types/enums/view-type";
 import {
   closestCorners,
   DndContext,
@@ -18,6 +19,7 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -27,9 +29,9 @@ type DealWithContact = DealListWithContact[number];
 export default function DealList({ dealList }: Readonly<{ dealList: DealListWithContact }>) {
   const [deals, setDeals] = useState(dealList);
   const [activeId, setActiveId] = useState<number | null>(null);
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
+  const { layout } = useViewStore();
 
-  const onDragEnd = async (event: DragEndEvent) => {
+  const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over) return;
 
@@ -48,57 +50,81 @@ export default function DealList({ dealList }: Readonly<{ dealList: DealListWith
     }
   };
 
+  if (layout === ViewType.KANBAN) {
+    return (
+      <KanbanView
+        deals={deals}
+        activeId={activeId}
+        setActiveId={setActiveId}
+        onDragEnd={handleDragEnd}
+      />
+    );
+  }
+
+  return <ListView deals={deals} onDragEnd={handleDragEnd} />;
+}
+
+interface KanbanViewProps {
+  deals: DealWithContact[];
+  activeId: number | null;
+  setActiveId: (id: number | null) => void;
+  onDragEnd: (event: DragEndEvent) => void;
+}
+
+function KanbanView({ deals, activeId, setActiveId, onDragEnd }: Readonly<KanbanViewProps>) {
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
   const activeDeal = deals.find((d) => d.id === activeId);
+
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCorners}
-      onDragStart={(e) => setActiveId(e.active.id as number)}
-      onDragEnd={onDragEnd}
-    >
-      <div className="flex h-full flex-col overflow-x-auto p-4">
-        <div className="flex items-start gap-4">
+    <div className="flex h-full flex-col overflow-x-auto p-4 pt-0">
+      <div className="flex flex-nowrap items-start gap-6">
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCorners}
+          onDragStart={(e) => setActiveId(e.active.id as number)}
+          onDragEnd={onDragEnd}
+        >
           {DEAL_STAGES.map((stage) => (
-            <Column
+            <KanbanColumn
               key={stage}
-              id={stage}
+              stage={stage}
               title={DealStatusEnum[stage]}
               deals={deals.filter((d) => d.stage === stage)}
             />
           ))}
-        </div>
+          <DragOverlay>{activeDeal && <DealCard deal={activeDeal} />}</DragOverlay>
+        </DndContext>
       </div>
-      <DragOverlay>{activeDeal && <DealCard deal={activeDeal} />}</DragOverlay>
-    </DndContext>
+    </div>
   );
 }
 
-function Column({
-  id,
-  title,
-  deals,
-}: Readonly<{
-  id: string;
+interface KanbanColumnProps {
+  stage: DealStatus;
   title: string;
   deals: DealWithContact[];
-}>) {
-  const { setNodeRef } = useDroppable({ id });
+}
+
+function KanbanColumn({ stage, title, deals }: Readonly<KanbanColumnProps>) {
+  const { setNodeRef } = useDroppable({ id: stage });
+
+  const totalExpectedValue = deals.reduce((sum, item) => sum + item.expectedValue, 0);
 
   return (
-    <Card ref={setNodeRef} className="min-w-[260px] shadow-none">
-      <CardHeader className="flex items-center justify-between px-3">
-        <CardTitle className="flex items-center gap-2 font-bold">
-          {title}
-          <Badge variant="outline">{deals.length}</Badge>
+    <div className="flex h-[calc(100vh-17vh)] w-[300px] flex-shrink-0 flex-col shadow-none">
+      <div className="mb-2 flex items-center justify-between">
+        <CardTitle className="flex items-center gap-2">
+          <div className="text-semibold text-sm">{title}</div>
+          <div className="text-muted-foreground text-xs">{deals.length}</div>
         </CardTitle>
-        <Button size="icon" variant="ghost"></Button>
-      </CardHeader>
-      <CardContent className="px-3">
+        <div className="text-semibold text-sm">RM{totalExpectedValue}</div>
+      </div>
+      <div ref={setNodeRef} className="space-y-2 overflow-x-hidden overflow-y-auto">
         {deals.map((deal) => (
           <DraggableDeal key={deal.id} deal={deal} />
         ))}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
 
@@ -106,33 +132,126 @@ function DraggableDeal({ deal }: Readonly<{ deal: DealWithContact }>) {
   const { setNodeRef, listeners, attributes, transform, isDragging } = useDraggable({
     id: deal.id,
   });
+
+  const style = {
+    transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
   return (
-    <div
-      ref={setNodeRef}
-      style={{
-        transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
-        opacity: isDragging ? 0.5 : 1,
-      }}
-      {...listeners}
-      {...attributes}
-    >
+    <div ref={setNodeRef} style={style} {...listeners} {...attributes}>
       <DealCard deal={deal} />
     </div>
   );
 }
 
-function DealCard({ deal }: Readonly<{ deal: DealWithContact }>) {
+export function DealCard({ deal }: Readonly<{ deal: DealWithContact }>) {
   return (
     <Link href={`/deals/${deal.id}`}>
-      <Card className="shadow-none">
-        <CardHeader>
-          <CardTitle>{deal.name}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <CardDescription>Contact: {deal.contact.name}</CardDescription>
-          <CardDescription>Expected: ${deal.expectedValue}</CardDescription>
+      <Card>
+        <CardContent className="flex flex-col">
+          <div className="flex flex-row items-start gap-2">
+            <CardTitle className="min-w-0 flex-1 text-sm leading-tight break-words">
+              {deal.name}
+            </CardTitle>
+          </div>
+          <div className="text-muted-foreground mt-2 text-xs">
+            <div>Contact: {deal.contact.name}</div>
+            <div>Expected: ${deal.expectedValue}</div>
+          </div>
         </CardContent>
       </Card>
     </Link>
+  );
+}
+
+interface ListViewProps {
+  deals: DealWithContact[];
+  onDragEnd: (event: DragEndEvent) => void;
+}
+
+function ListView({ deals, onDragEnd }: Readonly<ListViewProps>) {
+  return (
+    <div className="flex h-full flex-col p-4 pt-0">
+      <DndContext collisionDetection={closestCorners} onDragEnd={onDragEnd}>
+        <div className="w-full space-y-2">
+          {DEAL_STAGES.map((stage) => (
+            <ListStatusSection
+              key={stage}
+              stage={stage}
+              title={DealStatusEnum[stage]}
+              deals={deals.filter((deal) => deal.stage === stage)}
+            />
+          ))}
+        </div>
+      </DndContext>
+    </div>
+  );
+}
+
+interface ListStatusSectionProps {
+  stage: DealStatus;
+  title: string;
+  deals: DealWithContact[];
+}
+
+function ListStatusSection({ stage, title, deals }: Readonly<ListStatusSectionProps>) {
+  const { setNodeRef, isOver } = useDroppable({ id: stage });
+  const [isOpen, setIsOpen] = useState(deals.length > 0);
+
+  const totalExpectedValue = deals.reduce((sum, item) => sum + item.expectedValue, 0);
+
+  const triggerClassName = `bg-muted hover:bg-muted/80 flex cursor-pointer items-center gap-2 rounded-md px-3 py-3 transition-all ${
+    isOver ? "outline outline-2 outline-blue-500" : ""
+  }`;
+
+  return (
+    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+      <div ref={setNodeRef}>
+        <CollapsibleTrigger asChild>
+          <div className={triggerClassName}>
+            <ChevronRight
+              className="text-muted-foreground h-3 w-3 transition-transform duration-200 data-[state=open]:rotate-90"
+              data-state={isOpen ? "open" : "closed"}
+            />
+            <div className="text-xs font-semibold">{title}</div>
+            <div className="text-muted-foreground text-xs">{deals.length}</div>
+            <div className="text-semibold ml-auto text-xs">RM{totalExpectedValue}</div>
+          </div>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          {deals.map((deal) => (
+            <ListDealRow key={deal.id} deal={deal} />
+          ))}
+        </CollapsibleContent>
+      </div>
+    </Collapsible>
+  );
+}
+
+function ListDealRow({ deal }: Readonly<{ deal: DealWithContact }>) {
+  const { setNodeRef, listeners, attributes, transform } = useDraggable({
+    id: deal.id,
+  });
+
+  const style = {
+    transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style} {...listeners} {...attributes}>
+      <Link
+        href={`/deals/${deal.id}`}
+        className="group hover:bg-accent mt-1 flex items-center rounded-md py-2 text-sm transition-colors"
+      >
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <div className="ml-2 min-w-0 flex-1 font-medium">{deal.name}</div>
+        </div>
+        <div className="mr-4 flex items-center gap-3">
+          <div className="text-muted-foreground text-xs">{deal.contact.name}</div>
+          <div className="text-muted-foreground text-xs">${deal.expectedValue}</div>
+        </div>
+      </Link>
+    </div>
   );
 }
