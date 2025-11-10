@@ -24,7 +24,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { CalendarIcon, Check, ChevronsUpDown, Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
-import { FieldValues, Path, UseFormReturn, useWatch } from "react-hook-form";
+import { FieldValues, Path, PathValue, UseFormReturn, useWatch } from "react-hook-form";
 
 interface FormInputProps<T extends FieldValues> {
   form: UseFormReturn<T>;
@@ -149,7 +149,7 @@ export function FormSelect<T extends FieldValues>({
     <Field>
       <FieldLabel htmlFor={name}>{label}</FieldLabel>
       <FieldContent>
-        <Select value={value as string} onValueChange={(val) => form.setValue(name, val as any)}>
+        <Select value={value as string} onValueChange={(val) => form.setValue(name, val as PathValue<T, typeof name>)}>
           <SelectTrigger id={name} className="w-full">
             <SelectValue placeholder={placeholder} />
           </SelectTrigger>
@@ -219,7 +219,7 @@ export function FormCombobox<T extends FieldValues>({
                     <CommandItem
                       key={option.value}
                       onSelect={() => {
-                        form.setValue(name, option.value as any);
+                        form.setValue(name, option.value as PathValue<T, typeof name>);
                         setOpen(false);
                       }}
                     >
@@ -292,7 +292,7 @@ export function FormDate<T extends FieldValues>({
               mode="single"
               selected={value}
               onSelect={(date) => {
-                form.setValue(name, date as any);
+                form.setValue(name, date as PathValue<T, typeof name>);
                 setOpen(false);
               }}
               disabled={(date) => {

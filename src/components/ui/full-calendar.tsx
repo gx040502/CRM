@@ -113,7 +113,7 @@ const Calendar = ({
   const [view, setView] = useState<View>(_defaultMode);
   const [date, setDate] = useState(defaultDate);
   const [events, setEvents] = useState<CalendarEvent[]>(defaultEvents);
-  const [today, setToday] = useState<Date>(new Date());
+  const [today] = useState<Date>(new Date());
 
   return (
     <Context.Provider
