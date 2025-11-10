@@ -6,7 +6,6 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -77,7 +76,6 @@ export default function CompanyList({ companyList }: Readonly<{ companyList: Com
         <Card>
           <CardContent>
             <Table>
-              <TableCaption>A list of all registered companies.</TableCaption>
               <TableHeader>
                 <TableRow>
                   <TableHead>Company Name</TableHead>

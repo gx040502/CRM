@@ -2,8 +2,17 @@
 
 import type { DealListWithContact } from "@/app/actions/deals";
 import { updateDealStage } from "@/app/actions/deals";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { DealStatus } from "@/lib/types/prisma";
 import { useViewStore } from "@/stores/view-store";
 import { DealStatus as DealStatusEnum } from "@/types/enums/deal-status";
@@ -19,7 +28,7 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Ellipsis, LayoutGrid, List, PlusIcon, SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -29,7 +38,8 @@ type DealWithContact = DealListWithContact[number];
 export default function DealList({ dealList }: Readonly<{ dealList: DealListWithContact }>) {
   const [deals, setDeals] = useState(dealList);
   const [activeId, setActiveId] = useState<number | null>(null);
-  const { layout } = useViewStore();
+  const [search, setSearch] = useState("");
+  const { layout, hasHydrated, setLayout } = useViewStore();
 
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
@@ -50,18 +60,73 @@ export default function DealList({ dealList }: Readonly<{ dealList: DealListWith
     }
   };
 
-  if (layout === ViewType.KANBAN) {
-    return (
-      <KanbanView
-        deals={deals}
-        activeId={activeId}
-        setActiveId={setActiveId}
-        onDragEnd={handleDragEnd}
-      />
-    );
-  }
+  const filteredDeals = deals.filter((deal) =>
+    deal.name.toLowerCase().includes(search.toLowerCase()),
+  );
 
-  return <ListView deals={deals} onDragEnd={handleDragEnd} />;
+  return (
+    <div className="flex h-full flex-col overflow-x-auto p-4 pt-0">
+      <div className="grid grid-cols-5 gap-2 pb-4">
+        <InputGroup className="col-span-2">
+          <InputGroupInput
+            placeholder="Search deals..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+        </InputGroup>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="icon">
+              <Ellipsis />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              className="pt-2 pb-4"
+              value={layout === ViewType.KANBAN ? "kanban" : "list"}
+              onValueChange={(value) => {
+                if (value === "kanban") setLayout(ViewType.KANBAN);
+                if (value === "list") setLayout(ViewType.LIST);
+              }}
+            >
+              <ToggleGroupItem value="kanban" aria-label="Toggle kanban">
+                <LayoutGrid />
+                Kanban
+              </ToggleGroupItem>
+              <ToggleGroupItem value="list" aria-label="Toggle list">
+                <List />
+                List
+              </ToggleGroupItem>
+            </ToggleGroup>
+            <DropdownMenuItem>Export</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <div className="col-start-5 ml-auto text-sm">
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/deals/new`}>
+              <PlusIcon />
+              Add Deal
+            </Link>
+          </Button>
+        </div>
+      </div>
+      {!hasHydrated ? null : layout === ViewType.KANBAN ? (
+        <KanbanView
+          deals={filteredDeals}
+          activeId={activeId}
+          setActiveId={setActiveId}
+          onDragEnd={handleDragEnd}
+        />
+      ) : (
+        <ListView deals={filteredDeals} onDragEnd={handleDragEnd} />
+      )}
+    </div>
+  );
 }
 
 interface KanbanViewProps {
@@ -76,25 +141,23 @@ function KanbanView({ deals, activeId, setActiveId, onDragEnd }: Readonly<Kanban
   const activeDeal = deals.find((d) => d.id === activeId);
 
   return (
-    <div className="flex h-full flex-col overflow-x-auto p-4 pt-0">
-      <div className="flex flex-nowrap items-start gap-6">
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCorners}
-          onDragStart={(e) => setActiveId(e.active.id as number)}
-          onDragEnd={onDragEnd}
-        >
-          {DEAL_STAGES.map((stage) => (
-            <KanbanColumn
-              key={stage}
-              stage={stage}
-              title={DealStatusEnum[stage]}
-              deals={deals.filter((d) => d.stage === stage)}
-            />
-          ))}
-          <DragOverlay>{activeDeal && <DealCard deal={activeDeal} />}</DragOverlay>
-        </DndContext>
-      </div>
+    <div className="flex flex-nowrap items-start gap-6">
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCorners}
+        onDragStart={(e) => setActiveId(e.active.id as number)}
+        onDragEnd={onDragEnd}
+      >
+        {DEAL_STAGES.map((stage) => (
+          <KanbanColumn
+            key={stage}
+            stage={stage}
+            title={DealStatusEnum[stage]}
+            deals={deals.filter((d) => d.stage === stage)}
+          />
+        ))}
+        <DragOverlay>{activeDeal && <DealCard deal={activeDeal} />}</DragOverlay>
+      </DndContext>
     </div>
   );
 }
@@ -172,20 +235,18 @@ interface ListViewProps {
 
 function ListView({ deals, onDragEnd }: Readonly<ListViewProps>) {
   return (
-    <div className="flex h-full flex-col p-4 pt-0">
-      <DndContext collisionDetection={closestCorners} onDragEnd={onDragEnd}>
-        <div className="w-full space-y-2">
-          {DEAL_STAGES.map((stage) => (
-            <ListStatusSection
-              key={stage}
-              stage={stage}
-              title={DealStatusEnum[stage]}
-              deals={deals.filter((deal) => deal.stage === stage)}
-            />
-          ))}
-        </div>
-      </DndContext>
-    </div>
+    <DndContext collisionDetection={closestCorners} onDragEnd={onDragEnd}>
+      <div className="w-full space-y-2">
+        {DEAL_STAGES.map((stage) => (
+          <ListStatusSection
+            key={stage}
+            stage={stage}
+            title={DealStatusEnum[stage]}
+            deals={deals.filter((deal) => deal.stage === stage)}
+          />
+        ))}
+      </div>
+    </DndContext>
   );
 }
 
@@ -201,22 +262,24 @@ function ListStatusSection({ stage, title, deals }: Readonly<ListStatusSectionPr
 
   const totalExpectedValue = deals.reduce((sum, item) => sum + item.expectedValue, 0);
 
-  const triggerClassName = `bg-muted hover:bg-muted/80 flex cursor-pointer items-center gap-2 rounded-md px-3 py-3 transition-all ${
-    isOver ? "outline outline-2 outline-blue-500" : ""
-  }`;
-
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       <div ref={setNodeRef}>
         <CollapsibleTrigger asChild>
-          <div className={triggerClassName}>
+          <div
+            className={`bg-muted hover:bg-muted/80 flex cursor-pointer items-center gap-2 rounded-md px-3 py-3 transition-all ${
+              isOver ? "outline outline-2 outline-blue-500" : ""
+            }`}
+          >
             <ChevronRight
               className="text-muted-foreground h-3 w-3 transition-transform duration-200 data-[state=open]:rotate-90"
               data-state={isOpen ? "open" : "closed"}
             />
             <div className="text-xs font-semibold">{title}</div>
             <div className="text-muted-foreground text-xs">{deals.length}</div>
-            <div className="text-semibold ml-auto text-xs">RM{totalExpectedValue}</div>
+            {totalExpectedValue > 0 && (
+              <div className="text-semibold ml-auto text-xs">RM{totalExpectedValue}</div>
+            )}
           </div>
         </CollapsibleTrigger>
         <CollapsibleContent>
