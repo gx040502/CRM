@@ -7,7 +7,6 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -92,7 +91,6 @@ export default function ContactList({
       <Card>
         <CardContent>
           <Table>
-            <TableCaption>A list of your recent contacts.</TableCaption>
             <TableHeader>
               <TableRow>
                 <TableHead>Name</TableHead>

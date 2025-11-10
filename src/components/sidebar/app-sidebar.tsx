@@ -70,8 +70,8 @@ const data = {
           url: "/deals",
         },
         {
-          title: "Task",
-          url: "/task",
+          title: "Tasks",
+          url: "/tasks",
         },
       ],
     },

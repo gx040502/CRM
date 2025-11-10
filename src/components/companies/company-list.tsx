@@ -6,13 +6,12 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ViewToggle } from "@/components/view-toggle";
+import { ViewToggle } from "@/components/ui/toggles/view-toggle";
 import type { Company } from "@/lib/types/prisma";
 import { useViewStore } from "@/stores/view-store";
 import { ViewType } from "@/types/enums/view-type";
@@ -77,7 +76,6 @@ export default function CompanyList({ companyList }: Readonly<{ companyList: Com
         <Card>
           <CardContent>
             <Table>
-              <TableCaption>A list of all registered companies.</TableCaption>
               <TableHeader>
                 <TableRow>
                   <TableHead>Company Name</TableHead>

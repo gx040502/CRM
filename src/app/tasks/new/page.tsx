@@ -1,6 +1,6 @@
 import { Header } from "@/components/header";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
-import Task from "@/components/task";
+import TaskForm from "@/components/tasks/task-form";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { requireAuth } from "@/lib/auth";
 
@@ -11,8 +11,8 @@ export default async function Page() {
     <SidebarProvider>
       <AppSidebar user={user} />
       <SidebarInset>
-        <Header title="Task" />
-        <Task />
+        <Header title="Tasks" subTitle="Add Task" />
+        <TaskForm />
       </SidebarInset>
     </SidebarProvider>
   );

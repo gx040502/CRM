@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -70,7 +69,6 @@ export default function UserDetails({
             </CardHeader>
             <CardContent>
               <Table>
-                <TableCaption>A list of your recent contacts.</TableCaption>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Name</TableHead>
@@ -100,7 +98,7 @@ export default function UserDetails({
                   ) : (
                     <TableRow>
                       <TableCell colSpan={7} className="py-4 text-center text-gray-500">
-                        No contacts found.
+                        No users found.
                       </TableCell>
                     </TableRow>
                   )}

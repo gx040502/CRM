@@ -52,7 +52,7 @@ export function Header({
       </div>
       {buttonData && (
         <div className="ml-auto px-4 text-sm">
-          <Button asChild variant="outline">
+          <Button asChild variant="outline" size="sm">
             <Link href={buttonData.url}>
               <PlusIcon className="h-4 w-4" />
               {buttonData.title}

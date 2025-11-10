@@ -8,6 +8,7 @@ import { FieldSet } from "@/components/ui/field";
 import { FormCombobox, FormDate, FormInput, FormSelect } from "@/lib/form-utils";
 import { DealStatus } from "@/lib/types/prisma";
 import { DealFormData, dealSchema } from "@/schemas/deal";
+import { DealStatus as DealStatusEnum } from "@/types/enums/deal-status";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleAlert } from "lucide-react";
 import Link from "next/link";
@@ -56,9 +57,11 @@ export default function DealForm({
                   form={form}
                   name="stage"
                   label="Stage*"
-                  options={Object.values(DealStatus)}
+                  options={Object.entries(DealStatusEnum).map(([key, value]) => ({
+                    value: key,
+                    label: value,
+                  }))}
                   placeholder="Select stage"
-                  selectLabel="Search stages..."
                 />
                 <FormInput
                   form={form}
