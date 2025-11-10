@@ -6,13 +6,14 @@ export const contactSchema = z.object({
     .email("Please enter a valid email address (e.g. name@company.com)")
     .min(1, "Email address is required"),
   phone: z
-    .string()
-    .optional()
-    .refine(
-      (val) =>
-        !val || /^[+]?[(]?[0-9]{1,4}[)]?[-\s.]?[(]?[0-9]{1,4}[)]?[-\s.]?[0-9]{1,9}$/g.test(val),
-      "Please enter a valid phone number (e.g. 0123456789)",
-    ),
+  .string()
+  .optional()
+  .refine(
+    (val) =>
+      !val || /^\+60\s\d{2}-\d{3}\s?\d{0,4}$/.test(val),
+    "Please enter a valid phone number (e.g. +60 12-345 6789)",
+  ),
+
   jobTitle: z
     .string()
     .min(1, "Contact's job title is required")
