@@ -109,7 +109,7 @@ export default function TaskList({ taskList }: Readonly<{ taskList: TaskListWith
           </DropdownMenuContent>
         </DropdownMenu>
         <div className="col-start-5 ml-auto text-sm">
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="outline">
             <Link href={`/tasks/new`}>
               <PlusIcon />
               Add Task

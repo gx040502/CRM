@@ -9,7 +9,7 @@ export async function getContactList() {
   try {
     const contacts = await prisma.contact.findMany({
       orderBy: { name: "asc" },
-      include: { company: { select: { name: true } }, deals: true },
+      include: { company: { select: { name: true } }, deals: { orderBy: { createdAt: "desc" } } },
     });
 
     return contacts;
@@ -24,7 +24,7 @@ export async function getContact(id: number) {
   try {
     const contact = await prisma.contact.findUnique({
       where: { id },
-      include: { company: true, owner: true },
+      include: { company: true, owner: true, deals: true },
     });
 
     return contact;
@@ -33,7 +33,7 @@ export async function getContact(id: number) {
     return null;
   }
 }
-export type ContactWithCompany = NonNullable<Awaited<ReturnType<typeof getContact>>>;
+export type ContactWithCompanyAndDeals = NonNullable<Awaited<ReturnType<typeof getContact>>>;
 
 export async function getCompaniesForContactForm() {
   try {

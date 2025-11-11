@@ -1,7 +1,14 @@
 "use client";
 
 import { UserWithoutPassword } from "@/app/actions/user";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -18,6 +25,7 @@ export default function UserDetails({
   selectedUser,
 }: Readonly<{ selectedUser: UserWithoutPassword }>) {
   const router = useRouter();
+
   const userContacts = contactsData.filter((c) => String(c.owner.id) === String(selectedUser.id));
   const userDeals = dealsData.filter((d) =>
     d.users.some((u) => String(u.id) === String(selectedUser.id)),
@@ -35,37 +43,33 @@ export default function UserDetails({
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Card className="shadow-md">
+        <Card>
           <CardHeader>
-            <CardTitle>Total Contacts Added</CardTitle>
+            <CardDescription>Total Contacts Added</CardDescription>
+            <CardTitle className="text-2xl font-bold">{totalContacts}</CardTitle>
           </CardHeader>
-          <CardContent>
-            <p className="text-3xl font-semibold">{totalContacts}</p>
-            <p className="text-muted-foreground text-sm">{contactsThisMonth} added this month</p>
-          </CardContent>
+          <CardFooter>
+            <CardDescription>{contactsThisMonth} added this month</CardDescription>
+          </CardFooter>
         </Card>
-        <Card className="shadow-md">
+        <Card>
           <CardHeader>
-            <CardTitle>Sales Target</CardTitle>
+            <CardDescription>Sales Target</CardDescription>
+            <CardTitle className="text-2xl font-bold">RM {salesTarget}</CardTitle>
           </CardHeader>
-          <CardContent>
-            <p className="text-3xl font-semibold">RM {salesTarget.toLocaleString()}</p>
-          </CardContent>
         </Card>
-        <Card className="shadow-md">
+        <Card>
           <CardHeader>
-            <CardTitle>Total Value of Active Deals</CardTitle>
+            <CardDescription>Total Value of Active Deals</CardDescription>
+            <CardTitle className="text-2xl font-bold">RM {totalActiveDealValue}</CardTitle>
           </CardHeader>
-          <CardContent>
-            <p className="text-3xl font-semibold">RM {totalActiveDealValue.toLocaleString()}</p>
-          </CardContent>
         </Card>
       </div>
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <Card className="shadow-md">
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="flex flex-col gap-4 lg:col-span-2">
+          <Card>
             <CardHeader>
-              <CardTitle>Contacts Created by {selectedUser.username}</CardTitle>
+              <CardTitle>User created contacts</CardTitle>
             </CardHeader>
             <CardContent>
               <Table>
@@ -76,8 +80,6 @@ export default function UserDetails({
                     <TableHead>Phone</TableHead>
                     <TableHead>Job Title</TableHead>
                     <TableHead>Company</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Location</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -97,8 +99,8 @@ export default function UserDetails({
                     ))
                   ) : (
                     <TableRow>
-                      <TableCell colSpan={7} className="py-4 text-center text-gray-500">
-                        No users found.
+                      <TableCell colSpan={5} className="text-center">
+                        <CardDescription>No users found.</CardDescription>
                       </TableCell>
                     </TableRow>
                   )}
@@ -106,9 +108,9 @@ export default function UserDetails({
               </Table>
             </CardContent>
           </Card>
-          <Card className="shadow-md">
+          <Card>
             <CardHeader>
-              <CardTitle>Deals Associated with {selectedUser.username}</CardTitle>
+              <CardTitle>Associated Deals</CardTitle>
             </CardHeader>
             <CardContent>
               <Table>
@@ -132,8 +134,8 @@ export default function UserDetails({
                     ))
                   ) : (
                     <TableRow>
-                      <TableCell colSpan={4} className="text-muted-foreground text-center">
-                        No deals found.
+                      <TableCell colSpan={4} className="text-center">
+                        <CardDescription>No deals found.</CardDescription>
                       </TableCell>
                     </TableRow>
                   )}
@@ -143,26 +145,26 @@ export default function UserDetails({
           </Card>
         </div>
         <div className="lg:col-span-1">
-          <Card className="shadow-lg">
+          <Card>
             <CardHeader>
               <CardTitle>User Info</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2 text-sm">
-              <div className="flex gap-1">
-                <span className="text-muted-foreground font-medium">Name:</span>
-                <span>{selectedUser.username}</span>
+            <CardContent className="space-y-4 text-sm">
+              <div className="space-y-1">
+                <CardTitle>Name</CardTitle>
+                <CardDescription>{selectedUser.username}</CardDescription>
               </div>
-              <div className="flex gap-1">
-                <span className="text-muted-foreground font-medium">Email:</span>
-                <span>{selectedUser.email}</span>
+              <div className="space-y-1">
+                <CardTitle>Email</CardTitle>
+                <CardDescription>{selectedUser.email}</CardDescription>
               </div>
-              <div className="flex gap-1">
-                <span className="text-muted-foreground font-medium">Role:</span>
-                <span>{selectedUser.role}</span>
+              <div className="space-y-1">
+                <CardTitle>Role</CardTitle>
+                <CardDescription>{selectedUser.role}</CardDescription>
               </div>
-              <div className="flex gap-1">
-                <span className="text-muted-foreground font-medium">Company:</span>
-                <span>{selectedUser.company}</span>
+              <div className="space-y-1">
+                <CardTitle>Company</CardTitle>
+                <CardDescription>{selectedUser.company}</CardDescription>
               </div>
             </CardContent>
           </Card>

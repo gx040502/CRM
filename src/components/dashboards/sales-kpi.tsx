@@ -17,12 +17,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function SalesKPI({
   contacts,
   deals,
 }: Readonly<{ contacts: ContactListWithCompany; deals: DealListWithContact }>) {
+  const router = useRouter();
   const totalContacts = contacts.length;
   const currentMonth = new Date().getMonth();
   const contactsThisMonth = contacts.filter((c) => c.createdAt.getMonth() === currentMonth).length;
@@ -38,30 +39,34 @@ export default function SalesKPI({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card>
           <CardHeader>
-            <CardTitle>Total Contacts Added</CardTitle>
+            <CardDescription>Total Contacts Added</CardDescription>
+            <CardTitle className="text-2xl font-bold">{totalContacts}</CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-semibold">{totalContacts}</div>
-          </CardContent>
           <CardFooter>
             <CardDescription>{contactsThisMonth} added this month</CardDescription>
           </CardFooter>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Sales Target</CardTitle>
+            <CardDescription>Sales Target</CardDescription>
+            <CardTitle className="text-2xl font-bold break-words whitespace-normal">
+              {`RM ${salesTarget.toLocaleString("en-MY", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}`}
+            </CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-semibold">RM {salesTarget}</div>
-          </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>Total Value of Active Deals</CardTitle>
+            <CardDescription>Total Value of Active Deals</CardDescription>
+            <CardTitle className="text-2xl font-bold break-words whitespace-normal">
+              {`RM ${totalActiveDealValue.toLocaleString("en-MY", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}`}
+            </CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-semibold">RM {totalActiveDealValue}</div>
-          </CardContent>
         </Card>
       </div>
       <Card>
@@ -81,18 +86,21 @@ export default function SalesKPI({
             <TableBody>
               {activeDeals.length > 0 ? (
                 activeDeals.map((deal) => (
-                  <TableRow key={deal.id} className="hover:bg-muted relative cursor-pointer">
+                  <TableRow
+                    key={deal.id}
+                    className="hover:bg-muted relative cursor-pointer"
+                    onClick={() => router.push(`/deals/${deal.id}`)}
+                  >
                     <TableCell>{deal.name}</TableCell>
                     <TableCell>{deal.stage}</TableCell>
                     <TableCell>RM {deal.expectedValue.toLocaleString()}</TableCell>
                     <TableCell>{deal.closeDate.toLocaleDateString()}</TableCell>
-                    <Link href={`/deals/${deal.id}`} className="absolute inset-0" />
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-muted-foreground text-center">
-                    No active deals.
+                  <TableCell colSpan={4} className="text-center">
+                    <CardDescription>No active deals.</CardDescription>
                   </TableCell>
                 </TableRow>
               )}
@@ -117,12 +125,15 @@ export default function SalesKPI({
             <TableBody>
               {nonActiveDeals.length > 0 ? (
                 nonActiveDeals.map((deal) => (
-                  <TableRow key={deal.id} className="hover:bg-muted relative cursor-pointer">
+                  <TableRow
+                    key={deal.id}
+                    className="hover:bg-muted relative cursor-pointer"
+                    onClick={() => router.push(`deals/${deal.id}`)}
+                  >
                     <TableCell>{deal.name}</TableCell>
                     <TableCell>{deal.stage}</TableCell>
                     <TableCell>RM {deal.expectedValue.toLocaleString()}</TableCell>
                     <TableCell>{deal.closeDate.toLocaleDateString()}</TableCell>
-                    <Link href={`/deals/${deal.id}`} className="absolute inset-0" />
                   </TableRow>
                 ))
               ) : (

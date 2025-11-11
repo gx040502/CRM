@@ -89,6 +89,23 @@ export async function createDeal(formData: DealFormData) {
 }
 
 export async function updateDealStage(dealId: number, stage: DealStatus) {
+  const stagesRequiringActualValue: DealStatus[] = [
+    DealStatus.PROPOSAL_SENT,
+    DealStatus.NEGOTIATION,
+    DealStatus.WON,
+  ];
+
+  if (stagesRequiringActualValue.includes(stage)) {
+    const deal = await prisma.deal.findUnique({
+      where: { id: dealId },
+      select: { actualValue: true },
+    });
+    if (!deal) throw new Error("Deal not found");
+
+    if (deal.actualValue === null)
+      throw new Error("Actual value must be set before moving to this stage");
+  }
+
   const updatedDeal = await prisma.deal.update({
     where: { id: dealId },
     data: { stage },

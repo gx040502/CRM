@@ -7,18 +7,13 @@ import { requireAuth } from "@/lib/auth";
 
 export default async function Page() {
   const user = await requireAuth();
-  const buttonData = {
-    title: "Add Contact",
-    url: "/contacts/new",
-  };
-
   const contactList = await getContactList();
 
   return (
     <SidebarProvider>
       <AppSidebar user={user} />
       <SidebarInset>
-        <Header title="Contacts" buttonData={buttonData} />
+        <Header title="Contacts" />
         <ContactList contactList={contactList} />
       </SidebarInset>
     </SidebarProvider>

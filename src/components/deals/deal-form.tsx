@@ -3,7 +3,7 @@
 import { createDeal } from "@/app/actions/deals";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldSet } from "@/components/ui/field";
 import { FormCombobox, FormDate, FormInput, FormSelect } from "@/lib/form-utils";
 import { DealStatus } from "@/lib/types/prisma";
@@ -30,7 +30,6 @@ export default function DealForm({
   });
 
   const onSubmit = async (data: DealFormData) => {
-    console.log(data);
     const result = await createDeal(data);
     if (result?.error) {
       form.setError("root", { type: "server", message: result.error });
@@ -43,8 +42,8 @@ export default function DealForm({
         <CardHeader>
           <CardTitle className="text-2xl font-semibold">Add New Deal</CardTitle>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <CardContent>
             <FieldSet>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <FormInput
@@ -72,7 +71,7 @@ export default function DealForm({
                 <FormInput
                   form={form}
                   name="actualValue"
-                  label="Actual Value*"
+                  label="Actual Value"
                   props={{ type: "number", placeholder: "Enter actual value" }}
                 />
                 <FormCombobox
@@ -97,18 +96,18 @@ export default function DealForm({
                     <AlertTitle>{form.formState.errors.root.message}</AlertTitle>
                   </Alert>
                 )}
-                <div className="mt-4 flex gap-3">
-                  <Button type="submit" disabled={form.formState.isSubmitting}>
-                    {form.formState.isSubmitting ? "Creating..." : "Create Deal"}
-                  </Button>
-                  <Button asChild variant="outline" disabled={form.formState.isSubmitting}>
-                    <Link href="/deals">Cancel</Link>
-                  </Button>
-                </div>
               </div>
             </FieldSet>
-          </form>
-        </CardContent>
+          </CardContent>
+          <CardFooter className="mt-6 gap-2">
+            <Button type="submit" disabled={form.formState.isSubmitting}>
+              {form.formState.isSubmitting ? "Creating..." : "Create Deal"}
+            </Button>
+            <Button asChild variant="outline" disabled={form.formState.isSubmitting}>
+              <Link href="/deals">Cancel</Link>
+            </Button>
+          </CardFooter>
+        </form>
       </Card>
     </div>
   );

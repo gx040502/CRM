@@ -3,7 +3,7 @@
 import { createCompany } from "@/app/actions/companies";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldSet } from "@/components/ui/field";
 import { FormInput, FormTextarea } from "@/lib/form-utils";
 import { CompanyFormData, companySchema } from "@/schemas/company";
@@ -37,8 +37,8 @@ export default function CompanyForm() {
         <CardHeader>
           <CardTitle>Company Details</CardTitle>
         </CardHeader>
-        <CardContent>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <CardContent>
             <FieldSet>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <FormInput
@@ -84,17 +84,17 @@ export default function CompanyForm() {
                   <AlertTitle>{form.formState.errors.root.message}</AlertTitle>
                 </Alert>
               )}
-              <div className="mt-4 flex gap-3">
-                <Button type="submit" disabled={form.formState.isSubmitting}>
-                  {form.formState.isSubmitting ? "Creating..." : "Create Company"}
-                </Button>
-                <Button asChild variant="outline" disabled={form.formState.isSubmitting}>
-                  <Link href="/companies">Cancel</Link>
-                </Button>
-              </div>
             </FieldSet>
-          </form>
-        </CardContent>
+          </CardContent>
+          <CardFooter className="mt-6 gap-2">
+            <Button type="submit" disabled={form.formState.isSubmitting}>
+              {form.formState.isSubmitting ? "Creating..." : "Create Company"}
+            </Button>
+            <Button asChild variant="outline" disabled={form.formState.isSubmitting}>
+              <Link href="/companies">Cancel</Link>
+            </Button>
+          </CardFooter>
+        </form>
       </Card>
     </div>
   );

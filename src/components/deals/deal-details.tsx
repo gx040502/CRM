@@ -1,6 +1,8 @@
 "use client";
 
+import { ActivityLists } from "@/app/actions/activity";
 import { DealDetailWithContactAndUser } from "@/app/actions/deals";
+import ActivityList from "@/components/activities/activity-list";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,14 +13,16 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import Link from "next/link";
+import ActivityForm from "../activities/activity-form";
 
 export default function DealDetails({
   selectedDeal,
-}: Readonly<{ selectedDeal: DealDetailWithContactAndUser }>) {
+  activityList,
+}: Readonly<{ selectedDeal: DealDetailWithContactAndUser; activityList: ActivityLists }>) {
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+        <div className="flex flex-col gap-4 lg:col-span-2">
           <Card>
             <CardHeader>
               <CardTitle className="text-3xl">{selectedDeal.name}</CardTitle>
@@ -32,6 +36,8 @@ export default function DealDetails({
               </CardDescription>
             </CardContent>
           </Card>
+          <ActivityList activityList={activityList} />
+          <ActivityForm contactId={selectedDeal.contact.id} dealId={selectedDeal.id} />
         </div>
         <div className="flex flex-col gap-4 lg:col-span-1">
           <Card>

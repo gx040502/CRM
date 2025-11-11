@@ -2,11 +2,12 @@
 
 import { ContactListWithCompany } from "@/app/actions/contacts";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
@@ -18,6 +19,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { useViewStore } from "@/stores/view-store";
+import { DealStatus } from "@/types/enums/deal-status";
+import { ViewType } from "@/types/enums/view-type";
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -30,7 +35,16 @@ import {
   useReactTable,
   VisibilityState,
 } from "@tanstack/react-table";
-import { ArrowUpDown, ChevronDown, SearchIcon } from "lucide-react";
+import {
+  ArrowUpDown,
+  ChevronDown,
+  Ellipsis,
+  LayoutGrid,
+  List,
+  PlusIcon,
+  SearchIcon,
+} from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
@@ -40,14 +54,17 @@ export type ContactTableRow = {
   phone: string;
   jobTitle: string;
   company: string;
-  status: string;
+  status: boolean;
   id: number;
 };
+
+const DEAL_STATUSES = Object.keys(DealStatus) as Array<keyof typeof DealStatus>;
 
 export default function ContactList({
   contactList,
 }: Readonly<{ contactList: ContactListWithCompany }>) {
   const router = useRouter();
+  const viewStore = useViewStore();
   const [search, setSearch] = useState("");
 
   const filteredContacts = useMemo(() => {
@@ -62,14 +79,15 @@ export default function ContactList({
   }, [contactList, search]);
 
   const data: ContactTableRow[] = useMemo(() => {
-    return filteredContacts.map((c) => ({
-      id: c.id,
-      name: c.name,
-      email: c.email,
-      phone: c.phone || "-",
-      jobTitle: c.jobTitle || "-",
-      company: c.company?.name || "-",
-      status: "-",
+    return filteredContacts.map((contact) => ({
+      id: contact.id,
+      name: contact.name,
+      email: contact.email,
+      phone: contact.phone || "-",
+      jobTitle: contact.jobTitle || "-",
+      company: contact.company?.name || "-",
+      // return True for stage QUALIFIED and the rest
+      status: !DEAL_STATUSES.slice(0, 3).includes(contact.deals[0].stage),
     }));
   }, [filteredContacts]);
 
@@ -84,15 +102,7 @@ export default function ContactList({
             className="flex items-center gap-1"
           >
             Name
-            <ArrowUpDown
-              className={`transition-transform ${
-                column.getIsSorted() === "asc"
-                  ? "rotate-180 text-blue-500"
-                  : column.getIsSorted() === "desc"
-                    ? "rotate-0 text-blue-500"
-                    : "text-gray-400"
-              } h-4 w-4`}
-            />
+            <ArrowUpDown className={`h-4 w-4 transition-transform`} />
           </Button>
         ),
       },
@@ -106,15 +116,7 @@ export default function ContactList({
               className="flex items-center gap-1"
             >
               Email
-              <ArrowUpDown
-                className={`transition-transform ${
-                  column.getIsSorted() === "asc"
-                    ? "rotate-180 text-blue-500"
-                    : column.getIsSorted() === "desc"
-                      ? "rotate-0 text-blue-500"
-                      : "text-gray-400"
-                } h-4 w-4`}
-              />
+              <ArrowUpDown className={`h-4 w-4 transition-transform`} />
             </Button>
           );
         },
@@ -128,15 +130,7 @@ export default function ContactList({
             className="flex items-center gap-1"
           >
             Phone
-            <ArrowUpDown
-              className={`transition-transform ${
-                column.getIsSorted() === "asc"
-                  ? "rotate-180 text-blue-500"
-                  : column.getIsSorted() === "desc"
-                    ? "rotate-0 text-blue-500"
-                    : "text-gray-400"
-              } h-4 w-4`}
-            />
+            <ArrowUpDown className={`h-4 w-4 transition-transform`} />
           </Button>
         ),
       },
@@ -149,15 +143,7 @@ export default function ContactList({
             className="flex items-center gap-1"
           >
             Job Title
-            <ArrowUpDown
-              className={`transition-transform ${
-                column.getIsSorted() === "asc"
-                  ? "rotate-180 text-blue-500"
-                  : column.getIsSorted() === "desc"
-                    ? "rotate-0 text-blue-500"
-                    : "text-gray-400"
-              } h-4 w-4`}
-            />
+            <ArrowUpDown className={`h-4 w-4 transition-transform`} />
           </Button>
         ),
       },
@@ -170,15 +156,7 @@ export default function ContactList({
             className="flex items-center gap-1"
           >
             Company
-            <ArrowUpDown
-              className={`transition-transform ${
-                column.getIsSorted() === "asc"
-                  ? "rotate-180 text-blue-500"
-                  : column.getIsSorted() === "desc"
-                    ? "rotate-0 text-blue-500"
-                    : "text-gray-400"
-              } h-4 w-4`}
-            />
+            <ArrowUpDown className={`h-4 w-4 transition-transform`} />
           </Button>
         ),
       },
@@ -193,7 +171,7 @@ export default function ContactList({
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
-  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 5 });
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
 
   const table = useReactTable({
     data,
@@ -216,11 +194,10 @@ export default function ContactList({
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-      {/* Search + Columns */}
-      <div className="flex items-center gap-2">
-        <InputGroup className="max-w-sm">
+      <div className="grid grid-cols-5 gap-2">
+        <InputGroup className="col-span-2">
           <InputGroupInput
-            placeholder="Search contacts..."
+            placeholder="Search companies..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -228,72 +205,97 @@ export default function ContactList({
             <SearchIcon />
           </InputGroupAddon>
         </InputGroup>
-
-        {/* Columns dropdown */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="ml-auto">
-              Columns <ChevronDown className="ml-1 h-4 w-4" />
+            <Button variant="outline" size="icon">
+              <Ellipsis />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {table
-              .getAllColumns()
-              .filter((col) => col.getCanHide())
-              .map((col) => (
-                <DropdownMenuCheckboxItem
-                  key={col.id}
-                  checked={col.getIsVisible()}
-                  onCheckedChange={(val) => col.toggleVisibility(!!val)}
-                  className="capitalize"
-                >
-                  {col.id}
-                </DropdownMenuCheckboxItem>
-              ))}
+          <DropdownMenuContent align="start">
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              className="pt-2 pb-4"
+              value={viewStore.view === ViewType.CARD ? "card" : "table"}
+              onValueChange={(value) => {
+                if (value === "card") viewStore.setView(ViewType.CARD);
+                if (value === "table") viewStore.setView(ViewType.TABLE);
+              }}
+            >
+              <ToggleGroupItem value="card" aria-label="Toggle card">
+                <LayoutGrid />
+                Card
+              </ToggleGroupItem>
+              <ToggleGroupItem value="table" aria-label="Toggle table">
+                <List />
+                Table
+              </ToggleGroupItem>
+            </ToggleGroup>
+            <DropdownMenuItem>Export</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <div className="col-start-5 ml-auto text-sm">
+          <Button asChild variant="outline">
+            <Link href={`/contacts/new`}>
+              <PlusIcon />
+              Add Contacts
+            </Link>
+          </Button>
+        </div>
       </div>
-
-      {/* Cards summary */}
-      <div className="grid auto-rows-min gap-4 md:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-medium">Total Contacts</CardTitle>
+            <CardDescription>Total Contacts</CardDescription>
+            <CardTitle className="text-2xl font-bold">{filteredContacts.length}</CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{filteredContacts.length}</div>
-          </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-medium">Qualified Leads</CardTitle>
+            <CardDescription>Qualified Leads</CardDescription>
+            <CardTitle className="text-2xl font-bold">0</CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">0</div>
-          </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-medium">Companies</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
+            <CardDescription>Companies</CardDescription>
+            <CardTitle className="text-2xl font-bold">
               {new Set(filteredContacts.map((c) => c.company?.name).filter(Boolean)).size}
-            </div>
-          </CardContent>
+            </CardTitle>
+          </CardHeader>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-medium">Follow Ups</CardTitle>
+            <CardDescription>Follow Ups</CardDescription>
+            <CardTitle className="text-2xl font-bold">0</CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">0</div>
-          </CardContent>
         </Card>
       </div>
-
-      {/* Table */}
       <Card>
+        <CardHeader>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="ml-auto">
+                Columns <ChevronDown className="ml-1 h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {table
+                .getAllColumns()
+                .filter((col) => col.getCanHide())
+                .map((col) => (
+                  <DropdownMenuCheckboxItem
+                    key={col.id}
+                    checked={col.getIsVisible()}
+                    onCheckedChange={(val) => col.toggleVisibility(!!val)}
+                    className="capitalize"
+                  >
+                    {col.id}
+                  </DropdownMenuCheckboxItem>
+                ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
@@ -326,14 +328,17 @@ export default function ContactList({
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={columns.length} className="py-4 text-center text-gray-500">
-                    No contacts found.
+                  <TableCell colSpan={columns.length} className="text-center">
+                    <CardDescription>No contacts found.</CardDescription>
                   </TableCell>
                 </TableRow>
               )}
             </TableBody>
           </Table>
           <div className="flex items-center justify-between py-4">
+            <div>
+              Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
+            </div>
             <div className="space-x-2">
               <Button
                 variant="outline"
@@ -351,9 +356,6 @@ export default function ContactList({
               >
                 Next
               </Button>
-            </div>
-            <div>
-              Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
             </div>
           </div>
         </CardContent>

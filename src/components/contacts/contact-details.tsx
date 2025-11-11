@@ -1,138 +1,156 @@
+"use client";
+
 import { ActivityLists } from "@/app/actions/activity";
-import { ContactWithCompany } from "@/app/actions/contacts";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Mail, Phone } from "lucide-react";
-import ActivityList from "../activities/activity-list";
-import ActivityNew from "../activities/activity-new";
+import { ContactWithCompanyAndDeals } from "@/app/actions/contacts";
+import ActivityForm from "@/components/activities/activity-form";
+import ActivityList from "@/components/activities/activity-list";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { DealStatus } from "@/types/enums/deal-status";
+import { CalendarCheck, Mail, Phone } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function ContactDetails({
   contact,
   activityList,
-}: Readonly<{ contact: ContactWithCompany; activityList: ActivityLists }>) {
+}: Readonly<{ contact: ContactWithCompanyAndDeals; activityList: ActivityLists }>) {
+  const router = useRouter();
+  const dealList = contact.deals;
+
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-      <Card className="rounded-xl border border-gray-100 shadow-lg">
-        <CardHeader>
-          <CardTitle className="text-2xl font-semibold">Contact Information</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid items-stretch gap-4 lg:grid-cols-3">
-            <div className="lg:col-span-1">
-              <Card className="h-full">
-                <CardHeader>
-                  <CardTitle className="text-2xl font-semibold">Personal:</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-2">
-                      <span className="text-muted-foreground text-md font-medium">Name:</span>
-                      <p className="text-base font-medium">{contact.name}</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-muted-foreground text-md font-medium">Job Title:</span>
-                      <p className="text-base font-medium">{contact.jobTitle}</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-muted-foreground text-md font-medium">Company:</span>
-                      <p className="text-base font-medium">{contact.company.name}</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-            <div className="lg:col-span-1">
-              <Card className="h-full">
-                <CardHeader>
-                  <CardTitle className="text-2xl font-semibold">Contact</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-2">
-                      <span className="text-muted-foreground text-md font-medium">Email:</span>
-                      <p className="text-base font-medium">{contact.email}</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-muted-foreground text-md font-medium">Phone:</span>
-                      <p className="text-base font-medium">{contact.phone}</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-muted-foreground text-md font-medium">LinkedIn:</span>
-                      <p className="text-base font-medium">{contact.linkedIn}</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-            <div className="lg:col-span-1">
-              <Card className="h-full">
-                <CardHeader>
-                  <CardTitle className="text-2xl font-semibold">Dates</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-2">
-                      <span className="text-muted-foreground text-md font-medium">Updated:</span>
-                      <p className="text-base font-medium">
-                        {contact.updatedAt.toLocaleDateString()}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-muted-foreground text-md font-medium">Created:</span>
-                      <p className="text-base font-medium">
-                        {contact.createdAt.toLocaleDateString()}
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-            <div className="lg:col-span-1">
-              <a
-                href={`https://wa.me/${contact.phone?.replace(/\D/g, "")}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Card className="flex h-full cursor-pointer flex-col items-center justify-center p-6 text-center transition-colors hover:bg-gray-50">
-                  <div className="flex items-center gap-2">
-                    <Phone className="h-5 w-5 text-green-600" />
-                    <p className="text-md font-semibold">WhatsApp</p>
-                  </div>
-                </Card>
-              </a>
-            </div>
-
-            <div className="lg:col-span-1">
-              <a
-                href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(contact.email)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Card className="flex h-full cursor-pointer flex-col items-center justify-center p-6 text-center transition-colors hover:bg-gray-50">
-                  <div className="flex items-center gap-2">
-                    <Mail className="h-5 w-5 text-blue-600" />
-                    <p className="text-md font-semibold">Email</p>
-                  </div>
-                </Card>
-              </a>
-            </div>
-            <div className="lg:col-span-1">
-              <a
-                href={`https://teams.microsoft.com/l/meeting/new?subject=Meeting with ${encodeURIComponent(contact.name)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Card className="flex h-full cursor-pointer flex-col items-center justify-center p-6 text-center transition-colors hover:bg-gray-50">
-                  <div className="flex items-center gap-2">
-                    <p className="text-md font-semibold">Teams</p>
-                  </div>
-                </Card>
-              </a>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-      <ActivityList contact={contact} activityList={activityList} />
-      <ActivityNew contactId={contact.id} />
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="flex flex-col gap-4 lg:col-span-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>Deals</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Deal</TableHead>
+                    <TableHead>Stage</TableHead>
+                    <TableHead>Expected Value (RM)</TableHead>
+                    <TableHead>Actual Value (RM)</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {dealList.length > 0 ? (
+                    dealList.map((deal) => (
+                      <TableRow
+                        key={deal.id}
+                        onClick={() => router.push(`/deals/${deal.id}`)}
+                        className="hover:bg-accent cursor-pointer transition-colors"
+                      >
+                        <TableCell>{deal.name}</TableCell>
+                        <TableCell>{DealStatus[deal.stage]}</TableCell>
+                        <TableCell>RM{deal.expectedValue}</TableCell>
+                        <TableCell>{deal.actualValue ? `RM${deal.actualValue}` : "-"}</TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell colSpan={4} className="text-center">
+                        <CardDescription>No contacts found.</CardDescription>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+          <ActivityList activityList={activityList} />
+          <ActivityForm contactId={contact.id} />
+        </div>
+        <div className="lg:col-span-1">
+          <Card>
+            <CardHeader>
+              <CardTitle>Contact Info</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4 text-sm">
+              <div className="space-y-1">
+                <CardTitle>Name</CardTitle>
+                <CardDescription>{contact.name}</CardDescription>
+              </div>
+              <div className="space-y-1">
+                <CardTitle>Job Title</CardTitle>
+                <CardDescription>{contact.jobTitle}</CardDescription>
+              </div>
+              <div className="space-y-1">
+                <CardTitle>Company Name</CardTitle>
+                <CardDescription>{contact.company.name}</CardDescription>
+              </div>
+              <Separator />
+              <div className="space-y-1">
+                <CardTitle>Email</CardTitle>
+                <CardDescription>{contact.email}</CardDescription>
+              </div>
+              <div className="space-y-1">
+                <CardTitle>Phone</CardTitle>
+                <CardDescription>{contact.phone ?? "NA"}</CardDescription>
+              </div>
+              <div className="space-y-1">
+                <CardTitle>LinkedIn</CardTitle>
+                <CardDescription>{contact.linkedIn ?? "NA"}</CardDescription>
+              </div>
+              <Separator />
+            </CardContent>
+            <CardFooter className="flex w-full flex-col gap-2">
+              <Button variant="outline" className="w-full">
+                <Link
+                  href={`https://wa.me/${contact.phone?.replace(/\D/g, "")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-row items-center gap-2"
+                >
+                  <Phone className="text-green-600" />
+                  WhatsApp
+                </Link>
+              </Button>
+              <Button variant="outline" className="w-full">
+                <Link
+                  href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(contact.email)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-row items-center gap-2"
+                >
+                  <Mail className="text-cyan-600" />
+                  Email
+                </Link>
+              </Button>
+              <Button variant="outline" className="w-full">
+                <Link
+                  href={`https://teams.microsoft.com/l/meeting/new?subject=Meeting with ${encodeURIComponent(contact.name)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-row items-center gap-2"
+                >
+                  <CalendarCheck className="text-blue-600" />
+                  Teams
+                </Link>
+              </Button>
+            </CardFooter>
+          </Card>
+        </div>
+      </div>
     </div>
   );
 }

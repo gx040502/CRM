@@ -2,21 +2,27 @@
 
 import { UserListWithoutPassword } from "@/app/actions/user";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ViewToggle } from "@/components/ui/toggles/view-toggle";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useViewStore } from "@/stores/view-store";
 import { ViewType } from "@/types/enums/view-type";
-import { SearchIcon } from "lucide-react";
+import { Ellipsis, LayoutGrid, List, PlusIcon, SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -38,19 +44,53 @@ export default function UserList({ userList }: Readonly<{ userList: UserListWith
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-      <div className="grid auto-rows-min gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-5 gap-2">
         <InputGroup className="col-span-2">
           <InputGroupInput
-            placeholder="Search users..."
+            placeholder="Search companies..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          <InputGroupAddon className="flex h-10 items-center">
-            <SearchIcon className="h-4 w-4" />
+          <InputGroupAddon>
+            <SearchIcon />
           </InputGroupAddon>
         </InputGroup>
-        <div className="col-span-1">
-          <ViewToggle />
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="icon">
+              <Ellipsis />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              className="pt-2 pb-4"
+              value={viewStore.view === ViewType.CARD ? "card" : "table"}
+              onValueChange={(value) => {
+                if (value === "card") viewStore.setView(ViewType.CARD);
+                if (value === "table") viewStore.setView(ViewType.TABLE);
+              }}
+            >
+              <ToggleGroupItem value="card" aria-label="Toggle card">
+                <LayoutGrid />
+                Card
+              </ToggleGroupItem>
+              <ToggleGroupItem value="table" aria-label="Toggle table">
+                <List />
+                Table
+              </ToggleGroupItem>
+            </ToggleGroup>
+            <DropdownMenuItem>Export</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <div className="col-start-5 ml-auto text-sm">
+          <Button asChild variant="outline">
+            <Link href={`/companies/new`}>
+              <PlusIcon />
+              Add User
+            </Link>
+          </Button>
         </div>
       </div>
       {viewStore.view === ViewType.CARD ? (
@@ -78,7 +118,6 @@ export default function UserList({ userList }: Readonly<{ userList: UserListWith
         <Card>
           <CardContent>
             <Table>
-              <TableCaption>A list of all users in the CRM.</TableCaption>
               <TableHeader>
                 <TableRow>
                   <TableHead>Username</TableHead>
@@ -103,8 +142,8 @@ export default function UserList({ userList }: Readonly<{ userList: UserListWith
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={4} className="py-4 text-center text-gray-500">
-                      No users found.
+                    <TableCell colSpan={4} className="text-center">
+                      <CardDescription>No users found.</CardDescription>
                     </TableCell>
                   </TableRow>
                 )}

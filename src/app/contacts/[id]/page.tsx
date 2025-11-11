@@ -1,4 +1,4 @@
-import { getActivityList } from "@/app/actions/activity";
+import { getContactActivityList } from "@/app/actions/activity";
 import { getContact } from "@/app/actions/contacts";
 import ContactDetails from "@/components/contacts/contact-details";
 import { Header } from "@/components/header";
@@ -14,7 +14,7 @@ export default async function Page({ params }: Readonly<{ params: Promise<{ id: 
   const contact = await getContact(Number(id));
   if (!contact) redirect("/contacts");
 
-  const activityList = await getActivityList(Number(id));
+  const activityList = await getContactActivityList(Number(id));
 
   return (
     <SidebarProvider>

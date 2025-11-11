@@ -107,7 +107,7 @@ export default function DealList({ dealList }: Readonly<{ dealList: DealListWith
           </DropdownMenuContent>
         </DropdownMenu>
         <div className="col-start-5 ml-auto text-sm">
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="outline">
             <Link href={`/deals/new`}>
               <PlusIcon />
               Add Deal

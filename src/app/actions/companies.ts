@@ -21,9 +21,7 @@ export async function getCompany(id: number) {
   try {
     const company = await prisma.company.findUnique({
       where: { id },
-      include: {
-        contacts: true,
-      },
+      include: { contacts: { include: { deals: true } } },
     });
 
     return company;
@@ -32,7 +30,7 @@ export async function getCompany(id: number) {
     return null;
   }
 }
-export type CompanyWithContacts = NonNullable<Awaited<ReturnType<typeof getCompany>>>;
+export type CompanyWithContactsAndDeals = NonNullable<Awaited<ReturnType<typeof getCompany>>>;
 
 export async function createCompany(data: CompanyFormData, options?: { noRedirect?: boolean }) {
   const validationResult = companySchema.safeParse(data);

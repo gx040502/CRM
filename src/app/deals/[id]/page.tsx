@@ -1,3 +1,4 @@
+import { getDealActivityList } from "@/app/actions/activity";
 import { getDeal } from "@/app/actions/deals";
 import DealDetails from "@/components/deals/deal-details";
 import { Header } from "@/components/header";
@@ -13,12 +14,14 @@ export default async function Page({ params }: Readonly<{ params: Promise<{ id: 
   const selectedDeal = await getDeal(Number(id));
   if (!selectedDeal) redirect("/deals");
 
+  const activityList = await getDealActivityList(Number(id));
+
   return (
     <SidebarProvider>
       <AppSidebar user={user} />
       <SidebarInset>
         <Header title="Deals" subTitle={selectedDeal.name} />
-        <DealDetails selectedDeal={selectedDeal} />
+        <DealDetails selectedDeal={selectedDeal} activityList={activityList} />
       </SidebarInset>
     </SidebarProvider>
   );

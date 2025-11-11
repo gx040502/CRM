@@ -4,7 +4,7 @@ import { createContact } from "@/app/actions/contacts";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldSeparator, FieldSet } from "@/components/ui/field";
 import { FormCombobox, FormInput, FormTextarea } from "@/lib/form-utils";
 import { ocrBusinessCard } from "@/lib/ocr-business-card";
@@ -121,6 +121,23 @@ export default function ContactForm({
     setOcrStatus(OCRStatus.DONE_WITH_COMPANY);
   };
 
+  const formatPhoneNumber = (value: string) => {
+    // Keep only digits
+    let digits = value.replace(/\D/g, "");
+
+    // Remove leading "60" if present
+    if (digits.startsWith("60")) digits = digits.slice(2);
+
+    // Limit to max 9 digits after +60
+    digits = digits.slice(0, 9);
+
+    // Format with regex
+    if (!digits) return "+60 ";
+    if (digits.length <= 2) return `+60 ${digits}`;
+    if (digits.length <= 5) return `+60 ${digits.slice(0, 2)}-${digits.slice(2)}`;
+    return `+60 ${digits.slice(0, 2)}-${digits.slice(2, 5)} ${digits.slice(5)}`;
+  };
+
   const onSubmit = async (data: ContactFormData) => {
     const result = await createContact(data);
     if (result?.error) {
@@ -226,8 +243,8 @@ export default function ContactForm({
           <CardHeader>
             <CardTitle>Contact Details</CardTitle>
           </CardHeader>
-          <CardContent>
-            <form onSubmit={form.handleSubmit(onSubmit)}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <CardContent>
               <FieldSet>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <FormInput
@@ -261,31 +278,7 @@ export default function ContactForm({
                       type: "tel",
                       placeholder: "+60 12-345 6789",
                       onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-                        const value = e.target.value;
-                        let digits = value.replace(/\D/g, ""); // keep only numbers
-
-                        // Remove leading "60" if user retypes
-                        if (digits.startsWith("60")) {
-                          digits = digits.slice(2);
-                        }
-
-                        // Limit to 9 digits after +60
-                        if (digits.length > 9) digits = digits.slice(0, 9);
-
-                        let formatted = "";
-                        if (digits.length === 0) {
-                          formatted = "+60 ";
-                        } else if (digits.length <= 2) {
-                          formatted = `+60 ${digits}`;
-                        } else if (digits.length <= 5) {
-                          // When typing 3rd to 5th digits: +60 12-345
-                          formatted = `+60 ${digits.slice(0, 2)}-${digits.slice(2)}`;
-                        } else {
-                          // After 5 digits, add space: +60 12-345 6789
-                          formatted = `+60 ${digits.slice(0, 2)}-${digits.slice(2, 5)} ${digits.slice(5)}`;
-                        }
-
-                        form.setValue("phone", formatted);
+                        form.setValue("phone", formatPhoneNumber(e.target.value));
                       },
                     }}
                   />
@@ -315,17 +308,17 @@ export default function ContactForm({
                     <AlertTitle>{form.formState.errors.root.message}</AlertTitle>
                   </Alert>
                 )}
-                <div className="mt-4 flex gap-3">
-                  <Button type="submit" disabled={form.formState.isSubmitting}>
-                    {form.formState.isSubmitting ? "Creating..." : "Create Contact"}
-                  </Button>
-                  <Button asChild variant="outline" disabled={form.formState.isSubmitting}>
-                    <Link href="/contacts">Cancel</Link>
-                  </Button>
-                </div>
               </FieldSet>
-            </form>
-          </CardContent>
+            </CardContent>
+            <CardFooter className="mt-6 gap-2">
+              <Button type="submit" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting ? "Creating..." : "Create Contact"}
+              </Button>
+              <Button asChild variant="outline" disabled={form.formState.isSubmitting}>
+                <Link href="/contacts">Cancel</Link>
+              </Button>
+            </CardFooter>
+          </form>
         </Card>
       </div>
       <CreateCompanyModal companyDetails={companyData} onCompanyCreated={handleCompanyCreated} />

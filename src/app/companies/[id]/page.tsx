@@ -1,3 +1,4 @@
+import { getCompanyActivityList } from "@/app/actions/activity";
 import { getCompany } from "@/app/actions/companies";
 import CompanyDetails from "@/components/companies/company-details";
 import { Header } from "@/components/header";
@@ -13,12 +14,14 @@ export default async function Page({ params }: Readonly<{ params: Promise<{ id: 
   const company = await getCompany(Number(id));
   if (!company) redirect("/companies");
 
+  const activityList = await getCompanyActivityList(Number(id));
+
   return (
     <SidebarProvider>
       <AppSidebar user={user} />
       <SidebarInset>
         <Header title="Companies" subTitle={company.name} />
-        <CompanyDetails company={company} />
+        <CompanyDetails company={company} activityList={activityList} />
       </SidebarInset>
     </SidebarProvider>
   );

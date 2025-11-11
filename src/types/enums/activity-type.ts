@@ -1,10 +1,10 @@
 export enum ActivityType {
-  CALL = "CALL",
-  EMAIL = "EMAIL",
-  MEETING = "MEETING",
-  PROPOSAL_SENT = "PROPOSAL_SENT",
-  FOLLOW_UP = "FOLLOW_UP",
-  DEMO_POC = "DEMO_POC",
-  COMMERCIAL_SCHEDULE_SENT = "COMMERCIAL_SCHEDULE_SENT",
-  PO_ISSUED = "PO_ISSUED",
+  CALL = "Call",
+  EMAIL = "Email",
+  MEETING = "Meeting",
+  PROPOSAL_SENT = "Proposal Sent",
+  FOLLOW_UP = "Follow Up",
+  DEMO_POC = "Demo POC",
+  COMMERCIAL_SCHEDULE_SENT = "Commercial Schedule Sent",
+  PO_ISSUED = "PO Issued",
 }

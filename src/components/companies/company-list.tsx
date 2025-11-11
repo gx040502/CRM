@@ -2,6 +2,12 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import {
   Table,
@@ -11,18 +17,18 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ViewToggle } from "@/components/ui/toggles/view-toggle";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { Company } from "@/lib/types/prisma";
 import { useViewStore } from "@/stores/view-store";
 import { ViewType } from "@/types/enums/view-type";
-import { SearchIcon, Share } from "lucide-react";
+import { Ellipsis, LayoutGrid, List, PlusIcon, SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export default function CompanyList({ companyList }: Readonly<{ companyList: Company[] }>) {
-  const router = useRouter();
   const viewStore = useViewStore();
+  const router = useRouter();
   const [search, setSearch] = useState("");
 
   const filteredCompanies = companyList.filter(
@@ -33,23 +39,53 @@ export default function CompanyList({ companyList }: Readonly<{ companyList: Com
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-      <div className="grid auto-rows-min gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-5 gap-2">
         <InputGroup className="col-span-2">
           <InputGroupInput
             placeholder="Search companies..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          <InputGroupAddon className="flex h-10 items-center">
-            <SearchIcon className="h-4 w-4" />
+          <InputGroupAddon>
+            <SearchIcon />
           </InputGroupAddon>
         </InputGroup>
-        <div className="col-span-1 flex items-center justify-between">
-          <Button variant="outline">
-            <Share className="mr-2 h-4 w-4" />
-            Export
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="icon">
+              <Ellipsis />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              className="pt-2 pb-4"
+              value={viewStore.view === ViewType.CARD ? "card" : "table"}
+              onValueChange={(value) => {
+                if (value === "card") viewStore.setView(ViewType.CARD);
+                if (value === "table") viewStore.setView(ViewType.TABLE);
+              }}
+            >
+              <ToggleGroupItem value="card" aria-label="Toggle card">
+                <LayoutGrid />
+                Card
+              </ToggleGroupItem>
+              <ToggleGroupItem value="table" aria-label="Toggle table">
+                <List />
+                Table
+              </ToggleGroupItem>
+            </ToggleGroup>
+            <DropdownMenuItem>Export</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <div className="col-start-5 ml-auto text-sm">
+          <Button asChild variant="outline">
+            <Link href={`/companies/new`}>
+              <PlusIcon />
+              Add Company
+            </Link>
           </Button>
-          <ViewToggle />
         </div>
       </div>
       {viewStore.view === ViewType.CARD ? (
@@ -69,7 +105,9 @@ export default function CompanyList({ companyList }: Readonly<{ companyList: Com
               </Link>
             ))
           ) : (
-            <p className="col-span-full py-8 text-center text-gray-500">No companies found.</p>
+            <CardDescription className="col-span-full py-8 text-center">
+              No companies found.
+            </CardDescription>
           )}
         </div>
       ) : (
@@ -100,8 +138,8 @@ export default function CompanyList({ companyList }: Readonly<{ companyList: Com
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={4} className="py-4 text-center text-gray-500">
-                      No companies found.
+                    <TableCell colSpan={4} className="text-center">
+                      <CardDescription>No companies found.</CardDescription>
                     </TableCell>
                   </TableRow>
                 )}
