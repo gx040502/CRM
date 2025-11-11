@@ -14,7 +14,7 @@ export default async function Page({ params }: Readonly<{ params: Promise<{ id: 
   const contact = await getContact(Number(id));
   if (!contact) redirect("/contacts");
 
-  const activityList=await getActivityList(Number(id));
+  const activityList = await getActivityList(Number(id));
 
   return (
     <SidebarProvider>

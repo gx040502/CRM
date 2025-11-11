@@ -2,7 +2,6 @@
 import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { ActivityFormData, activitySchema } from "@/schemas/activity";
-import { redirect } from "next/navigation";
 
 export async function createActivity(data: ActivityFormData) {
   const user = await requireAuth();
