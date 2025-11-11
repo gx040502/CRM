@@ -257,7 +257,37 @@ export default function ContactForm({
                     form={form}
                     name="phone"
                     label="Phone"
-                    props={{ type: "tel", placeholder: "012345678" }}
+                    props={{
+                      type: "tel",
+                      placeholder: "+60 12-345 6789",
+                      onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+                        const value = e.target.value;
+                        let digits = value.replace(/\D/g, ""); // keep only numbers
+
+                        // Remove leading "60" if user retypes
+                        if (digits.startsWith("60")) {
+                          digits = digits.slice(2);
+                        }
+
+                        // Limit to 9 digits after +60
+                        if (digits.length > 9) digits = digits.slice(0, 9);
+
+                        let formatted = "";
+                        if (digits.length === 0) {
+                          formatted = "+60 ";
+                        } else if (digits.length <= 2) {
+                          formatted = `+60 ${digits}`;
+                        } else if (digits.length <= 5) {
+                          // When typing 3rd to 5th digits: +60 12-345
+                          formatted = `+60 ${digits.slice(0, 2)}-${digits.slice(2)}`;
+                        } else {
+                          // After 5 digits, add space: +60 12-345 6789
+                          formatted = `+60 ${digits.slice(0, 2)}-${digits.slice(2, 5)} ${digits.slice(5)}`;
+                        }
+
+                        form.setValue("phone", formatted);
+                      },
+                    }}
                   />
                   <FormCombobox
                     form={form}

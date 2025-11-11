@@ -149,7 +149,10 @@ export function FormSelect<T extends FieldValues>({
     <Field>
       <FieldLabel htmlFor={name}>{label}</FieldLabel>
       <FieldContent>
-        <Select value={value as string} onValueChange={(val) => form.setValue(name, val as PathValue<T, typeof name>)}>
+        <Select
+          value={value as string}
+          onValueChange={(val) => form.setValue(name, val as PathValue<T, typeof name>)}
+        >
           <SelectTrigger id={name} className="w-full">
             <SelectValue placeholder={placeholder} />
           </SelectTrigger>

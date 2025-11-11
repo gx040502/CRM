@@ -45,6 +45,17 @@ enum TaskStatus {
   CANCELLED
 }
 
+enum ActivityType{
+  CALL
+  EMAIL
+  MEETING
+  PROPOSAL_SENT
+  FOLLOW_UP
+  DEMO_POC
+  COMMERCIAL_SCHEDULE_SENT
+  PO_ISSUED
+}
+
 model Contact {
   id        Int      @id @default(autoincrement())
   createdAt DateTime @default(now())
@@ -99,8 +110,9 @@ model Activity {
   id          Int      @id @default(autoincrement())
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-  title       String
   description String?
+  activityDate DateTime
+  activityType       ActivityType @default(CALL)
 
   user      User?    @relation(fields: [userId], references: [id])
   userId    String?

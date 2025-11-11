@@ -9,7 +9,7 @@ export async function getContactList() {
   try {
     const contacts = await prisma.contact.findMany({
       orderBy: { name: "asc" },
-      include: { company: { select: { name: true } } },
+      include: { company: { select: { name: true } }, deals: true },
     });
 
     return contacts;
