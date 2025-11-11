@@ -77,8 +77,8 @@ export default function ContactDetails({
               </Table>
             </CardContent>
           </Card>
-          <ActivityList activityList={activityList} />
-          <ActivityForm contactId={contact.id} />
+          <ActivityList activityList={activityList} contactId={contact.id} showAddCommentButton={true} />
+
         </div>
         <div className="lg:col-span-1">
           <Card>

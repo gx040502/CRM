@@ -36,8 +36,7 @@ export default function DealDetails({
               </CardDescription>
             </CardContent>
           </Card>
-          <ActivityList activityList={activityList} />
-          <ActivityForm contactId={selectedDeal.contact.id} dealId={selectedDeal.id} />
+          <ActivityList activityList={activityList} contactId={selectedDeal.contact.id} dealId={selectedDeal.id} showAddCommentButton={true} />
         </div>
         <div className="flex flex-col gap-4 lg:col-span-1">
           <Card>

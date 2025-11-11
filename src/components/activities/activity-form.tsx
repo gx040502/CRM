@@ -12,7 +12,7 @@ import { useForm } from "react-hook-form";
 export default function ActivityForm({
   contactId,
   dealId,
-}: Readonly<{ contactId: number; dealId?: number }>) {
+}: Readonly<{ contactId?: number; dealId?: number }>) {
   const form = useForm<ActivityFormData>({
     resolver: zodResolver(activitySchema),
     defaultValues: {

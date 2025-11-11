@@ -119,7 +119,7 @@ export default function CompanyDetails({
               "contacts" in activityList
                 ? activityList.contacts.flatMap((contact) => contact.activities)
                 : activityList
-            }
+            } showAddCommentButton={false}
           />
         </div>
         <div className="lg:col-span-1">

@@ -6,6 +6,11 @@ import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/ca
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { formatDistanceToNowStrict } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
+import { Badge } from "../ui/badge";
+import { useState } from "react";
+import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
+import ActivityForm from "../activities/activity-form"; 
+import { Button } from "../ui/button";
 
 function formatTimeAgo(dateString: string | Date) {
   const localDate = toZonedTime(dateString, Intl.DateTimeFormat().resolvedOptions().timeZone);
@@ -18,20 +23,41 @@ function formatTimeAgo(dateString: string | Date) {
 
 type ActivityListProps<T> = {
   activityList: T;
+  contactId?: number;
+  dealId?: number;
+  showAddCommentButton?: boolean; 
 };
 
 export default function ActivityList<T extends Array<Activity>>({
   activityList,
+  contactId,
+  dealId,
+  showAddCommentButton,
 }: Readonly<ActivityListProps<T>>) {
   const activities = activityList;
+  const [open, setOpen] = useState(false);
 
   return (
     <Card>
       <CardHeader>
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div className="lg:col-span-1">
-            <CardTitle>Activity</CardTitle>
-          </div>
+        <div className="flex items-center justify-between">
+          <CardTitle>Activity</CardTitle>
+          {showAddCommentButton && (
+            <AlertDialog open={open} onOpenChange={setOpen}>
+              <AlertDialogTrigger asChild>
+                <Button className="ml-auto">Add Comment</Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Add a Comment</AlertDialogTitle>
+                  <ActivityForm contactId={contactId} dealId={dealId} />
+                  <div className="flex gap-2 mt-4">
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  </div>
+                </AlertDialogHeader>
+              </AlertDialogContent>
+            </AlertDialog>
+          )}
         </div>
       </CardHeader>
 
@@ -44,34 +70,27 @@ export default function ActivityList<T extends Array<Activity>>({
               </CardDescription>
             ) : (
               activities.map((activity, index) => (
-                <div
-                  key={index}
-                  className="flex items-start justify-between border-b pb-3 last:border-b-0"
-                >
-                  {/* Left: Activity type, date, description */}
+                <div key={index} className="flex items-start justify-between border-b pb-3 last:border-b-0">
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-2">
-                      <span className="rounded bg-blue-100 px-2 py-1 text-xs font-semibold text-blue-800">
+                      <Badge variant="secondary" className="bg-blue-200 px-2 py-1 text-xs font-semibold">
                         {activity.activityType.replace(/_/g, " ")}
-                      </span>
-                      <span className="rounded bg-green-100 px-2 py-1 text-xs text-gray-800">
+                      </Badge>
+                      <Badge variant="secondary" className="bg-green-200 px-2 py-1 text-xs font-semibold">
                         {activity.activityDate.toLocaleDateString()}
-                      </span>
+                      </Badge>
                     </div>
                     {activity.description && (
-                      <div className="text-sm text-gray-700">{activity.description}</div>
+                      <div className="px-2 py-1 text-sm text-gray-700">{activity.description}</div>
                     )}
                   </div>
 
-                  {/* Right: Avatar, username, post time */}
                   <div className="flex flex-col items-end text-right">
                     <div className="flex items-center gap-2">
                       <Avatar className="h-8 w-8">
                         <AvatarImage src="/placeholder-user.jpg" alt={activity.user?.username} />
                         <AvatarFallback>
-                          {activity.user?.username
-                            ? activity.user.username.slice(0, 2).toUpperCase()
-                            : "?"}
+                          {activity.user?.username ? activity.user.username.slice(0, 2).toUpperCase() : "?"}
                         </AvatarFallback>
                       </Avatar>
                       <span className="font-medium text-blue-600">{activity.user?.username}</span>
@@ -86,6 +105,8 @@ export default function ActivityList<T extends Array<Activity>>({
           </div>
           <ScrollBar orientation="vertical" />
         </ScrollArea>
+
+        
       </div>
     </Card>
   );
