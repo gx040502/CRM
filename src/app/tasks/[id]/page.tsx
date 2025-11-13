@@ -1,6 +1,6 @@
 import { getTask } from "@/app/actions/tasks";
-import { Header } from "@/components/header";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
+import { Header } from "@/components/sidebar/header";
 import TaskDetails from "@/components/tasks/task-details";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { requireAuth } from "@/lib/auth";

@@ -114,13 +114,7 @@ export default function CompanyDetails({
               </Table>
             </CardContent>
           </Card>
-          <ActivityList
-            activityList={
-              "contacts" in activityList
-                ? activityList.contacts.flatMap((contact) => contact.activities)
-                : activityList
-            } showAddCommentButton={false}
-          />
+          <ActivityList activityList={activityList} showAddCommentButton={false} />
         </div>
         <div className="lg:col-span-1">
           <Card>

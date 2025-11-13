@@ -5,57 +5,29 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { ColumnDef, DataTable } from "@/lib/data-table";
 import { useViewStore } from "@/stores/view-store";
 import { DealStatus } from "@/types/enums/deal-status";
 import { ViewType } from "@/types/enums/view-type";
-import {
-  ColumnDef,
-  ColumnFiltersState,
-  flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  SortingState,
-  useReactTable,
-  VisibilityState,
-} from "@tanstack/react-table";
-import {
-  ArrowUpDown,
-  ChevronDown,
-  Ellipsis,
-  LayoutGrid,
-  List,
-  PlusIcon,
-  SearchIcon,
-} from "lucide-react";
+import { Ellipsis, LayoutGrid, List, PlusIcon, SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
 export type ContactTableRow = {
+  id: number;
   name: string;
   email: string;
   phone: string;
   jobTitle: string;
   company: string;
-  status: boolean;
-  id: number;
+  status: string;
 };
 
 const DEAL_STATUSES = Object.keys(DealStatus) as Array<keyof typeof DealStatus>;
@@ -86,111 +58,32 @@ export default function ContactList({
       phone: contact.phone || "-",
       jobTitle: contact.jobTitle || "-",
       company: contact.company?.name || "-",
-      // return True for stage QUALIFIED and the rest
-      status: !DEAL_STATUSES.slice(0, 3).includes(contact.deals[0].stage),
+      status: contact.deals?.[0]?.stage
+        ? DEAL_STATUSES.slice(0, 3).includes(contact.deals[0].stage)
+          ? "Inactive"
+          : "Active"
+        : "Inactive",
     }));
+  }, [filteredContacts]);
+
+  const qualityLeads = useMemo(() => {
+    return filteredContacts.filter((contact) => {
+      if (!contact.deals?.[0]?.stage) return false;
+      return !DEAL_STATUSES.slice(0, 3).includes(contact.deals[0].stage);
+    }).length;
   }, [filteredContacts]);
 
   const columns: ColumnDef<ContactTableRow>[] = useMemo(
     () => [
-      {
-        accessorKey: "name",
-        header: ({ column }) => (
-          <Button
-            variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            className="flex items-center gap-1"
-          >
-            Name
-            <ArrowUpDown className={`h-4 w-4 transition-transform`} />
-          </Button>
-        ),
-      },
-      {
-        accessorKey: "email",
-        header: ({ column }) => {
-          return (
-            <Button
-              variant="ghost"
-              onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="flex items-center gap-1"
-            >
-              Email
-              <ArrowUpDown className={`h-4 w-4 transition-transform`} />
-            </Button>
-          );
-        },
-      },
-      {
-        accessorKey: "phone",
-        header: ({ column }) => (
-          <Button
-            variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            className="flex items-center gap-1"
-          >
-            Phone
-            <ArrowUpDown className={`h-4 w-4 transition-transform`} />
-          </Button>
-        ),
-      },
-      {
-        accessorKey: "jobTitle",
-        header: ({ column }) => (
-          <Button
-            variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            className="flex items-center gap-1"
-          >
-            Job Title
-            <ArrowUpDown className={`h-4 w-4 transition-transform`} />
-          </Button>
-        ),
-      },
-      {
-        accessorKey: "company",
-        header: ({ column }) => (
-          <Button
-            variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            className="flex items-center gap-1"
-          >
-            Company
-            <ArrowUpDown className={`h-4 w-4 transition-transform`} />
-          </Button>
-        ),
-      },
-      {
-        accessorKey: "status",
-        header: "Status",
-      },
+      { id: "name", header: "Name" },
+      { id: "email", header: "Email" },
+      { id: "phone", header: "Phone" },
+      { id: "jobTitle", header: "Job Title" },
+      { id: "company", header: "Company" },
+      { id: "status", header: "Status" },
     ],
     [],
   );
-
-  const [sorting, setSorting] = useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
-  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 10 });
-
-  const table = useReactTable({
-    data,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
-    onColumnVisibilityChange: setColumnVisibility,
-    state: {
-      sorting,
-      columnFilters,
-      columnVisibility,
-      pagination,
-    },
-    onPaginationChange: setPagination,
-  });
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
@@ -252,8 +145,10 @@ export default function ContactList({
         </Card>
         <Card>
           <CardHeader>
-            <CardDescription>Qualified Leads</CardDescription>
-            <CardTitle className="text-2xl font-bold">0</CardTitle>
+            <CardDescription>Filtered Results</CardDescription>
+            <CardTitle className="text-2xl font-bold">
+              {search ? filteredContacts.length : contactList.length}
+            </CardTitle>
           </CardHeader>
         </Card>
         <Card>
@@ -266,100 +161,41 @@ export default function ContactList({
         </Card>
         <Card>
           <CardHeader>
-            <CardDescription>Follow Ups</CardDescription>
-            <CardTitle className="text-2xl font-bold">0</CardTitle>
+            <CardDescription>Quality Leads</CardDescription>
+            <CardTitle className="text-2xl font-bold">{qualityLeads}</CardTitle>
           </CardHeader>
         </Card>
       </div>
-      <Card>
-        <CardHeader>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="ml-auto">
-                Columns <ChevronDown className="ml-1 h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {table
-                .getAllColumns()
-                .filter((col) => col.getCanHide())
-                .map((col) => (
-                  <DropdownMenuCheckboxItem
-                    key={col.id}
-                    checked={col.getIsVisible()}
-                    onCheckedChange={(val) => col.toggleVisibility(!!val)}
-                    className="capitalize"
-                  >
-                    {col.id}
-                  </DropdownMenuCheckboxItem>
-                ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              {table.getHeaderGroups().map((headerGroup) => (
-                <TableRow key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => (
-                    <TableHead key={header.id}>
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(header.column.columnDef.header, header.getContext())}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              ))}
-            </TableHeader>
-            <TableBody>
-              {table.getRowModel().rows.length > 0 ? (
-                table.getRowModel().rows.map((row) => (
-                  <TableRow
-                    key={row.id}
-                    onClick={() => router.push(`/contacts/${row.original.id}`)}
-                    className="hover:bg-accent cursor-pointer transition-colors"
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id}>
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={columns.length} className="text-center">
-                    <CardDescription>No contacts found.</CardDescription>
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-          <div className="flex items-center justify-between py-4">
-            <div>
-              Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
-            </div>
-            <div className="space-x-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => table.previousPage()}
-                disabled={!table.getCanPreviousPage()}
-              >
-                Previous
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => table.nextPage()}
-                disabled={!table.getCanNextPage()}
-              >
-                Next
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      {viewStore.view === ViewType.CARD ? (
+        <div className="grid auto-rows-min gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredContacts.length > 0 ? (
+            filteredContacts.map((contact) => (
+              <Link key={contact.id} href={`/contacts/${contact.id}`}>
+                <Card className="hover:bg-accent cursor-pointer transition-colors">
+                  <CardHeader>
+                    <CardTitle>{contact.name}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <CardDescription>{contact.jobTitle}</CardDescription>
+                    <CardDescription>{contact.company.name}</CardDescription>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))
+          ) : (
+            <CardDescription className="col-span-full py-8 text-center">
+              No contacts found.
+            </CardDescription>
+          )}
+        </div>
+      ) : (
+        <DataTable
+          columns={columns}
+          data={data}
+          onRowClick={(row) => router.push(`/contacts/${row.id}`)}
+          emptyMessage="No contacts found."
+        />
+      )}
     </div>
   );
 }

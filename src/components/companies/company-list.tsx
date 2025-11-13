@@ -9,32 +9,55 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { ColumnDef, DataTable } from "@/lib/data-table";
 import type { Company } from "@/lib/types/prisma";
 import { useViewStore } from "@/stores/view-store";
 import { ViewType } from "@/types/enums/view-type";
 import { Ellipsis, LayoutGrid, List, PlusIcon, SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+
+export type CompanyTableRow = {
+  name: string;
+  industry: string;
+  website: string;
+  address: string;
+  id: number;
+};
 
 export default function CompanyList({ companyList }: Readonly<{ companyList: Company[] }>) {
   const viewStore = useViewStore();
   const router = useRouter();
   const [search, setSearch] = useState("");
 
-  const filteredCompanies = companyList.filter(
-    (company) =>
-      company.name.toLowerCase().includes(search.toLowerCase()) ||
-      company.industry?.toLowerCase().includes(search.toLowerCase()),
+  const filteredCompanies = useMemo(() => {
+    return companyList.filter(
+      (company) =>
+        company.name.toLowerCase().includes(search.toLowerCase()) ||
+        company.industry?.toLowerCase().includes(search.toLowerCase()),
+    );
+  }, [companyList, search]);
+
+  const data: CompanyTableRow[] = useMemo(() => {
+    return filteredCompanies.map((company) => ({
+      id: company.id,
+      name: company.name,
+      industry: company.industry || "-",
+      website: company.website || "-",
+      address: company.address || "-",
+    }));
+  }, [filteredCompanies]);
+
+  const columns: ColumnDef<CompanyTableRow>[] = useMemo(
+    () => [
+      { id: "name", header: "Company Name" },
+      { id: "industry", header: "Industry" },
+      { id: "website", header: "Website" },
+      { id: "address", header: "Address" },
+    ],
+    [],
   );
 
   return (
@@ -99,7 +122,7 @@ export default function CompanyList({ companyList }: Readonly<{ companyList: Com
                   </CardHeader>
                   <CardContent>
                     <CardDescription>{company.industry}</CardDescription>
-                    <CardDescription>{company.address}</CardDescription>
+                    <CardDescription>{company.address ?? "NA"}</CardDescription>
                   </CardContent>
                 </Card>
               </Link>
@@ -111,42 +134,12 @@ export default function CompanyList({ companyList }: Readonly<{ companyList: Com
           )}
         </div>
       ) : (
-        <Card>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Company Name</TableHead>
-                  <TableHead>Industry</TableHead>
-                  <TableHead>Website</TableHead>
-                  <TableHead>Address</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredCompanies.length > 0 ? (
-                  filteredCompanies.map((company) => (
-                    <TableRow
-                      key={company.id}
-                      onClick={() => router.push(`/companies/${company.id}`)}
-                      className="hover:bg-accent cursor-pointer transition-colors"
-                    >
-                      <TableCell className="font-medium">{company.name}</TableCell>
-                      <TableCell>{company.industry}</TableCell>
-                      <TableCell>{company.website}</TableCell>
-                      <TableCell>{company.address}</TableCell>
-                    </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={4} className="text-center">
-                      <CardDescription>No companies found.</CardDescription>
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+        <DataTable
+          columns={columns}
+          data={data}
+          onRowClick={(row) => router.push(`/companies/${row.id}`)}
+          emptyMessage="No companies found."
+        />
       )}
     </div>
   );

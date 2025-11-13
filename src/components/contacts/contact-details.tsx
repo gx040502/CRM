@@ -2,7 +2,6 @@
 
 import { ActivityLists } from "@/app/actions/activity";
 import { ContactWithCompanyAndDeals } from "@/app/actions/contacts";
-import ActivityForm from "@/components/activities/activity-form";
 import ActivityList from "@/components/activities/activity-list";
 import { Button } from "@/components/ui/button";
 import {
@@ -77,8 +76,11 @@ export default function ContactDetails({
               </Table>
             </CardContent>
           </Card>
-          <ActivityList activityList={activityList} contactId={contact.id} showAddCommentButton={true} />
-
+          <ActivityList
+            activityList={activityList}
+            contactId={contact.id}
+            showAddCommentButton={true}
+          />
         </div>
         <div className="lg:col-span-1">
           <Card>

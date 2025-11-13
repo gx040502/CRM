@@ -6,10 +6,11 @@ import {
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
+  AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { FieldSet } from "@/components/ui/field";
+import { Field, FieldGroup } from "@/components/ui/field";
 import { FormInput, FormTextarea } from "@/lib/form-utils";
 import { CompanyFormData, companySchema } from "@/schemas/company";
 import { OCRCompany } from "@/types/ocr-company";
@@ -49,7 +50,7 @@ export function CreateCompanyModal({
       <AlertDialogHeader>
         <AlertDialogTitle>Create company details</AlertDialogTitle>
         <form onSubmit={form.handleSubmit(onSubmit)} className="mt-4">
-          <FieldSet>
+          <FieldGroup>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <FormInput
                 form={form}
@@ -94,14 +95,16 @@ export function CreateCompanyModal({
                 <AlertTitle>{form.formState.errors.root.message}</AlertTitle>
               </Alert>
             )}
-            <div className="mt-4 flex gap-3">
-              <AlertDialogAction type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? "Creating..." : "Create Company"}
-              </AlertDialogAction>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-            </div>
-          </FieldSet>
+          </FieldGroup>
         </form>
+        <AlertDialogFooter>
+          <Field orientation="horizontal">
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction type="submit" disabled={form.formState.isSubmitting}>
+              {form.formState.isSubmitting ? "Creating..." : "Create Company"}
+            </AlertDialogAction>
+          </Field>
+        </AlertDialogFooter>
       </AlertDialogHeader>
     </AlertDialogContent>
   );

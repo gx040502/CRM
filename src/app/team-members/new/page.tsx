@@ -1,7 +1,7 @@
-import { Header } from "@/components/header";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
+import { Header } from "@/components/sidebar/header";
+import UserForm from "@/components/team-members/user-form";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import UserForm from "@/components/users/user-form";
 import { requireAuth } from "@/lib/auth";
 
 export default async function Page() {

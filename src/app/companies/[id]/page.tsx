@@ -1,8 +1,8 @@
 import { getCompanyActivityList } from "@/app/actions/activity";
 import { getCompany } from "@/app/actions/companies";
 import CompanyDetails from "@/components/companies/company-details";
-import { Header } from "@/components/header";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
+import { Header } from "@/components/sidebar/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { requireAuth } from "@/lib/auth";
 import { redirect } from "next/navigation";

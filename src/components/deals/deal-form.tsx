@@ -4,7 +4,7 @@ import { createDeal } from "@/app/actions/deals";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { FieldSet } from "@/components/ui/field";
+import { Field, FieldGroup } from "@/components/ui/field";
 import { FormCombobox, FormDate, FormInput, FormSelect } from "@/lib/form-utils";
 import { DealStatus } from "@/lib/types/prisma";
 import { DealFormData, dealSchema } from "@/schemas/deal";
@@ -19,6 +19,7 @@ export default function DealForm({
 }: Readonly<{ contactList: { value: number; label: string }[] }>) {
   const form = useForm<DealFormData>({
     resolver: zodResolver(dealSchema),
+    mode: "onSubmit",
     defaultValues: {
       name: "",
       stage: DealStatus.NEW,
@@ -42,9 +43,9 @@ export default function DealForm({
         <CardHeader>
           <CardTitle className="text-2xl font-semibold">Add New Deal</CardTitle>
         </CardHeader>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          <CardContent>
-            <FieldSet>
+        <CardContent>
+          <form id="deal-form" onSubmit={form.handleSubmit(onSubmit)}>
+            <FieldGroup>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <FormInput
                   form={form}
@@ -62,18 +63,6 @@ export default function DealForm({
                   }))}
                   placeholder="Select stage"
                 />
-                <FormInput
-                  form={form}
-                  name="expectedValue"
-                  label="Expected Value*"
-                  props={{ type: "number", placeholder: "Enter expected value" }}
-                />
-                <FormInput
-                  form={form}
-                  name="actualValue"
-                  label="Actual Value"
-                  props={{ type: "number", placeholder: "Enter actual value" }}
-                />
                 <FormCombobox
                   form={form}
                   name="contactId"
@@ -86,9 +75,21 @@ export default function DealForm({
                 <FormDate
                   form={form}
                   name="closeDate"
-                  label="Close Date"
+                  label="Close Date*"
                   placeholder="Select a close date"
                   disablePast={true}
+                />
+                <FormInput
+                  form={form}
+                  name="expectedValue"
+                  label="Expected Value*"
+                  props={{ type: "number", placeholder: "Enter expected value (RM)" }}
+                />
+                <FormInput
+                  form={form}
+                  name="actualValue"
+                  label="Actual Value"
+                  props={{ type: "number", placeholder: "Enter actual value (RM)" }}
                 />
                 {form.formState.errors.root?.message && (
                   <Alert variant="destructive">
@@ -97,17 +98,19 @@ export default function DealForm({
                   </Alert>
                 )}
               </div>
-            </FieldSet>
-          </CardContent>
-          <CardFooter className="mt-6 gap-2">
-            <Button type="submit" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting ? "Creating..." : "Create Deal"}
-            </Button>
+            </FieldGroup>
+          </form>
+        </CardContent>
+        <CardFooter>
+          <Field orientation="horizontal">
             <Button asChild variant="outline" disabled={form.formState.isSubmitting}>
               <Link href="/deals">Cancel</Link>
             </Button>
-          </CardFooter>
-        </form>
+            <Button type="submit" disabled={form.formState.isSubmitting} form="deal-form">
+              {form.formState.isSubmitting ? "Creating..." : "Create Deal"}
+            </Button>
+          </Field>
+        </CardFooter>
       </Card>
     </div>
   );

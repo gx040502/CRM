@@ -1,21 +1,21 @@
 "use server";
+
 import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { ActivityFormData, activitySchema } from "@/schemas/activity";
 
 export async function createActivity(data: ActivityFormData) {
-  const user = await requireAuth();
-
-  const validationResult = activitySchema.safeParse(data);
-  if (!validationResult.success) {
-    const firstError = validationResult.error.issues[0]?.message;
-    return { error: firstError || "Validation failed" };
-  }
-
-  const { activityDate, activityType, description, contactId, dealId } = validationResult.data;
-  let activity;
   try {
-    activity = await prisma.activity.create({
+    const user = await requireAuth();
+
+    const validationResult = activitySchema.safeParse(data);
+    if (!validationResult.success) {
+      const firstError = validationResult.error.issues[0]?.message;
+      return { error: firstError || "Validation failed" };
+    }
+
+    const { activityDate, activityType, description, contactId, dealId } = validationResult.data;
+    const activity = await prisma.activity.create({
       data: {
         activityDate,
         activityType,
@@ -25,6 +25,8 @@ export async function createActivity(data: ActivityFormData) {
         userId: user.id,
       },
     });
+
+    return { success: true, data: activity };
   } catch (error) {
     console.error("Error creating activity:", error);
     return { error: "Failed to create activity" };
@@ -32,58 +34,46 @@ export async function createActivity(data: ActivityFormData) {
 }
 
 export async function getContactActivityList(contactId: number) {
-  const activities = await prisma.activity.findMany({
-    where: { contactId },
-    include: {
-      user: true,
-    },
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
-  return activities;
+  try {
+    const contactActivities = await prisma.activity.findMany({
+      where: { contactId },
+      include: { user: true },
+      orderBy: { createdAt: "desc" },
+    });
+    return contactActivities;
+  } catch (error) {
+    console.error("Error fetching contact activities:", error);
+    return [];
+  }
 }
 export type ActivityLists = NonNullable<Awaited<ReturnType<typeof getContactActivityList>>>;
 
 export async function getCompanyActivityList(companyId: number) {
-  const companyActivities = await prisma.company.findUnique({
-    where: { id: companyId },
-    include: {
-      contacts: {
-        include: {
-          activities: {
-            include: {
-              user: true,
-            },
-          },
-        },
-      },
-    },
-  });
-  return companyActivities;
+  try {
+    const companyActivities = await prisma.activity.findMany({
+      where: { contact: { companyId } },
+      include: { user: true },
+      orderBy: { createdAt: "desc" },
+    });
+    return companyActivities;
+  } catch (error) {
+    console.error("Error fetching company activities:", error);
+    return [];
+  }
 }
 export type CompanyActivityLists = NonNullable<Awaited<ReturnType<typeof getCompanyActivityList>>>;
 
 export async function getDealActivityList(dealId: number) {
-  const dealActivities = await prisma.activity.findMany({
-    where: { dealId },
-    include: {
-      user: true,
-    },
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
+  try {
+    const dealActivities = await prisma.activity.findMany({
+      where: { dealId },
+      include: { user: true },
+      orderBy: { createdAt: "desc" },
+    });
 
-  return dealActivities;
+    return dealActivities;
+  } catch (error) {
+    console.error("Error fetching deal activities:", error);
+    return [];
+  }
 }
-
-export async function getActivity(id: number) {
-  const activity = await prisma.activity.findUnique({
-    where: { id },
-  });
-
-  return activity;
-}
-
-export type Activity = NonNullable<Awaited<ReturnType<typeof getActivity>>>;

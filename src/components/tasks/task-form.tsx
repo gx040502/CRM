@@ -4,7 +4,7 @@ import { createTask } from "@/app/actions/tasks";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { FieldSet } from "@/components/ui/field";
+import { Field, FieldGroup } from "@/components/ui/field";
 import { FormDate, FormInput, FormSelect, FormTextarea } from "@/lib/form-utils";
 import { TaskStatus } from "@/lib/types/prisma";
 import { TaskFormData, taskSchema } from "@/schemas/task";
@@ -39,9 +39,9 @@ export default function TaskForm() {
         <CardHeader>
           <CardTitle>Task Details</CardTitle>
         </CardHeader>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          <CardContent>
-            <FieldSet>
+        <CardContent>
+          <form id="task-form" onSubmit={form.handleSubmit(onSubmit)}>
+            <FieldGroup>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <FormDate
                   form={form}
@@ -81,17 +81,19 @@ export default function TaskForm() {
                   <AlertTitle>{form.formState.errors.root.message}</AlertTitle>
                 </Alert>
               )}
-            </FieldSet>
-          </CardContent>
-          <CardFooter className="mt-6 gap-2">
-            <Button type="submit" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting ? "Creating..." : "Create Task"}
-            </Button>
+            </FieldGroup>
+          </form>
+        </CardContent>
+        <CardFooter>
+          <Field orientation="horizontal">
             <Button asChild variant="outline" disabled={form.formState.isSubmitting}>
               <Link href="/tasks">Cancel</Link>
             </Button>
-          </CardFooter>
-        </form>
+            <Button type="submit" disabled={form.formState.isSubmitting} form="task-form">
+              {form.formState.isSubmitting ? "Creating..." : "Create Task"}
+            </Button>
+          </Field>
+        </CardFooter>
       </Card>
     </div>
   );

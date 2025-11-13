@@ -13,7 +13,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import Link from "next/link";
-import ActivityForm from "../activities/activity-form";
 
 export default function DealDetails({
   selectedDeal,
@@ -36,7 +35,12 @@ export default function DealDetails({
               </CardDescription>
             </CardContent>
           </Card>
-          <ActivityList activityList={activityList} contactId={selectedDeal.contact.id} dealId={selectedDeal.id} showAddCommentButton={true} />
+          <ActivityList
+            activityList={activityList}
+            contactId={selectedDeal.contact.id}
+            dealId={selectedDeal.id}
+            showAddCommentButton={true}
+          />
         </div>
         <div className="flex flex-col gap-4 lg:col-span-1">
           <Card>

@@ -1,5 +1,7 @@
 "use client";
-import { UserWithoutPassword } from "@/app/actions/user";
+
+import { updateGemini, updateUser } from "@/app/actions/settings";
+import { UserWithPassword } from "@/app/actions/user";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -12,90 +14,99 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FieldGroup } from "@/components/ui/field";
+import { FormInput, FormPasswordInput, FormSelect } from "@/lib/form-utils";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
-import { UserCompany } from "@/lib/types/prisma";
-import { changePasswordSchema, userInfoSchema } from "@/schemas/settings";
-import { Check, KeyRound, Pencil, User, X } from "lucide-react";
+  ApiKeyFormData,
+  ChangePasswordFormData,
+  changePasswordSchema,
+  geminiKeySchema,
+  UserInfoFormData,
+  userInfoSchema,
+} from "@/schemas/settings";
+import { UserCompany as UserCompanyEnum } from "@/types/enums/user-company";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Edit, KeyRound, User } from "lucide-react";
 import { useState } from "react";
+import { useForm } from "react-hook-form";
 
-export default function Settings({ user }: Readonly<{ user: UserWithoutPassword }>) {
-  const [oldPassword, setOldPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [apiKey, setApiKey] = useState("");
+export default function Settings({ user }: Readonly<{ user: UserWithPassword }>) {
+  const [editableFields, setEditableFields] = useState({
+    username: false,
+    email: false,
+    company: false,
+  });
+  const form = useForm<UserInfoFormData>({
+    resolver: zodResolver(userInfoSchema),
+    defaultValues: {
+      username: user.username,
+      email: user.email,
+      company: user.company,
+    },
+  });
+
+  const passForm = useForm<ChangePasswordFormData>({
+    resolver: zodResolver(changePasswordSchema),
+    defaultValues: {
+      oldPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    },
+  });
+
+  const apiForm = useForm<ApiKeyFormData>({
+    resolver: zodResolver(geminiKeySchema),
+    defaultValues: {
+      geminiKey: "",
+    },
+  });
+
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
-  const [passwordErrors, setPasswordErrors] = useState<{
-    oldPassword?: string;
-    newPassword?: string;
-  }>({});
-  const [userErrors, setUserErrors] = useState<{
-    username?: string;
-    email?: string;
-    company?: string;
-  }>({});
-  const [editableUser, setEditableUser] = useState(user);
-  const [editingField, setEditingField] = useState<null | "username" | "email" | "company">(null);
-  const [tempValue, setTempValue] = useState("");
 
-  const handleChangePassword = () => {
-    const result = changePasswordSchema.safeParse({ oldPassword, newPassword });
+  const onSubmit = async (data: UserInfoFormData) => {
+    const result = await updateUser(data);
     if (!result.success) {
-      const newErrors: { oldPassword?: string; newPassword?: string } = {};
-      result.error.issues.forEach((issue) => {
-        const field = issue.path[0] as keyof typeof newErrors;
-        newErrors[field] = issue.message;
-      });
-      setPasswordErrors(newErrors);
-      return;
+      form.setError("root", { type: "server", message: result.error });
     }
-    setPasswordErrors({});
-    alert("Password changed successfully (demo).");
-    setOldPassword("");
-    setNewPassword("");
-    setIsPasswordDialogOpen(false);
   };
-  const handleSaveApiKey = () => {
-    alert("Gemini API Key saved (demo).");
+
+  const onPassSubmit = async (data: ChangePasswordFormData) => {
+    try {
+      const res = await fetch("/api/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      const result = await res.json();
+
+      if (!res.ok && result.fieldErrors) {
+        if (result.fieldErrors.oldPassword) {
+          passForm.setError("oldPassword", {
+            type: "manual",
+            message: result.fieldErrors.oldPassword,
+          });
+        }
+        return;
+      }
+
+      alert("Password updated successfully!");
+      setIsPasswordDialogOpen(false);
+      passForm.reset();
+    } catch (error) {
+      console.error(error);
+      alert("Something went wrong.");
+    }
   };
-  const handleEditClick = (field: "username" | "email" | "company") => {
-    setEditingField(field);
-    setTempValue(editableUser[field]);
-  };
-  const handleSaveEdit = () => {
-    if (!editingField) return;
-    const result = userInfoSchema.safeParse({
-      username: editingField === "username" ? tempValue : editableUser.username,
-      email: editingField === "email" ? tempValue : editableUser.email,
-      company: editingField === "company" ? tempValue : editableUser.company,
-    });
+
+  const onAPISubmit = async (data: ApiKeyFormData) => {
+    const result = await updateGemini(data);
     if (!result.success) {
-      const newErrors: { username?: string; email?: string; company?: string } = {};
-      result.error.issues.forEach((issue) => {
-        const field = issue.path[0] as keyof typeof newErrors;
-        newErrors[field] = issue.message;
-      });
-      setUserErrors(newErrors);
-      return;
+      form.setError("root", { type: "server", message: result.error });
     }
-    setUserErrors({});
-    setEditableUser({ ...editableUser, [editingField]: tempValue });
-    setEditingField(null);
-    alert(`${editingField} updated successfully!`);
   };
-  const handleCancelEdit = () => {
-    setEditingField(null);
-    setTempValue("");
-    setUserErrors({});
-  };
+
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
       <Card>
@@ -108,45 +119,36 @@ export default function Settings({ user }: Readonly<{ user: UserWithoutPassword 
                   <span className="hidden sm:inline">Update Password</span>
                 </Button>
               </AlertDialogTrigger>
-              <AlertDialogContent className="sm:max-w-[500px]">
+              <AlertDialogContent className="sm:max-w-[400px]">
                 <AlertDialogHeader>
                   <AlertDialogTitle>Update Password</AlertDialogTitle>
                   <AlertDialogDescription>
                     Enter your old and new password, then click “Save changes”.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
-                <div className="space-y-1">
-                  <Label htmlFor="old-password">Old Password</Label>
-                  <Input
-                    id="old-password"
-                    type="password"
-                    placeholder="Enter your old password"
-                    value={oldPassword}
-                    onChange={(e) => setOldPassword(e.target.value)}
+                <form onSubmit={passForm.handleSubmit(onPassSubmit)} className="space-y-2 p-2">
+                  <FormPasswordInput form={passForm} name="oldPassword" label="Old Password" />
+                  <FormPasswordInput form={passForm} name="newPassword" label="New Password" />
+                  <FormPasswordInput
+                    form={passForm}
+                    name="confirmPassword"
+                    label="Confirm New Password"
                   />
-                  {passwordErrors.oldPassword && (
-                    <p className="text-sm text-red-500">{passwordErrors.oldPassword}</p>
-                  )}
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="new-password">New Password</Label>
-                  <Input
-                    id="new-password"
-                    type="password"
-                    placeholder="Enter new password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                  />
-                  {passwordErrors.newPassword && (
-                    <p className="text-sm text-red-500">{passwordErrors.newPassword}</p>
-                  )}
-                </div>
-                <AlertDialogFooter>
-                  <Button onClick={handleChangePassword}>Save changes</Button>
-                  <Button variant="outline" onClick={() => setIsPasswordDialogOpen(false)}>
-                    Cancel
-                  </Button>
-                </AlertDialogFooter>
+                  <AlertDialogFooter className="mt-2 flex justify-end gap-2">
+                    <Button type="submit" disabled={passForm.formState.isSubmitting}>
+                      {passForm.formState.isSubmitting ? "Saving..." : "Save Changes"}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setIsPasswordDialogOpen(false);
+                        passForm.reset();
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                  </AlertDialogFooter>
+                </form>
               </AlertDialogContent>
             </AlertDialog>
           </div>
@@ -155,98 +157,65 @@ export default function Settings({ user }: Readonly<{ user: UserWithoutPassword 
               <User className="h-8 w-8" />
             </AvatarFallback>
           </Avatar>
-          <CardTitle className="text-xl font-semibold">{editableUser.username}</CardTitle>
-          <Badge variant="secondary">{editableUser.role}</Badge>
+          <CardTitle className="text-xl font-semibold">{user.username}</CardTitle>
+          <Badge variant="secondary">{user.role}</Badge>
         </CardHeader>
-        <Separator className="my-2" />
-        <CardContent className="space-y-4">
-          {(["username", "email", "company"] as const).map((field) => (
-            <div key={field} className="flex items-center justify-between text-sm">
-              <div className="flex flex-col">
-                <span className="text-muted-foreground font-medium capitalize">{field}:</span>
-                {editingField === field ? (
-                  field === "company" ? (
-                    <>
-                      <Select onValueChange={(val) => setTempValue(val)} defaultValue={tempValue}>
-                        <SelectTrigger className="mt-1 w-48">
-                          <SelectValue placeholder="Select company" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {Object.values(UserCompany).map((company) => (
-                            <SelectItem key={company} value={company}>
-                              {company}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      {userErrors.company && (
-                        <p className="mt-1 text-xs text-red-500">{userErrors.company}</p>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      <Input
-                        type="text"
-                        value={tempValue}
-                        onChange={(e) => setTempValue(e.target.value)}
-                        className={`mt-1 w-48 ${userErrors[field] ? "border-red-500" : ""}`}
-                      />
-                      {userErrors[field] && (
-                        <p className="mt-1 text-xs text-red-500">{userErrors[field]}</p>
-                      )}
-                    </>
-                  )
-                ) : (
-                  <span>{editableUser[field]}</span>
-                )}
-              </div>
-              {editingField === field ? (
-                <div className="flex gap-2">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={handleSaveEdit}
-                    className="text-green-600"
-                  >
-                    <Check className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={handleCancelEdit}
-                    className="text-red-600"
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
-                </div>
-              ) : (
-                <Button variant="ghost" size="icon" onClick={() => handleEditClick(field)}>
-                  <Pencil className="text-muted-foreground h-4 w-4" />
-                </Button>
-              )}
-            </div>
-          ))}
+        <CardContent>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FieldGroup>
+              <FormInput
+                form={form}
+                name="username"
+                label="Username"
+                readOnly={!editableFields.username}
+                icon={Edit}
+                onIconClick={() => setEditableFields((prev) => ({ ...prev, username: true }))}
+              />
+              <FormInput
+                form={form}
+                name="email"
+                label="Email"
+                readOnly={!editableFields.email}
+                icon={Edit}
+                onIconClick={() => setEditableFields((prev) => ({ ...prev, email: true }))}
+              />
+              <FormSelect
+                form={form}
+                name="company"
+                label="Company"
+                options={Object.entries(UserCompanyEnum).map(([key, value]) => ({
+                  value: key,
+                  label: value,
+                }))}
+              />
+            </FieldGroup>
+            <Button type="submit" disabled={form.formState.isSubmitting}>
+              {form.formState.isSubmitting ? "Saving..." : "Save Changes"}
+            </Button>
+          </form>
         </CardContent>
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg font-semibold">Gemini API Key</CardTitle>
+          <CardTitle>Gemini API Key</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="api-key">Enter Gemini API Key</Label>
-            <Input
-              id="api-key"
-              type="password"
-              placeholder="sk-xxxxxxxxxxxxxxxx"
-              value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
-            />
-          </div>
+        <CardContent>
+          <form onSubmit={apiForm.handleSubmit(onAPISubmit)} className="space-y-4">
+            <FieldGroup>
+              <FormPasswordInput
+                form={apiForm}
+                name="geminiKey"
+                label="Gemini API Key"
+                props={{
+                  placeholder: "sk-xxxxxxxxxxxxxxxx",
+                }}
+              />
+            </FieldGroup>
+            <Button type="submit" disabled={apiForm.formState.isSubmitting}>
+              {apiForm.formState.isSubmitting ? "Saving..." : "Save API Key"}
+            </Button>
+          </form>
         </CardContent>
-        <CardFooter className="flex justify-end">
-          <Button onClick={handleSaveApiKey}>Save API Key</Button>
-        </CardFooter>
       </Card>
     </div>
   );

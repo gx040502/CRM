@@ -1,14 +1,13 @@
 "use client";
 
 import { ChevronsUpDown } from "lucide-react";
-import * as React from "react";
 
+import { setSelectedCompany } from "@/app/actions/user";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -18,28 +17,28 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { UserCompany } from "@/types/enums/user-company";
+import { useState } from "react";
 
 export function TeamSwitcher({
   teams,
-  user,
+  userCompany,
 }: Readonly<{
   teams: {
     name: string;
     logo: React.ElementType;
     plan: string;
   }[];
-  user: {
-    id: string;
-    username: string;
-    email: string;
-    role: string;
-    company: keyof typeof UserCompany;
-  };
+  userCompany: UserCompany;
 }>) {
   const { isMobile } = useSidebar();
-  const [activeTeam, setActiveTeam] = React.useState(() => {
-    return teams.find((team) => team.name === UserCompany[user.company]) ?? teams[0];
+  const [activeTeam, setActiveTeam] = useState(() => {
+    return teams.find((team) => team.name === userCompany) ?? teams[0];
   });
+
+  const handleTeamChange = async (team: (typeof teams)[0]) => {
+    setActiveTeam(team);
+    await setSelectedCompany(team.name);
+  };
 
   return (
     <SidebarMenu>
@@ -54,8 +53,8 @@ export function TeamSwitcher({
                 <activeTeam.logo className="size-4" />
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{activeTeam.name}</span>
-                <span className="truncate text-xs">{activeTeam.plan}</span>
+                <div className="truncate font-medium">{activeTeam.name}</div>
+                <div className="truncate text-xs">{activeTeam.plan}</div>
               </div>
               <ChevronsUpDown className="ml-auto" />
             </SidebarMenuButton>
@@ -67,17 +66,16 @@ export function TeamSwitcher({
             sideOffset={4}
           >
             <DropdownMenuLabel className="text-muted-foreground text-xs">Teams</DropdownMenuLabel>
-            {teams.map((team, index) => (
+            {teams.map((team) => (
               <DropdownMenuItem
                 key={team.name}
-                onClick={() => setActiveTeam(team)}
+                onClick={() => handleTeamChange(team)}
                 className="gap-2 p-2"
               >
                 <div className="flex size-6 items-center justify-center rounded-md border">
                   <team.logo className="size-3.5 shrink-0" />
                 </div>
                 {team.name}
-                <DropdownMenuShortcut>⌘{index + 1}</DropdownMenuShortcut>
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>

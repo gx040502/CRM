@@ -88,8 +88,8 @@ const data = {
       icon: Gauge,
     },
     {
-      title: "Users",
-      url: "/users",
+      title: "Team Members",
+      url: "/team-members",
       icon: User,
     },
   ],
@@ -110,7 +110,7 @@ export function AppSidebar({
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <TeamSwitcher teams={data.teams} user={user} />
+        <TeamSwitcher teams={data.teams} userCompany={user.company as UserCompany} />
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.workspace} label="Workspace" />

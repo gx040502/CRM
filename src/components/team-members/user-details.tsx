@@ -1,6 +1,6 @@
 "use client";
 
-import { UserWithoutPassword } from "@/app/actions/user";
+import { UserCardStats, UserTableData, UserWithoutPassword } from "@/app/actions/user";
 import {
   Card,
   CardContent,
@@ -17,28 +17,24 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { contactsData } from "@/data/contactsData";
-import { dealsData } from "@/data/dealsData";
 import { useRouter } from "next/navigation";
 
 export default function UserDetails({
   selectedUser,
-}: Readonly<{ selectedUser: UserWithoutPassword }>) {
+  cardStats,
+  tableData,
+}: Readonly<{
+  selectedUser: UserWithoutPassword;
+  cardStats: UserCardStats;
+  tableData: UserTableData;
+}>) {
   const router = useRouter();
 
-  const userContacts = contactsData.filter((c) => String(c.owner.id) === String(selectedUser.id));
-  const userDeals = dealsData.filter((d) =>
-    d.users.some((u) => String(u.id) === String(selectedUser.id)),
-  );
-  const totalContacts = userContacts.length;
-  const currentMonth = new Date().getMonth();
-  const contactsThisMonth = userContacts.filter(
-    (c) => c.createdAt.getMonth() === currentMonth,
-  ).length;
+  const contactList = tableData.userContacts;
+  const dealList = tableData.userDeals;
+
   const salesTarget = 50000;
-  const today = new Date();
-  const activeDeals = userDeals.filter((d) => d.closeDate > today);
-  const totalActiveDealValue = activeDeals.reduce((sum, d) => sum + d.expectedValue, 0);
+  const totalActiveDealValue = 50000;
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
@@ -46,10 +42,10 @@ export default function UserDetails({
         <Card>
           <CardHeader>
             <CardDescription>Total Contacts Added</CardDescription>
-            <CardTitle className="text-2xl font-bold">{totalContacts}</CardTitle>
+            <CardTitle className="text-2xl font-bold">{cardStats.totalContacts}</CardTitle>
           </CardHeader>
           <CardFooter>
-            <CardDescription>{contactsThisMonth} added this month</CardDescription>
+            <CardDescription>{cardStats.contactsThisMonth} added this month</CardDescription>
           </CardFooter>
         </Card>
         <Card>
@@ -69,7 +65,7 @@ export default function UserDetails({
         <div className="flex flex-col gap-4 lg:col-span-2">
           <Card>
             <CardHeader>
-              <CardTitle>User created contacts</CardTitle>
+              <CardTitle>User contacts</CardTitle>
             </CardHeader>
             <CardContent>
               <Table>
@@ -77,14 +73,13 @@ export default function UserDetails({
                   <TableRow>
                     <TableHead>Name</TableHead>
                     <TableHead>Email</TableHead>
-                    <TableHead>Phone</TableHead>
                     <TableHead>Job Title</TableHead>
                     <TableHead>Company</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {userContacts.length > 0 ? (
-                    userContacts.map((contact) => (
+                  {contactList.length > 0 ? (
+                    contactList.map((contact) => (
                       <TableRow
                         key={contact.email}
                         onClick={() => router.push(`/contacts/${contact.id}`)}
@@ -92,14 +87,13 @@ export default function UserDetails({
                       >
                         <TableCell className="font-medium">{contact.name}</TableCell>
                         <TableCell>{contact.email}</TableCell>
-                        <TableCell>{contact.phone}</TableCell>
                         <TableCell>{contact.jobTitle}</TableCell>
-                        <TableCell>{contact.company}</TableCell>
+                        <TableCell>{contact.company.name}</TableCell>
                       </TableRow>
                     ))
                   ) : (
                     <TableRow>
-                      <TableCell colSpan={5} className="text-center">
+                      <TableCell colSpan={4} className="text-center">
                         <CardDescription>No users found.</CardDescription>
                       </TableCell>
                     </TableRow>
@@ -119,22 +113,26 @@ export default function UserDetails({
                     <TableHead>Deal Name</TableHead>
                     <TableHead>Stage</TableHead>
                     <TableHead>Expected Value</TableHead>
+                    <TableHead>Actual Value</TableHead>
                     <TableHead>Close Date</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {userDeals.length > 0 ? (
-                    userDeals.map((deal) => (
+                  {dealList.length > 0 ? (
+                    dealList.map((deal) => (
                       <TableRow key={deal.id}>
                         <TableCell>{deal.name}</TableCell>
                         <TableCell>{deal.stage}</TableCell>
                         <TableCell>RM {deal.expectedValue.toLocaleString()}</TableCell>
+                        <TableCell>
+                          {deal.actualValue ? `RM ${deal.actualValue.toLocaleString()}` : "N/A"}
+                        </TableCell>
                         <TableCell>{deal.closeDate.toLocaleDateString()}</TableCell>
                       </TableRow>
                     ))
                   ) : (
                     <TableRow>
-                      <TableCell colSpan={4} className="text-center">
+                      <TableCell colSpan={5} className="text-center">
                         <CardDescription>No deals found.</CardDescription>
                       </TableCell>
                     </TableRow>

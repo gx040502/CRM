@@ -1,7 +1,7 @@
 import { getDashboardCardStats, getRevenueTimeSeriesData } from "@/app/actions/dashboard";
 import Dashboard from "@/components/dashboards/dashboard";
-import { Header } from "@/components/header";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
+import { Header } from "@/components/sidebar/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { requireAuth } from "@/lib/auth";
 

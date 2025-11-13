@@ -1,9 +1,9 @@
-import { Header } from "@/components/header";
+import { getTasks } from "@/app/actions/tasks";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
+import { Header } from "@/components/sidebar/header";
 import TaskList from "@/components/tasks/task-list";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { requireAuth } from "@/lib/auth";
-import { getTasks } from "../actions/tasks";
 
 export default async function Page() {
   const user = await requireAuth();

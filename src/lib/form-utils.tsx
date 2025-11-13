@@ -22,15 +22,18 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { CalendarIcon, Check, ChevronsUpDown, Eye, EyeOff } from "lucide-react";
+import { CalendarIcon, Check, ChevronsUpDown, Eye, EyeOff, LucideIcon } from "lucide-react";
 import { useState } from "react";
-import { FieldValues, Path, PathValue, UseFormReturn, useWatch } from "react-hook-form";
+import { Controller, FieldValues, Path, UseFormReturn } from "react-hook-form";
 
 interface FormInputProps<T extends FieldValues> {
   form: UseFormReturn<T>;
   name: Path<T>;
   label: string;
   props?: React.InputHTMLAttributes<HTMLInputElement>;
+  icon?: LucideIcon;
+  readOnly?: boolean;
+  onIconClick?: () => void;
 }
 
 export function FormInput<T extends FieldValues>({
@@ -38,21 +41,43 @@ export function FormInput<T extends FieldValues>({
   name,
   label,
   props,
+  icon: Icon,
+  readOnly = false,
+  onIconClick,
 }: Readonly<FormInputProps<T>>) {
   return (
-    <Field>
-      <FieldLabel htmlFor={name}>{label}</FieldLabel>
-      <FieldContent>
-        <Input
-          id={name}
-          {...form.register(name, {
-            valueAsNumber: props?.type === "number",
-          })}
-          {...props}
-        />
-        <FieldError>{form.formState.errors[name]?.message as string}</FieldError>
-      </FieldContent>
-    </Field>
+    <Controller
+      control={form.control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <Field>
+          <FieldLabel htmlFor={name}>{label}</FieldLabel>
+          <FieldContent className="relative">
+            <Input
+              id={name}
+              {...field}
+              aria-invalid={fieldState.invalid}
+              value={field.value ?? ""}
+              onChange={(e) => {
+                const value = props?.type === "number" ? e.target.valueAsNumber : e.target.value;
+                field.onChange(value);
+              }}
+              {...props}
+              readOnly={readOnly}
+              className={`${props?.className ?? ""} ${readOnly ? "cursor-not-allowed bg-gray-100" : ""}`}
+            />
+            {Icon && (
+              <Icon
+                className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer text-gray-500"
+                size={16}
+                onClick={onIconClick}
+              />
+            )}
+            <FieldError>{form.formState.errors[name]?.message as string}</FieldError>
+          </FieldContent>
+        </Field>
+      )}
+    />
   );
 }
 
@@ -72,29 +97,37 @@ export function FormPasswordInput<T extends FieldValues>({
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <Field>
-      <FieldLabel htmlFor={name}>{label}</FieldLabel>
-      <FieldContent>
-        <div className="relative">
-          <Input
-            id={name}
-            type={showPassword ? "text" : "password"}
-            {...form.register(name)}
-            {...props}
-            className="pr-10"
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2 transition-colors"
-            tabIndex={-1}
-          >
-            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          </button>
-        </div>
-        <FieldError>{form.formState.errors[name]?.message as string}</FieldError>
-      </FieldContent>
-    </Field>
+    <Controller
+      control={form.control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <Field>
+          <FieldLabel htmlFor={name}>{label}</FieldLabel>
+          <FieldContent>
+            <div className="relative">
+              <Input
+                id={name}
+                type={showPassword ? "text" : "password"}
+                {...field}
+                aria-invalid={fieldState.invalid}
+                value={field.value ?? ""}
+                {...props}
+                className="pr-10"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2 transition-colors"
+                tabIndex={-1}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+            <FieldError>{form.formState.errors[name]?.message as string}</FieldError>
+          </FieldContent>
+        </Field>
+      )}
+    />
   );
 }
 
@@ -112,13 +145,25 @@ export function FormTextarea<T extends FieldValues>({
   props,
 }: Readonly<FormTextareaProps<T>>) {
   return (
-    <Field>
-      <FieldLabel htmlFor={name}>{label}</FieldLabel>
-      <FieldContent>
-        <Textarea id={name} {...form.register(name)} {...props} />
-        <FieldError>{form.formState.errors[name]?.message as string}</FieldError>
-      </FieldContent>
-    </Field>
+    <Controller
+      control={form.control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <Field>
+          <FieldLabel htmlFor={name}>{label}</FieldLabel>
+          <FieldContent>
+            <Textarea
+              id={name}
+              {...field}
+              aria-invalid={fieldState.invalid}
+              value={field.value ?? ""}
+              {...props}
+            />
+            <FieldError>{form.formState.errors[name]?.message as string}</FieldError>
+          </FieldContent>
+        </Field>
+      )}
+    />
   );
 }
 
@@ -143,39 +188,40 @@ export function FormSelect<T extends FieldValues>({
     return opts.length > 0 && typeof opts[0] === "object";
   };
 
-  const value = useWatch({ control: form.control, name });
-
   return (
-    <Field>
-      <FieldLabel htmlFor={name}>{label}</FieldLabel>
-      <FieldContent>
-        <Select
-          value={value as string}
-          onValueChange={(val) => form.setValue(name, val as PathValue<T, typeof name>)}
-        >
-          <SelectTrigger id={name} className="w-full">
-            <SelectValue placeholder={placeholder} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              {selectLabel && <SelectLabel>{selectLabel}</SelectLabel>}
-              {isObjectArray(options)
-                ? options.map((opt) => (
-                    <SelectItem key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </SelectItem>
-                  ))
-                : options.map((opt) => (
-                    <SelectItem key={opt} value={opt}>
-                      {opt}
-                    </SelectItem>
-                  ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-        <FieldError>{form.formState.errors[name]?.message as string}</FieldError>
-      </FieldContent>
-    </Field>
+    <Controller
+      control={form.control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <Field>
+          <FieldLabel htmlFor={name}>{label}</FieldLabel>
+          <FieldContent>
+            <Select value={field.value as string} onValueChange={field.onChange}>
+              <SelectTrigger id={name} className="w-full" aria-invalid={fieldState.invalid}>
+                <SelectValue placeholder={placeholder} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {selectLabel && <SelectLabel>{selectLabel}</SelectLabel>}
+                  {isObjectArray(options)
+                    ? options.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </SelectItem>
+                      ))
+                    : options.map((opt) => (
+                        <SelectItem key={opt} value={opt}>
+                          {opt}
+                        </SelectItem>
+                      ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+            <FieldError>{form.formState.errors[name]?.message as string}</FieldError>
+          </FieldContent>
+        </Field>
+      )}
+    />
   );
 }
 
@@ -199,45 +245,54 @@ export function FormCombobox<T extends FieldValues>({
   emptyText = "No results",
 }: Readonly<FormComboboxProps<T>>) {
   const [open, setOpen] = useState(false);
-  const value = useWatch({ control: form.control, name }) as number | undefined;
 
   return (
-    <Field>
-      <FieldLabel>{label}</FieldLabel>
-      <FieldContent>
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
-            <Button variant="outline" className="w-full justify-between font-normal">
-              {value ? options.find((c) => c.value === value)?.label : placeholder}
-              <ChevronsUpDown className="opacity-50" />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
-            <Command>
-              <CommandInput placeholder={searchPlaceholder} />
-              <CommandList>
-                <CommandEmpty>{emptyText}</CommandEmpty>
-                <CommandGroup>
-                  {options.map((option) => (
-                    <CommandItem
-                      key={option.value}
-                      onSelect={() => {
-                        form.setValue(name, option.value as PathValue<T, typeof name>);
-                        setOpen(false);
-                      }}
-                    >
-                      {option.label}
-                      {value === option.value && <Check className="ml-auto h-4 w-4" />}
-                    </CommandItem>
-                  ))}
-                </CommandGroup>
-              </CommandList>
-            </Command>
-          </PopoverContent>
-        </Popover>
-        <FieldError>{form.formState.errors[name]?.message as string}</FieldError>
-      </FieldContent>
-    </Field>
+    <Controller
+      control={form.control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <Field>
+          <FieldLabel>{label}</FieldLabel>
+          <FieldContent>
+            <Popover open={open} onOpenChange={setOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="w-full justify-between font-normal"
+                  aria-invalid={fieldState.invalid}
+                >
+                  {field.value ? options.find((c) => c.value === field.value)?.label : placeholder}
+                  <ChevronsUpDown className="opacity-50" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
+                <Command>
+                  <CommandInput placeholder={searchPlaceholder} />
+                  <CommandList>
+                    <CommandEmpty>{emptyText}</CommandEmpty>
+                    <CommandGroup>
+                      {options.map((option) => (
+                        <CommandItem
+                          key={option.value}
+                          onSelect={() => {
+                            field.onChange(option.value);
+                            setOpen(false);
+                          }}
+                        >
+                          {option.label}
+                          {field.value === option.value && <Check className="ml-auto h-4 w-4" />}
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
+            <FieldError>{form.formState.errors[name]?.message as string}</FieldError>
+          </FieldContent>
+        </Field>
+      )}
+    />
   );
 }
 
@@ -259,7 +314,6 @@ export function FormDate<T extends FieldValues>({
   disableFuture = false,
 }: Readonly<FormDateProps<T>>) {
   const [open, setOpen] = useState(false);
-  const value = useWatch({ control: form.control, name }) as Date | undefined;
 
   const formatDate = (date: Date | undefined) => {
     if (!date) return undefined;
@@ -274,41 +328,48 @@ export function FormDate<T extends FieldValues>({
   today.setHours(0, 0, 0, 0);
 
   return (
-    <Field>
-      <FieldLabel>{label}</FieldLabel>
-      <FieldContent>
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
-            <Button
-              variant="outline"
-              className={cn(
-                "w-full justify-start text-left font-normal",
-                !value && "text-muted-foreground",
-              )}
-            >
-              <CalendarIcon className="mr-2 h-4 w-4" />
-              {value ? formatDate(value) : placeholder}
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="start">
-            <Calendar
-              mode="single"
-              selected={value}
-              onSelect={(date) => {
-                form.setValue(name, date as PathValue<T, typeof name>);
-                setOpen(false);
-              }}
-              disabled={(date) => {
-                if (disablePast && date < today) return true;
-                if (disableFuture && date > today) return true;
-                return false;
-              }}
-              initialFocus
-            />
-          </PopoverContent>
-        </Popover>
-        <FieldError>{form.formState.errors[name]?.message as string}</FieldError>
-      </FieldContent>
-    </Field>
+    <Controller
+      control={form.control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <Field>
+          <FieldLabel>{label}</FieldLabel>
+          <FieldContent>
+            <Popover open={open} onOpenChange={setOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className={cn(
+                    "w-full justify-start text-left font-normal",
+                    !field.value && "text-muted-foreground",
+                  )}
+                  aria-invalid={fieldState.invalid}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {field.value ? formatDate(field.value as Date) : placeholder}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  mode="single"
+                  selected={field.value as Date | undefined}
+                  onSelect={(date) => {
+                    field.onChange(date);
+                    setOpen(false);
+                  }}
+                  disabled={(date) => {
+                    if (disablePast && date < today) return true;
+                    if (disableFuture && date > today) return true;
+                    return false;
+                  }}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+            <FieldError>{form.formState.errors[name]?.message as string}</FieldError>
+          </FieldContent>
+        </Field>
+      )}
+    />
   );
 }

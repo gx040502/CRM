@@ -5,7 +5,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { FieldSeparator, FieldSet } from "@/components/ui/field";
+import { Field, FieldGroup, FieldSeparator } from "@/components/ui/field";
 import { FormCombobox, FormInput, FormTextarea } from "@/lib/form-utils";
 import { ocrBusinessCard } from "@/lib/ocr-business-card";
 import { cn } from "@/lib/utils";
@@ -243,9 +243,9 @@ export default function ContactForm({
           <CardHeader>
             <CardTitle>Contact Details</CardTitle>
           </CardHeader>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <CardContent>
-              <FieldSet>
+          <CardContent>
+            <form id="contact-form" onSubmit={form.handleSubmit(onSubmit)}>
+              <FieldGroup>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <FormInput
                     form={form}
@@ -308,17 +308,19 @@ export default function ContactForm({
                     <AlertTitle>{form.formState.errors.root.message}</AlertTitle>
                   </Alert>
                 )}
-              </FieldSet>
-            </CardContent>
-            <CardFooter className="mt-6 gap-2">
-              <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? "Creating..." : "Create Contact"}
-              </Button>
+              </FieldGroup>
+            </form>
+          </CardContent>
+          <CardFooter>
+            <Field orientation="horizontal">
               <Button asChild variant="outline" disabled={form.formState.isSubmitting}>
                 <Link href="/contacts">Cancel</Link>
               </Button>
-            </CardFooter>
-          </form>
+              <Button type="submit" disabled={form.formState.isSubmitting} form="contact-form">
+                {form.formState.isSubmitting ? "Creating..." : "Create Contact"}
+              </Button>
+            </Field>
+          </CardFooter>
         </Card>
       </div>
       <CreateCompanyModal companyDetails={companyData} onCompanyCreated={handleCompanyCreated} />

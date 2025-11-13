@@ -3,7 +3,7 @@
 import { createUser } from "@/app/actions/user";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { FieldSet } from "@/components/ui/field";
+import { Field, FieldGroup } from "@/components/ui/field";
 import { FormInput, FormPasswordInput, FormSelect } from "@/lib/form-utils";
 import { UserCompany, UserRole } from "@/lib/types/prisma";
 import { UserFormData, userSchema } from "@/schemas/user";
@@ -38,9 +38,9 @@ export default function UserForm() {
         <CardHeader>
           <CardTitle>User Details</CardTitle>
         </CardHeader>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          <CardContent>
-            <FieldSet>
+        <CardContent>
+          <form id="user-form" onSubmit={form.handleSubmit(onSubmit)}>
+            <FieldGroup>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <FormInput
                   form={form}
@@ -83,17 +83,19 @@ export default function UserForm() {
                   props={{ placeholder: "Re-enter password" }}
                 />
               </div>
-            </FieldSet>
-          </CardContent>
-          <CardFooter className="mt-6 gap-2">
-            <Button type="submit" disabled={isPending}>
+            </FieldGroup>
+          </form>
+        </CardContent>
+        <CardFooter>
+          <Field orientation="horizontal">
+            <Button asChild variant="outline" disabled={isPending}>
+              <Link href="/team-members">Cancel</Link>
+            </Button>
+            <Button type="submit" disabled={isPending} form="user-form">
               {isPending ? "Creating..." : "Create User"}
             </Button>
-            <Button asChild variant="outline" disabled={isPending}>
-              <Link href="/users">Cancel</Link>
-            </Button>
-          </CardFooter>
-        </form>
+          </Field>
+        </CardFooter>
       </Card>
     </div>
   );

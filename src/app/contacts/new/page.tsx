@@ -1,7 +1,7 @@
 import { getCompaniesForContactForm } from "@/app/actions/contacts";
 import ContactForm from "@/components/contacts/contact-form";
-import { Header } from "@/components/header";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
+import { Header } from "@/components/sidebar/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { requireAuth } from "@/lib/auth";
 

@@ -4,7 +4,7 @@ import { createCompany } from "@/app/actions/companies";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { FieldSet } from "@/components/ui/field";
+import { Field, FieldGroup } from "@/components/ui/field";
 import { FormInput, FormTextarea } from "@/lib/form-utils";
 import { CompanyFormData, companySchema } from "@/schemas/company";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -37,9 +37,9 @@ export default function CompanyForm() {
         <CardHeader>
           <CardTitle>Company Details</CardTitle>
         </CardHeader>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          <CardContent>
-            <FieldSet>
+        <CardContent>
+          <form id="company-form" onSubmit={form.handleSubmit(onSubmit)}>
+            <FieldGroup>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <FormInput
                   form={form}
@@ -84,17 +84,19 @@ export default function CompanyForm() {
                   <AlertTitle>{form.formState.errors.root.message}</AlertTitle>
                 </Alert>
               )}
-            </FieldSet>
-          </CardContent>
-          <CardFooter className="mt-6 gap-2">
-            <Button type="submit" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting ? "Creating..." : "Create Company"}
-            </Button>
+            </FieldGroup>
+          </form>
+        </CardContent>
+        <CardFooter>
+          <Field orientation="horizontal">
             <Button asChild variant="outline" disabled={form.formState.isSubmitting}>
               <Link href="/companies">Cancel</Link>
             </Button>
-          </CardFooter>
-        </form>
+            <Button type="submit" disabled={form.formState.isSubmitting} id="company-form">
+              {form.formState.isSubmitting ? "Creating..." : "Create Company"}
+            </Button>
+          </Field>
+        </CardFooter>
       </Card>
     </div>
   );

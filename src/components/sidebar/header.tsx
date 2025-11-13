@@ -1,32 +1,31 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Separator } from "@radix-ui/react-separator";
-import { PlusIcon } from "lucide-react";
-import Link from "next/link";
 import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbSeparator,
-} from "./ui/breadcrumb";
-import { SidebarTrigger } from "./ui/sidebar";
-
-type ButtonData = {
-  title: string;
-  url: string;
-};
+} from "@/components/ui/breadcrumb";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 
 export function Header({
   title,
   subTitle,
-  buttonData,
 }: Readonly<{
   title: string;
   subTitle?: string;
-  buttonData?: ButtonData;
 }>) {
+  const { theme, setTheme } = useTheme();
+
+  const toggleTheme = () => {
+    setTheme(theme === "dark" ? "light" : "dark");
+  };
+
   const convertToUrl = (str: string) => `/${str.toLowerCase().trim().replaceAll(" ", "-")}`;
 
   return (
@@ -50,16 +49,11 @@ export function Header({
           </BreadcrumbList>
         </Breadcrumb>
       </div>
-      {buttonData && (
-        <div className="ml-auto px-4 text-sm">
-          <Button asChild variant="outline" size="sm">
-            <Link href={buttonData.url}>
-              <PlusIcon className="h-4 w-4" />
-              {buttonData.title}
-            </Link>
-          </Button>
-        </div>
-      )}
+      <div className="ml-auto px-4">
+        <Button variant="outline" size="icon" onClick={toggleTheme}>
+          {theme === "dark" ? <Moon /> : <Sun />}
+        </Button>
+      </div>
     </header>
   );
 }
