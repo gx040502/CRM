@@ -4,6 +4,7 @@ import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { DealStatus } from "@/lib/types/prisma";
 import { DealFormData, dealSchema } from "@/schemas/deal";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 export async function getDeals() {
@@ -23,9 +24,21 @@ export type DealListWithContact = NonNullable<Awaited<ReturnType<typeof getDeals
 
 export async function getDeal(id: number) {
   try {
+    const deal = await prisma.deal.findUnique({ where: { id } });
+
+    return deal;
+  } catch (error) {
+    console.error("Error fetching deal:", error);
+    return null;
+  }
+}
+export type Deal = NonNullable<Awaited<ReturnType<typeof getDeal>>>;
+
+export async function getDealCoreRelations(id: number) {
+  try {
     const deal = await prisma.deal.findUnique({
       where: { id },
-      include: {
+      select: {
         contact: {
           include: {
             company: {
@@ -54,12 +67,12 @@ export async function getDeal(id: number) {
     return null;
   }
 }
-export type DealDetailWithContactAndUser = NonNullable<Awaited<ReturnType<typeof getDeal>>>;
+export type DealCoreRelations = NonNullable<Awaited<ReturnType<typeof getDealCoreRelations>>>;
 
-export async function createDeal(formData: DealFormData) {
+export async function createDeal(data: DealFormData) {
   const user = await requireAuth();
 
-  const validationResult = dealSchema.safeParse(formData);
+  const validationResult = dealSchema.safeParse(data);
   if (!validationResult.success) {
     const firstError = validationResult.error.issues[0]?.message;
     return { error: firstError || "Validation failed" };
@@ -88,29 +101,67 @@ export async function createDeal(formData: DealFormData) {
   redirect(`/deals/${deal.id}`);
 }
 
-export async function updateDealStage(dealId: number, stage: DealStatus) {
+export async function updateDeal(id: number, data: DealFormData) {
+  const user = await requireAuth();
+
+  const validationResult = dealSchema.safeParse(data);
+  if (!validationResult.success) {
+    const firstError = validationResult.error.issues[0]?.message;
+    return { error: firstError || "Validation failed" };
+  }
+
+  const { name, stage, expectedValue, actualValue, closeDate, contactId } = validationResult.data;
+
+  try {
+    await prisma.deal.update({
+      where: { id },
+      data: {
+        name,
+        stage,
+        expectedValue,
+        actualValue,
+        closeDate,
+        userId: user.id,
+        contactId: contactId,
+      },
+    });
+
+    revalidatePath(`/deals/${id}`);
+    return { success: true };
+  } catch (error) {
+    console.error("Error updating deal:", error);
+    return { error: "Error updating deal" };
+  }
+}
+
+export async function updateDealStage(id: number, stage: DealStatus) {
   const stagesRequiringActualValue: DealStatus[] = [
     DealStatus.PROPOSAL_SENT,
     DealStatus.NEGOTIATION,
     DealStatus.WON,
   ];
 
-  if (stagesRequiringActualValue.includes(stage)) {
-    const deal = await prisma.deal.findUnique({
-      where: { id: dealId },
-      select: { actualValue: true },
+  try {
+    if (stagesRequiringActualValue.includes(stage)) {
+      const deal = await prisma.deal.findUnique({
+        where: { id },
+        select: { actualValue: true },
+      });
+      if (!deal) return { error: "Deal not found" };
+
+      if (deal.actualValue === null)
+        return { error: "Actual value must be set before moving to this stage" };
+    }
+
+    const updatedDeal = await prisma.deal.update({
+      where: { id },
+      data: { stage },
+      include: { contact: true },
     });
-    if (!deal) throw new Error("Deal not found");
 
-    if (deal.actualValue === null)
-      throw new Error("Actual value must be set before moving to this stage");
+    return { success: true, deal: updatedDeal };
+  } catch (error) {
+    console.error("Error updating deal stage:", error);
+    return { error: "Failed to update deal stage" };
   }
-
-  const updatedDeal = await prisma.deal.update({
-    where: { id: dealId },
-    data: { stage },
-    include: { contact: true },
-  });
-
-  return updatedDeal;
 }

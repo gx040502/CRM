@@ -4,3 +4,19 @@ import { twMerge } from "tailwind-merge";
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
+
+export function formatPhoneNumber(value: string) {
+  let digits = value.replaceAll(/\D/g, "");
+
+  if (digits.startsWith("60")) digits = digits.slice(2);
+  digits = digits.slice(0, 9);
+
+  if (!digits) return "+60 ";
+  if (digits.length <= 2) return `+60 ${digits}`;
+  if (digits.length <= 5) return `+60 ${digits.slice(0, 2)}-${digits.slice(2)}`;
+  return `+60 ${digits.slice(0, 2)}-${digits.slice(2, 5)} ${digits.slice(5)}`;
+}
+
+export function formatMYRCurrency(amount: number) {
+  return `RM ${amount.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}

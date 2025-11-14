@@ -17,6 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatMYRCurrency } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 
 export default function SalesKPI({
@@ -50,10 +51,7 @@ export default function SalesKPI({
           <CardHeader>
             <CardDescription>Sales Target</CardDescription>
             <CardTitle className="text-2xl font-bold break-words whitespace-normal">
-              {`RM ${salesTarget.toLocaleString("en-MY", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}`}
+              {formatMYRCurrency(salesTarget)}
             </CardTitle>
           </CardHeader>
         </Card>
@@ -61,10 +59,7 @@ export default function SalesKPI({
           <CardHeader>
             <CardDescription>Total Value of Active Deals</CardDescription>
             <CardTitle className="text-2xl font-bold break-words whitespace-normal">
-              {`RM ${totalActiveDealValue.toLocaleString("en-MY", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}`}
+              {formatMYRCurrency(totalActiveDealValue)}
             </CardTitle>
           </CardHeader>
         </Card>
@@ -93,7 +88,7 @@ export default function SalesKPI({
                   >
                     <TableCell>{deal.name}</TableCell>
                     <TableCell>{deal.stage}</TableCell>
-                    <TableCell>RM {deal.expectedValue.toLocaleString()}</TableCell>
+                    <TableCell>{formatMYRCurrency(deal.expectedValue)}</TableCell>
                     <TableCell>{deal.closeDate.toLocaleDateString()}</TableCell>
                   </TableRow>
                 ))
@@ -132,7 +127,7 @@ export default function SalesKPI({
                   >
                     <TableCell>{deal.name}</TableCell>
                     <TableCell>{deal.stage}</TableCell>
-                    <TableCell>RM {deal.expectedValue.toLocaleString()}</TableCell>
+                    <TableCell>{formatMYRCurrency(deal.expectedValue)}</TableCell>
                     <TableCell>{deal.closeDate.toLocaleDateString()}</TableCell>
                   </TableRow>
                 ))

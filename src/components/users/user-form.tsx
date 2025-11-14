@@ -1,6 +1,6 @@
 "use client";
 
-import { createUser } from "@/app/actions/user";
+import { createUser } from "@/app/actions/users";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldGroup } from "@/components/ui/field";
@@ -9,11 +9,10 @@ import { UserCompany, UserRole } from "@/lib/types/prisma";
 import { UserFormData, userSchema } from "@/schemas/user";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useTransition } from "react";
+import { startTransition } from "react";
 import { useForm } from "react-hook-form";
 
 export default function UserForm() {
-  const [isPending, startTransition] = useTransition();
   const form = useForm<UserFormData>({
     resolver: zodResolver(userSchema),
     defaultValues: {
@@ -88,11 +87,11 @@ export default function UserForm() {
         </CardContent>
         <CardFooter>
           <Field orientation="horizontal">
-            <Button asChild variant="outline" disabled={isPending}>
-              <Link href="/team-members">Cancel</Link>
+            <Button asChild variant="outline" disabled={form.formState.isSubmitting}>
+              <Link href="/users">Cancel</Link>
             </Button>
-            <Button type="submit" disabled={isPending} form="user-form">
-              {isPending ? "Creating..." : "Create User"}
+            <Button type="submit" disabled={form.formState.isSubmitting} form="user-form">
+              {form.formState.isSubmitting ? "Creating..." : "Create User"}
             </Button>
           </Field>
         </CardFooter>

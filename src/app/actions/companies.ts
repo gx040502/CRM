@@ -2,6 +2,7 @@
 
 import prisma from "@/lib/prisma";
 import { CompanyFormData, companySchema } from "@/schemas/company";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 export async function getCompanyList() {
@@ -19,6 +20,18 @@ export async function getCompanyList() {
 
 export async function getCompany(id: number) {
   try {
+    const company = await prisma.company.findUnique({ where: { id } });
+
+    return company;
+  } catch (error) {
+    console.error("Error fetching companies:", error);
+    return null;
+  }
+}
+export type Company = NonNullable<Awaited<ReturnType<typeof getCompany>>>;
+
+export async function getCompanyCoreRelations(id: number) {
+  try {
     const company = await prisma.company.findUnique({
       where: { id },
       include: { contacts: { include: { deals: true } } },
@@ -30,7 +43,7 @@ export async function getCompany(id: number) {
     return null;
   }
 }
-export type CompanyWithContactsAndDeals = NonNullable<Awaited<ReturnType<typeof getCompany>>>;
+export type CompanyCoreRelations = NonNullable<Awaited<ReturnType<typeof getCompanyCoreRelations>>>;
 
 export async function createCompany(data: CompanyFormData, options?: { noRedirect?: boolean }) {
   const validationResult = companySchema.safeParse(data);
@@ -54,7 +67,7 @@ export async function createCompany(data: CompanyFormData, options?: { noRedirec
       data: {
         name,
         registrationNumber,
-        industry: industry || null,
+        industry: industry,
         website: website || null,
         address: address || null,
       },
@@ -69,4 +82,49 @@ export async function createCompany(data: CompanyFormData, options?: { noRedirec
   }
 
   redirect(`/companies/${company.id}`);
+}
+
+export async function updateCompany(id: number, data: CompanyFormData) {
+  const validationResult = companySchema.safeParse(data);
+  if (!validationResult.success) {
+    const firstError = validationResult.error.issues[0]?.message;
+    return { error: firstError || "Validation failed" };
+  }
+
+  const { name, industry, website, address, registrationNumber } = validationResult.data;
+
+  try {
+    const existingCompany = await prisma.company.findUnique({ where: { id } });
+    if (!existingCompany) {
+      return { error: "Company not found" };
+    }
+
+    // Check if another company with the same name exists
+    const duplicateCompany = await prisma.company.findFirst({
+      where: {
+        name,
+        id: { not: id },
+      },
+    });
+    if (duplicateCompany) {
+      return { error: "A company with this name already exists" };
+    }
+
+    await prisma.company.update({
+      where: { id },
+      data: {
+        name,
+        registrationNumber,
+        industry: industry,
+        website: website || null,
+        address: address || null,
+      },
+    });
+
+    revalidatePath(`/companies/${id}`);
+    return { success: true };
+  } catch (error) {
+    console.error("Error updating company:", error);
+    return { error: "Failed to update company" };
+  }
 }

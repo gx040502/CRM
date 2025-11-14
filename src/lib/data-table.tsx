@@ -35,7 +35,7 @@ interface DataTableProps<TData> {
   loading?: boolean;
 }
 
-export function DataTable<TData extends Record<string, any>>({
+export function DataTable<TData extends Record<string, unknown>>({
   columns,
   data,
   onRowClick,
@@ -152,7 +152,7 @@ export function DataTable<TData extends Record<string, any>>({
                 >
                   {columns.map((column) => (
                     <TableCell key={column.id} className={column.className}>
-                      {column.cell ? column.cell(row) : row[column.id]}
+                      {column.cell ? column.cell(row) : (row[column.id] as ReactNode)}
                     </TableCell>
                   ))}
                 </TableRow>

@@ -2,9 +2,10 @@
 
 import prisma from "@/lib/prisma";
 import { UserCompany } from "@/lib/types/prisma";
-import { UserFormData, userSchema } from "@/schemas/user";
+import { UserEditFormData, UserFormData, userEditSchema, userSchema } from "@/schemas/user";
 import { NodeEnv } from "@/types/enums/node-env";
 import { hash } from "bcryptjs";
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -28,7 +29,7 @@ export async function getUserList(company: UserCompany) {
     return [];
   }
 }
-export type UserListWithoutPassword = NonNullable<Awaited<ReturnType<typeof getUserList>>>;
+export type UserList = NonNullable<Awaited<ReturnType<typeof getUserList>>>;
 
 export async function getUser(id: string) {
   try {
@@ -40,15 +41,6 @@ export async function getUser(id: string) {
         email: true,
         role: true,
         company: true,
-        contacts: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            jobTitle: true,
-            company: { select: { name: true } },
-          },
-        },
       },
     });
 
@@ -58,38 +50,7 @@ export async function getUser(id: string) {
     return null;
   }
 }
-export type UserWithoutPassword = NonNullable<Awaited<ReturnType<typeof getUser>>>;
-
-export async function getUserPass(id: string) {
-  try {
-    const user = await prisma.user.findUnique({
-      where: { id },
-      select: {
-        id: true,
-        username: true,
-        email: true,
-        role: true,
-        company: true,
-        password: true,
-        contacts: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            jobTitle: true,
-            company: { select: { name: true } },
-          },
-        },
-      },
-    });
-
-    return user;
-  } catch (error) {
-    console.error("Error fetching contacts:", error);
-    return null;
-  }
-}
-export type UserWithPassword = NonNullable<Awaited<ReturnType<typeof getUserPass>>>;
+export type User = NonNullable<Awaited<ReturnType<typeof getUser>>>;
 
 export async function createUser(data: UserFormData) {
   const validationResult = userSchema.safeParse(data);
@@ -132,7 +93,54 @@ export async function createUser(data: UserFormData) {
     return { error: "Failed to create user" };
   }
 
-  redirect(`/team-members/${user.id}`);
+  redirect(`/users/${user.id}`);
+}
+
+export async function updateUser(id: string, data: UserEditFormData) {
+  const validationResult = userEditSchema.safeParse(data);
+  if (!validationResult.success) {
+    const firstError = validationResult.error.issues[0]?.message;
+    return { error: firstError || "Validation failed" };
+  }
+
+  const { username, email, role, company } = validationResult.data;
+
+  try {
+    // Check if username or email is already taken by another user
+    const existingUser = await prisma.user.findFirst({
+      where: {
+        OR: [{ username }, { email }],
+        NOT: { id },
+      },
+      select: { id: true, username: true, email: true },
+    });
+
+    if (existingUser) {
+      if (existingUser.username === username) {
+        return { error: "A user with this username already exists" };
+      }
+
+      if (existingUser.email === email) {
+        return { error: "A user with this email already exists" };
+      }
+    }
+
+    await prisma.user.update({
+      where: { id },
+      data: {
+        username,
+        email,
+        role,
+        company,
+      },
+    });
+
+    revalidatePath(`/users/${id}`);
+    return { success: true };
+  } catch (error) {
+    console.error("Error updating user:", error);
+    return { error: "Failed to update user" };
+  }
 }
 
 export async function getUserCardStats(id: string) {
@@ -201,21 +209,31 @@ export async function getUserTableData(id: string) {
 export type UserTableData = Awaited<ReturnType<typeof getUserTableData>>;
 
 export async function setSelectedCompany(company: string) {
-  (await cookies()).set("selected-company", company, {
-    httpOnly: false,
-    secure: process.env.NODE_ENV === NodeEnv.PRODUCTION,
-    sameSite: "lax",
-    maxAge: 60 * 60 * 24 * 365, // 1 year
-  });
+  try {
+    (await cookies()).set("selected-company", company, {
+      httpOnly: false,
+      secure: process.env.NODE_ENV === NodeEnv.PRODUCTION,
+      sameSite: "lax",
+      maxAge: 60 * 60 * 24 * 365, // 1 year
+    });
+  } catch (error) {
+    console.error("Error setting selected company:", error);
+    throw error;
+  }
 }
 
 export async function getSelectedCompany(userCompany: UserCompany): Promise<UserCompany> {
-  const cookieStore = await cookies();
-  const selected = cookieStore.get("selected-company")?.value as UserCompany | undefined;
+  try {
+    const cookieStore = await cookies();
+    const selected = cookieStore.get("selected-company")?.value as UserCompany | undefined;
 
-  if (selected && Object.values(UserCompany).includes(selected)) {
-    return selected;
+    if (selected && Object.values(UserCompany).includes(selected)) {
+      return selected;
+    }
+
+    return userCompany;
+  } catch (error) {
+    console.error("Error getting selected company:", error);
+    return userCompany;
   }
-
-  return userCompany;
 }

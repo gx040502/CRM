@@ -12,7 +12,7 @@ export default async function Page() {
   return (
     <SidebarProvider>
       <AppSidebar user={user} />
-      <SidebarInset className="overflow-x-hidden">
+      <SidebarInset className="overflow-hidden">
         <Header title="Deals" />
         <DealList dealList={dealList} />
       </SidebarInset>

@@ -25,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { formatMYRCurrency } from "@/lib/utils";
 import { useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 
@@ -92,18 +93,12 @@ export default function Dashboard({
           <CardHeader>
             <CardDescription>Total Revenue</CardDescription>
             <CardTitle className="text-2xl font-bold break-words whitespace-normal">
-              {`RM ${cardStats.totalRevenue.toLocaleString("en-MY", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}`}
+              {formatMYRCurrency(cardStats.totalRevenue)}
             </CardTitle>
           </CardHeader>
           <CardFooter>
             <CardDescription className="break-words whitespace-normal">
-              {`RM ${cardStats.revenueThisMonth.toLocaleString("en-MY", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })} revenue added this month`}
+              {`${formatMYRCurrency(cardStats.revenueThisMonth)} revenue added this month`}
             </CardDescription>
           </CardFooter>
         </Card>
@@ -177,10 +172,7 @@ export default function Dashboard({
                       });
                     }}
                     formatter={(value) => {
-                      return `RM ${Number(value).toLocaleString("en-MY", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}`;
+                      return formatMYRCurrency(Number(value));
                     }}
                     indicator="dot"
                   />

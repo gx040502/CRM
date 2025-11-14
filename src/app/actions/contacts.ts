@@ -3,6 +3,7 @@
 import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { ContactFormData, contactSchema } from "@/schemas/contact";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 export async function getContactList() {
@@ -22,9 +23,21 @@ export type ContactListWithCompany = NonNullable<Awaited<ReturnType<typeof getCo
 
 export async function getContact(id: number) {
   try {
+    const contact = await prisma.contact.findUnique({ where: { id } });
+
+    return contact;
+  } catch (error) {
+    console.error("Error fetching contact:", error);
+    return null;
+  }
+}
+export type Contact = NonNullable<Awaited<ReturnType<typeof getContact>>>;
+
+export async function getContactCoreRelations(id: number) {
+  try {
     const contact = await prisma.contact.findUnique({
       where: { id },
-      include: { company: true, owner: true, deals: true },
+      select: { company: true, owner: true, deals: true },
     });
 
     return contact;
@@ -33,7 +46,7 @@ export async function getContact(id: number) {
     return null;
   }
 }
-export type ContactWithCompanyAndDeals = NonNullable<Awaited<ReturnType<typeof getContact>>>;
+export type ContactCoreRelations = NonNullable<Awaited<ReturnType<typeof getContactCoreRelations>>>;
 
 export async function getCompaniesForContactForm() {
   try {
@@ -85,4 +98,48 @@ export async function createContact(data: ContactFormData) {
   }
 
   redirect(`/contacts/${contact.id}`);
+}
+
+export async function updateContact(id: number, data: ContactFormData) {
+  const validationResult = contactSchema.safeParse(data);
+  if (!validationResult.success) {
+    const firstError = validationResult.error.issues[0]?.message;
+    return { error: firstError || "Validation failed" };
+  }
+
+  const { name, email, phone, jobTitle, linkedIn, remark, companyId } = validationResult.data;
+
+  try {
+    const existingContact = await prisma.contact.findUnique({ where: { id } });
+    if (!existingContact) {
+      return { error: "Contact not found" };
+    }
+
+    // Check if email is being changed to one that already exists
+    if (email !== existingContact.email) {
+      const emailExists = await prisma.contact.findUnique({ where: { email } });
+      if (emailExists) {
+        return { error: "A contact with this email already exists" };
+      }
+    }
+
+    await prisma.contact.update({
+      where: { id },
+      data: {
+        name,
+        email,
+        phone: phone || null,
+        jobTitle,
+        linkedIn: linkedIn || null,
+        remark: remark || null,
+        companyId,
+      },
+    });
+
+    revalidatePath(`/contacts/${id}`);
+    return { success: true };
+  } catch (error) {
+    console.error("Error updating contact:", error);
+    return { error: "Failed to update contact" };
+  }
 }

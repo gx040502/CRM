@@ -1,6 +1,7 @@
 "use client";
 
-import { UserCardStats, UserTableData, UserWithoutPassword } from "@/app/actions/user";
+import { User, UserCardStats, UserTableData } from "@/app/actions/users";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -9,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
   Table,
   TableBody,
@@ -17,18 +19,23 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatMYRCurrency } from "@/lib/utils";
+import { Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import UserEditModal from "./user-edit-modal";
 
 export default function UserDetails({
   selectedUser,
   cardStats,
   tableData,
 }: Readonly<{
-  selectedUser: UserWithoutPassword;
+  selectedUser: User;
   cardStats: UserCardStats;
   tableData: UserTableData;
 }>) {
   const router = useRouter();
+  const [openEditModal, setOpenEditModal] = useState(false);
 
   const contactList = tableData.userContacts;
   const dealList = tableData.userDeals;
@@ -38,31 +45,35 @@ export default function UserDetails({
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardDescription>Total Contacts Added</CardDescription>
-            <CardTitle className="text-2xl font-bold">{cardStats.totalContacts}</CardTitle>
-          </CardHeader>
-          <CardFooter>
-            <CardDescription>{cardStats.contactsThisMonth} added this month</CardDescription>
-          </CardFooter>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardDescription>Sales Target</CardDescription>
-            <CardTitle className="text-2xl font-bold">RM {salesTarget}</CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardDescription>Total Value of Active Deals</CardDescription>
-            <CardTitle className="text-2xl font-bold">RM {totalActiveDealValue}</CardTitle>
-          </CardHeader>
-        </Card>
-      </div>
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-4 lg:col-span-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <Card>
+              <CardHeader>
+                <CardDescription>Total Contacts Added</CardDescription>
+                <CardTitle className="text-2xl font-bold">{cardStats.totalContacts}</CardTitle>
+              </CardHeader>
+              <CardFooter>
+                <CardDescription>{cardStats.contactsThisMonth} added this month</CardDescription>
+              </CardFooter>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardDescription>Sales Target</CardDescription>
+                <CardTitle className="text-2xl font-bold">
+                  {formatMYRCurrency(salesTarget)}
+                </CardTitle>
+              </CardHeader>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardDescription>Total Active Deals Value</CardDescription>
+                <CardTitle className="text-2xl font-bold">
+                  {formatMYRCurrency(totalActiveDealValue)}
+                </CardTitle>
+              </CardHeader>
+            </Card>
+          </div>
           <Card>
             <CardHeader>
               <CardTitle>User contacts</CardTitle>
@@ -123,9 +134,9 @@ export default function UserDetails({
                       <TableRow key={deal.id}>
                         <TableCell>{deal.name}</TableCell>
                         <TableCell>{deal.stage}</TableCell>
-                        <TableCell>RM {deal.expectedValue.toLocaleString()}</TableCell>
+                        <TableCell>{formatMYRCurrency(deal.expectedValue)}</TableCell>
                         <TableCell>
-                          {deal.actualValue ? `RM ${deal.actualValue.toLocaleString()}` : "N/A"}
+                          {deal.actualValue ? formatMYRCurrency(deal.actualValue) : "N/A"}
                         </TableCell>
                         <TableCell>{deal.closeDate.toLocaleDateString()}</TableCell>
                       </TableRow>
@@ -144,8 +155,21 @@ export default function UserDetails({
         </div>
         <div className="lg:col-span-1">
           <Card>
-            <CardHeader>
+            <CardHeader className="grid grid-cols-2 items-center">
               <CardTitle>User Info</CardTitle>
+              <Dialog open={openEditModal} onOpenChange={setOpenEditModal}>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="ml-auto">
+                    <Pencil />
+                    Edit
+                  </Button>
+                </DialogTrigger>
+                <UserEditModal
+                  user={selectedUser}
+                  openEditModal={openEditModal}
+                  setOpenEditModal={setOpenEditModal}
+                />
+              </Dialog>
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
               <div className="space-y-1">

@@ -89,7 +89,7 @@ const data = {
     },
     {
       title: "Team Members",
-      url: "/team-members",
+      url: "/users",
       icon: User,
     },
   ],

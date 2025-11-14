@@ -1,7 +1,7 @@
 "use client";
 
 import { updateGemini, updateUser } from "@/app/actions/settings";
-import { UserWithPassword } from "@/app/actions/user";
+import { UserWithPassword } from "@/app/actions/users";
 import {
   AlertDialog,
   AlertDialogContent,

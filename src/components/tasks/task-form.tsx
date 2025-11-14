@@ -55,7 +55,14 @@ export default function TaskForm() {
                   label="Due Date*"
                   placeholder="Select a due date"
                 />
-                <FormInput form={form} name="title" label="Task Title*" />
+                <FormInput
+                  form={form}
+                  name="title"
+                  label="Task Title*"
+                  props={{
+                    placeholder: "Enter the title here",
+                  }}
+                />
                 <FormSelect
                   form={form}
                   name="status"
@@ -72,7 +79,7 @@ export default function TaskForm() {
                 name="description"
                 label="Description"
                 props={{
-                  placeholder: "Enter description here",
+                  placeholder: "Enter the description here",
                 }}
               />
               {form.formState.errors.root?.message && (

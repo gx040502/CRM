@@ -2,6 +2,7 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
+// npx tsx prisma/seed-company.ts
 async function main() {
   console.log("Seeding companies...");
 

@@ -3,8 +3,9 @@
 import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { ActivityFormData, activitySchema } from "@/schemas/activity";
+import { revalidatePath } from "next/cache";
 
-export async function createActivity(data: ActivityFormData) {
+export async function createActivity(data: ActivityFormData, pathname: string) {
   try {
     const user = await requireAuth();
 
@@ -14,11 +15,12 @@ export async function createActivity(data: ActivityFormData) {
       return { error: firstError || "Validation failed" };
     }
 
-    const { activityDate, activityType, description, contactId, dealId } = validationResult.data;
-    const activity = await prisma.activity.create({
+    const { date, type, description, contactId, dealId } = validationResult.data;
+
+    await prisma.activity.create({
       data: {
-        activityDate,
-        activityType,
+        date,
+        type,
         description,
         contactId,
         dealId: dealId ?? undefined,
@@ -26,10 +28,43 @@ export async function createActivity(data: ActivityFormData) {
       },
     });
 
-    return { success: true, data: activity };
+    revalidatePath(pathname);
+    return { success: true };
   } catch (error) {
     console.error("Error creating activity:", error);
     return { error: "Failed to create activity" };
+  }
+}
+
+export async function updateActivity(id: number, data: ActivityFormData, pathname: string) {
+  try {
+    const validationResult = activitySchema.safeParse(data);
+    if (!validationResult.success) {
+      const firstError = validationResult.error.issues[0]?.message;
+      return { error: firstError || "Validation failed" };
+    }
+
+    const { date, type, description, contactId, dealId } = validationResult.data;
+
+    const existingActivity = await prisma.activity.findFirst({ where: { id } });
+    if (!existingActivity) return { error: "Activity not found" };
+
+    await prisma.activity.update({
+      where: { id },
+      data: {
+        date,
+        type,
+        description,
+        contactId,
+        dealId: dealId ?? null,
+      },
+    });
+
+    revalidatePath(pathname);
+    return { success: true };
+  } catch (error) {
+    console.error("Error updating activity:", error);
+    return { error: "Failed to update activity" };
   }
 }
 
@@ -37,9 +72,10 @@ export async function getContactActivityList(contactId: number) {
   try {
     const contactActivities = await prisma.activity.findMany({
       where: { contactId },
-      include: { user: true },
+      include: { user: { select: { id: true, username: true } } },
       orderBy: { createdAt: "desc" },
     });
+
     return contactActivities;
   } catch (error) {
     console.error("Error fetching contact activities:", error);

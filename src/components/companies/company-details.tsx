@@ -1,8 +1,9 @@
 "use client";
 
-import { CompanyActivityLists } from "@/app/actions/activity";
-import { CompanyWithContactsAndDeals } from "@/app/actions/companies";
+import { CompanyActivityLists } from "@/app/actions/activities";
+import { Company, CompanyCoreRelations } from "@/app/actions/companies";
 import ActivityList from "@/components/activities/activity-list";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -12,17 +13,31 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatMYRCurrency } from "@/lib/utils";
 import { DealStatus } from "@/types/enums/deal-status";
+import { Dialog, DialogTrigger } from "@radix-ui/react-dialog";
+import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import CompanyEditModal from "./company-edit-modal";
 
 export default function CompanyDetails({
   company,
+  companyCoreRelations,
   activityList,
-}: Readonly<{ company: CompanyWithContactsAndDeals; activityList: CompanyActivityLists }>) {
+  userId,
+}: Readonly<{
+  company: Company;
+  companyCoreRelations: CompanyCoreRelations;
+  activityList: CompanyActivityLists;
+  userId: string;
+}>) {
   const router = useRouter();
-  const contactList = company.contacts;
-  const dealList = company.contacts.flatMap((contact) => contact.deals);
+  const [openEditModal, setOpenEditModal] = useState(false);
+
+  const contactList = companyCoreRelations.contacts;
+  const dealList = companyCoreRelations.contacts.flatMap((contact) => contact.deals);
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
@@ -78,8 +93,8 @@ export default function CompanyDetails({
                     <TableHead>Deal</TableHead>
                     <TableHead>Contact</TableHead>
                     <TableHead>Stage</TableHead>
-                    <TableHead>Expected Value (RM)</TableHead>
-                    <TableHead>Actual Value (RM)</TableHead>
+                    <TableHead>Expected Value</TableHead>
+                    <TableHead>Actual Value</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -99,8 +114,10 @@ export default function CompanyDetails({
                           }
                         </TableCell>
                         <TableCell>{DealStatus[deal.stage]}</TableCell>
-                        <TableCell>RM{deal.expectedValue}</TableCell>
-                        <TableCell>{deal.actualValue ? `RM${deal.actualValue}` : "-"}</TableCell>
+                        <TableCell>{formatMYRCurrency(deal.expectedValue)}</TableCell>
+                        <TableCell>
+                          {deal.actualValue ? formatMYRCurrency(deal.actualValue) : "-"}
+                        </TableCell>
                       </TableRow>
                     ))
                   ) : (
@@ -114,12 +131,25 @@ export default function CompanyDetails({
               </Table>
             </CardContent>
           </Card>
-          <ActivityList activityList={activityList} showAddCommentButton={false} />
+          <ActivityList activityList={activityList} userId={userId} showAddCommentButton={false} />
         </div>
         <div className="lg:col-span-1">
           <Card>
-            <CardHeader>
+            <CardHeader className="grid grid-cols-2 items-center">
               <CardTitle>Company Info</CardTitle>
+              <Dialog open={openEditModal} onOpenChange={setOpenEditModal}>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="ml-auto">
+                    <Pencil />
+                    Edit
+                  </Button>
+                </DialogTrigger>
+                <CompanyEditModal
+                  company={company}
+                  openEditModal={openEditModal}
+                  setOpenEditModal={setOpenEditModal}
+                />
+              </Dialog>
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
               <div className="space-y-1">

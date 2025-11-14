@@ -2,13 +2,13 @@
 
 import { createContact } from "@/app/actions/contacts";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Field, FieldGroup, FieldSeparator } from "@/components/ui/field";
 import { FormCombobox, FormInput, FormTextarea } from "@/lib/form-utils";
 import { ocrBusinessCard } from "@/lib/ocr-business-card";
-import { cn } from "@/lib/utils";
+import { cn, formatPhoneNumber } from "@/lib/utils";
 import { ContactFormData, contactSchema } from "@/schemas/contact";
 import { OCRStatus } from "@/types/enums/ocr-status";
 import { OCRCompany } from "@/types/ocr-company";
@@ -18,6 +18,7 @@ import {
   CircleAlert,
   Image as ImageIcon,
   Loader2,
+  Plus,
   Upload,
   X,
 } from "lucide-react";
@@ -26,7 +27,7 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import { useForm } from "react-hook-form";
-import { CreateCompanyModal } from "./create-company-modal";
+import CompanyCreateModal from "./company-create-modal";
 
 export default function ContactForm({
   companyList: initialCompanyOptions,
@@ -121,23 +122,6 @@ export default function ContactForm({
     setOcrStatus(OCRStatus.DONE_WITH_COMPANY);
   };
 
-  const formatPhoneNumber = (value: string) => {
-    // Keep only digits
-    let digits = value.replace(/\D/g, "");
-
-    // Remove leading "60" if present
-    if (digits.startsWith("60")) digits = digits.slice(2);
-
-    // Limit to max 9 digits after +60
-    digits = digits.slice(0, 9);
-
-    // Format with regex
-    if (!digits) return "+60 ";
-    if (digits.length <= 2) return `+60 ${digits}`;
-    if (digits.length <= 5) return `+60 ${digits.slice(0, 2)}-${digits.slice(2)}`;
-    return `+60 ${digits.slice(0, 2)}-${digits.slice(2, 5)} ${digits.slice(5)}`;
-  };
-
   const onSubmit = async (data: ContactFormData) => {
     const result = await createContact(data);
     if (result?.error) {
@@ -146,7 +130,7 @@ export default function ContactForm({
   };
 
   return (
-    <AlertDialog>
+    <Dialog>
       <div className="flex flex-col gap-4 p-4 pt-0">
         <Card>
           <CardHeader>
@@ -193,11 +177,11 @@ export default function ContactForm({
                         <AlertTitle>Company not found</AlertTitle>
                         <AlertDescription className="gap-2">
                           Please click below to create the company first.
-                          <AlertDialogTrigger asChild>
+                          <DialogTrigger asChild>
                             <Button variant="destructive" className="w-full">
                               Create company
                             </Button>
-                          </AlertDialogTrigger>
+                          </DialogTrigger>
                         </AlertDescription>
                       </Alert>
                       <Alert>
@@ -282,15 +266,23 @@ export default function ContactForm({
                       },
                     }}
                   />
-                  <FormCombobox
-                    form={form}
-                    name="companyId"
-                    label="Company*"
-                    options={companyList}
-                    placeholder="Select company"
-                    searchPlaceholder="Search companies..."
-                    emptyText="No company found"
-                  />
+                  <div className="flex flex-col gap-2">
+                    <FormCombobox
+                      form={form}
+                      name="companyId"
+                      label="Company*"
+                      options={companyList}
+                      placeholder="Select company"
+                      searchPlaceholder="Search companies..."
+                      emptyText="No company found"
+                    />
+                    <DialogTrigger asChild>
+                      <Button variant="outline" className="justify-start">
+                        <Plus />
+                        Create company
+                      </Button>
+                    </DialogTrigger>
+                  </div>
                   <FormInput
                     form={form}
                     name="linkedIn"
@@ -323,7 +315,7 @@ export default function ContactForm({
           </CardFooter>
         </Card>
       </div>
-      <CreateCompanyModal companyDetails={companyData} onCompanyCreated={handleCompanyCreated} />
-    </AlertDialog>
+      <CompanyCreateModal companyDetails={companyData} onCompanyCreated={handleCompanyCreated} />
+    </Dialog>
   );
 }

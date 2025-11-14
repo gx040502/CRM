@@ -2,15 +2,16 @@
 
 import { createCompany } from "@/app/actions/companies";
 import { Alert, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import {
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Field, FieldGroup } from "@/components/ui/field";
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { FieldGroup } from "@/components/ui/field";
 import { FormInput, FormTextarea } from "@/lib/form-utils";
 import { CompanyFormData, companySchema } from "@/schemas/company";
 import { OCRCompany } from "@/types/ocr-company";
@@ -18,7 +19,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleAlert } from "lucide-react";
 import { useForm } from "react-hook-form";
 
-export function CreateCompanyModal({
+export default function CompanyCreateModal({
   companyDetails,
   onCompanyCreated,
 }: Readonly<{
@@ -46,10 +47,13 @@ export function CreateCompanyModal({
   };
 
   return (
-    <AlertDialogContent>
-      <AlertDialogHeader>
-        <AlertDialogTitle>Create company details</AlertDialogTitle>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="mt-4">
+    <form id="company-form" onSubmit={form.handleSubmit(onSubmit)} className="mt-4">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Create company</DialogTitle>
+          <DialogDescription>
+            Add your company details details here. Click save when you&apos;re done.
+          </DialogDescription>
           <FieldGroup>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <FormInput
@@ -96,16 +100,18 @@ export function CreateCompanyModal({
               </Alert>
             )}
           </FieldGroup>
-        </form>
-        <AlertDialogFooter>
-          <Field orientation="horizontal">
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction type="submit" disabled={form.formState.isSubmitting}>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="outline" disabled={form.formState.isSubmitting}>
+                Cancel
+              </Button>
+            </DialogClose>
+            <Button type="submit" form="company-form" disabled={form.formState.isSubmitting}>
               {form.formState.isSubmitting ? "Creating..." : "Create Company"}
-            </AlertDialogAction>
-          </Field>
-        </AlertDialogFooter>
-      </AlertDialogHeader>
-    </AlertDialogContent>
+            </Button>
+          </DialogFooter>
+        </DialogHeader>
+      </DialogContent>
+    </form>
   );
 }

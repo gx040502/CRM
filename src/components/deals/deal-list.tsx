@@ -2,8 +2,9 @@
 
 import type { DealListWithContact } from "@/app/actions/deals";
 import { updateDealStage } from "@/app/actions/deals";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardTitle } from "@/components/ui/card";
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   DropdownMenu,
@@ -14,6 +15,7 @@ import {
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { DealStatus } from "@/lib/types/prisma";
+import { formatMYRCurrency } from "@/lib/utils";
 import { useViewStore } from "@/stores/view-store";
 import { DealStatus as DealStatusEnum } from "@/types/enums/deal-status";
 import { ViewType } from "@/types/enums/view-type";
@@ -56,7 +58,7 @@ export default function DealList({ dealList }: Readonly<{ dealList: DealListWith
     try {
       await updateDealStage(dealId, newStage);
     } catch (err) {
-      console.error("Error saving stage:", err);
+      console.error("Error to update deal stage:", err);
     }
   };
 
@@ -65,8 +67,8 @@ export default function DealList({ dealList }: Readonly<{ dealList: DealListWith
   );
 
   return (
-    <div className="flex h-full flex-col overflow-x-auto p-4 pt-0">
-      <div className="grid grid-cols-5 gap-2 pb-4">
+    <div className="flex flex-1 flex-col gap-4 px-4">
+      <div className="grid grid-cols-5 gap-2">
         <InputGroup className="col-span-2">
           <InputGroupInput
             placeholder="Search deals..."
@@ -123,25 +125,30 @@ export default function DealList({ dealList }: Readonly<{ dealList: DealListWith
           onDragEnd={handleDragEnd}
         />
       ) : (
-        <ListView deals={filteredDeals} onDragEnd={handleDragEnd} />
+        <ListView
+          deals={filteredDeals}
+          activeId={activeId}
+          setActiveId={setActiveId}
+          onDragEnd={handleDragEnd}
+        />
       )}
     </div>
   );
 }
 
-interface KanbanViewProps {
+interface ViewProps {
   deals: DealWithContact[];
   activeId: number | null;
   setActiveId: (id: number | null) => void;
   onDragEnd: (event: DragEndEvent) => void;
 }
 
-function KanbanView({ deals, activeId, setActiveId, onDragEnd }: Readonly<KanbanViewProps>) {
+function KanbanView({ deals, activeId, setActiveId, onDragEnd }: Readonly<ViewProps>) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
-  const activeDeal = deals.find((d) => d.id === activeId);
+  const activeDeal = deals.find((deal) => deal.id === activeId);
 
   return (
-    <div className="flex flex-nowrap items-start gap-6">
+    <div className="flex h-full flex-nowrap items-start gap-6 overflow-x-auto">
       <DndContext
         sensors={sensors}
         collisionDetection={closestCorners}
@@ -153,10 +160,12 @@ function KanbanView({ deals, activeId, setActiveId, onDragEnd }: Readonly<Kanban
             key={stage}
             stage={stage}
             title={DealStatusEnum[stage]}
-            deals={deals.filter((d) => d.stage === stage)}
+            deals={deals.filter((deal) => deal.stage === stage)}
           />
         ))}
-        <DragOverlay>{activeDeal && <DealCard deal={activeDeal} />}</DragOverlay>
+        <DragOverlay>
+          {activeDeal && <DealCard deal={activeDeal} variant={ViewType.CARD} />}
+        </DragOverlay>
       </DndContext>
     </div>
   );
@@ -174,89 +183,62 @@ function KanbanColumn({ stage, title, deals }: Readonly<KanbanColumnProps>) {
   const totalExpectedValue = deals.reduce((sum, item) => sum + item.expectedValue, 0);
 
   return (
-    <div className="flex h-[calc(100vh-17vh)] w-[300px] flex-shrink-0 flex-col shadow-none">
+    <div className="flex h-full w-[300px] flex-shrink-0 flex-col shadow-none">
       <div className="mb-2 flex items-center justify-between">
-        <CardTitle className="flex items-center gap-2">
-          <div className="text-semibold text-sm">{title}</div>
-          <div className="text-muted-foreground text-xs">{deals.length}</div>
-        </CardTitle>
-        <div className="text-semibold text-sm">RM{totalExpectedValue}</div>
+        <div className="flex items-center gap-2">
+          <CardTitle className="text-sm">{title}</CardTitle>
+          <CardDescription className="text-xs">{deals.length}</CardDescription>
+        </div>
+        <CardTitle className="text-sm">{formatMYRCurrency(totalExpectedValue)}</CardTitle>
       </div>
-      <div ref={setNodeRef} className="space-y-2 overflow-x-hidden overflow-y-auto">
+      <div ref={setNodeRef} className="space-y-2">
         {deals.map((deal) => (
-          <DraggableDeal key={deal.id} deal={deal} />
+          <DraggableWrapper key={deal.id} dealId={deal.id}>
+            <DealCard deal={deal} variant={ViewType.CARD} />
+          </DraggableWrapper>
         ))}
       </div>
     </div>
   );
 }
 
-function DraggableDeal({ deal }: Readonly<{ deal: DealWithContact }>) {
-  const { setNodeRef, listeners, attributes, transform, isDragging } = useDraggable({
-    id: deal.id,
-  });
-
-  const style = {
-    transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
-    opacity: isDragging ? 0.5 : 1,
-  };
+function ListView({ deals, activeId, setActiveId, onDragEnd }: Readonly<ViewProps>) {
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
+  const activeDeal = deals.find((deal) => deal.id === activeId);
 
   return (
-    <div ref={setNodeRef} style={style} {...listeners} {...attributes}>
-      <DealCard deal={deal} />
-    </div>
-  );
-}
-
-export function DealCard({ deal }: Readonly<{ deal: DealWithContact }>) {
-  return (
-    <Link href={`/deals/${deal.id}`}>
-      <Card>
-        <CardContent className="flex flex-col">
-          <div className="flex flex-row items-start gap-2">
-            <CardTitle className="min-w-0 flex-1 text-sm leading-tight break-words">
-              {deal.name}
-            </CardTitle>
-          </div>
-          <div className="text-muted-foreground mt-2 text-xs">
-            <div>Contact: {deal.contact.name}</div>
-            <div>Expected: ${deal.expectedValue}</div>
-          </div>
-        </CardContent>
-      </Card>
-    </Link>
-  );
-}
-
-interface ListViewProps {
-  deals: DealWithContact[];
-  onDragEnd: (event: DragEndEvent) => void;
-}
-
-function ListView({ deals, onDragEnd }: Readonly<ListViewProps>) {
-  return (
-    <DndContext collisionDetection={closestCorners} onDragEnd={onDragEnd}>
-      <div className="w-full space-y-2">
+    <div className="w-full space-y-2">
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCorners}
+        onDragStart={(e) => setActiveId(e.active.id as number)}
+        onDragEnd={onDragEnd}
+      >
         {DEAL_STAGES.map((stage) => (
-          <ListStatusSection
+          <ListSection
             key={stage}
             stage={stage}
             title={DealStatusEnum[stage]}
             deals={deals.filter((deal) => deal.stage === stage)}
           />
         ))}
-      </div>
-    </DndContext>
+        <DragOverlay>
+          {activeDeal && <DealCard deal={activeDeal} variant={ViewType.LIST} />}
+        </DragOverlay>
+      </DndContext>
+    </div>
   );
 }
 
-interface ListStatusSectionProps {
+function ListSection({
+  stage,
+  title,
+  deals,
+}: Readonly<{
   stage: DealStatus;
   title: string;
   deals: DealWithContact[];
-}
-
-function ListStatusSection({ stage, title, deals }: Readonly<ListStatusSectionProps>) {
+}>) {
   const { setNodeRef, isOver } = useDroppable({ id: stage });
   const [isOpen, setIsOpen] = useState(deals.length > 0);
 
@@ -275,16 +257,20 @@ function ListStatusSection({ stage, title, deals }: Readonly<ListStatusSectionPr
               className="text-muted-foreground h-3 w-3 transition-transform duration-200 data-[state=open]:rotate-90"
               data-state={isOpen ? "open" : "closed"}
             />
-            <div className="text-xs font-semibold">{title}</div>
-            <div className="text-muted-foreground text-xs">{deals.length}</div>
+            <CardTitle className="text-xs">{title}</CardTitle>
+            <CardDescription className="text-xs">{deals.length}</CardDescription>
             {totalExpectedValue > 0 && (
-              <div className="text-semibold ml-auto text-xs">RM{totalExpectedValue}</div>
+              <CardTitle className="ml-auto text-xs">
+                {formatMYRCurrency(totalExpectedValue)}
+              </CardTitle>
             )}
           </div>
         </CollapsibleTrigger>
         <CollapsibleContent>
           {deals.map((deal) => (
-            <ListDealRow key={deal.id} deal={deal} />
+            <DraggableWrapper key={deal.id} dealId={deal.id}>
+              <DealCard deal={deal} variant={ViewType.LIST} />
+            </DraggableWrapper>
           ))}
         </CollapsibleContent>
       </div>
@@ -292,29 +278,59 @@ function ListStatusSection({ stage, title, deals }: Readonly<ListStatusSectionPr
   );
 }
 
-function ListDealRow({ deal }: Readonly<{ deal: DealWithContact }>) {
-  const { setNodeRef, listeners, attributes, transform } = useDraggable({
-    id: deal.id,
+function DraggableWrapper({
+  dealId,
+  children,
+}: Readonly<{ dealId: number; children: React.ReactNode }>) {
+  const { setNodeRef, listeners, attributes, transform, isDragging } = useDraggable({
+    id: dealId,
   });
 
   const style = {
     transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
+    opacity: isDragging ? 0.5 : 1,
   };
 
   return (
     <div ref={setNodeRef} style={style} {...listeners} {...attributes}>
-      <Link
-        href={`/deals/${deal.id}`}
-        className="group hover:bg-accent mt-1 flex items-center rounded-md py-2 text-sm transition-colors"
-      >
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <div className="ml-2 min-w-0 flex-1 font-medium">{deal.name}</div>
-        </div>
-        <div className="mr-4 flex items-center gap-3">
-          <div className="text-muted-foreground text-xs">{deal.contact.name}</div>
-          <div className="text-muted-foreground text-xs">${deal.expectedValue}</div>
-        </div>
-      </Link>
+      {children}
     </div>
+  );
+}
+
+export function DealCard({
+  deal,
+  variant,
+}: Readonly<{ deal: DealWithContact; variant: ViewType.CARD | ViewType.LIST }>) {
+  return (
+    <Link href={`/deals/${deal.id}`}>
+      {variant === ViewType.CARD ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="min-w-0 flex-1 text-sm leading-tight break-words">
+              {deal.name}
+            </CardTitle>
+          </CardHeader>
+          <CardFooter>
+            <div>
+              <CardDescription className="text-xs">Contact: {deal.contact.name}</CardDescription>
+              <CardDescription className="text-xs">Expected: ${deal.expectedValue}</CardDescription>
+            </div>
+          </CardFooter>
+        </Card>
+      ) : (
+        <Button variant="ghost" className="my-1 flex w-full text-sm">
+          <CardTitle className="flex-1 text-left">{deal.name}</CardTitle>
+          <div className="flex items-center gap-3">
+            <Badge variant="secondary" className="bg-green-500/50 text-xs font-semibold">
+              ${deal.expectedValue}
+            </Badge>
+            <Badge variant="secondary" className="bg-blue-500/50 text-xs font-semibold">
+              {deal.contact.name}
+            </Badge>
+          </div>
+        </Button>
+      )}
+    </Link>
   );
 }

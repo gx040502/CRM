@@ -1,6 +1,6 @@
 "use client";
 
-import { UserListWithoutPassword } from "@/app/actions/user";
+import { UserList as UserListType } from "@/app/actions/users";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,7 +20,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
-export default function UserList({ userList }: Readonly<{ userList: UserListWithoutPassword }>) {
+export default function UserList({ userList }: Readonly<{ userList: UserListType }>) {
   const viewStore = useViewStore();
   const router = useRouter();
   const [search, setSearch] = useState("");
@@ -37,7 +37,7 @@ export default function UserList({ userList }: Readonly<{ userList: UserListWith
     });
   }, [userList, search]);
 
-  const data: UserListWithoutPassword = useMemo(() => {
+  const data: UserListType = useMemo(() => {
     return filteredUsers.map((user) => ({
       id: user.id,
       username: user.username,
@@ -47,7 +47,7 @@ export default function UserList({ userList }: Readonly<{ userList: UserListWith
     }));
   }, [filteredUsers]);
 
-  const columns: ColumnDef<UserListWithoutPassword[number]>[] = useMemo(
+  const columns: ColumnDef<UserListType[number]>[] = useMemo(
     () => [
       { id: "username", header: "Username" },
       { id: "email", header: "Email" },
@@ -101,7 +101,7 @@ export default function UserList({ userList }: Readonly<{ userList: UserListWith
         </DropdownMenu>
         <div className="col-start-5 ml-auto text-sm">
           <Button asChild variant="outline">
-            <Link href={`/team-members/new`}>
+            <Link href={`/users/new`}>
               <PlusIcon />
               Add User
             </Link>
@@ -112,7 +112,7 @@ export default function UserList({ userList }: Readonly<{ userList: UserListWith
         <div className="grid auto-rows-min gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredUsers.length > 0 ? (
             filteredUsers.map((user) => (
-              <Link key={user.id} href={`/team-members/${user.id}`}>
+              <Link key={user.id} href={`/users/${user.id}`}>
                 <Card className="hover:bg-accent/40 cursor-pointer transition">
                   <CardHeader>
                     <CardTitle>{user.username}</CardTitle>
@@ -133,7 +133,7 @@ export default function UserList({ userList }: Readonly<{ userList: UserListWith
         <DataTable
           columns={columns}
           data={data}
-          onRowClick={(row) => router.push(`/team-members/${row.id}`)}
+          onRowClick={(row) => router.push(`/users/${row.id}`)}
           emptyMessage="No users found."
         />
       )}

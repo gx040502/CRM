@@ -19,7 +19,6 @@ export default function DealForm({
 }: Readonly<{ contactList: { value: number; label: string }[] }>) {
   const form = useForm<DealFormData>({
     resolver: zodResolver(dealSchema),
-    mode: "onSubmit",
     defaultValues: {
       name: "",
       stage: DealStatus.NEW,
@@ -47,22 +46,6 @@ export default function DealForm({
           <form id="deal-form" onSubmit={form.handleSubmit(onSubmit)}>
             <FieldGroup>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <FormInput
-                  form={form}
-                  name="name"
-                  label="Name*"
-                  props={{ placeholder: "Enter deal name" }}
-                />
-                <FormSelect
-                  form={form}
-                  name="stage"
-                  label="Stage*"
-                  options={Object.entries(DealStatusEnum).map(([key, value]) => ({
-                    value: key,
-                    label: value,
-                  }))}
-                  placeholder="Select stage"
-                />
                 <FormCombobox
                   form={form}
                   name="contactId"
@@ -81,15 +64,32 @@ export default function DealForm({
                 />
                 <FormInput
                   form={form}
+                  name="name"
+                  label="Name*"
+                  props={{ placeholder: "Enter deal name" }}
+                />
+                <FormSelect
+                  form={form}
+                  name="stage"
+                  label="Stage*"
+                  options={Object.entries(DealStatusEnum).map(([key, value]) => ({
+                    value: key,
+                    label: value,
+                  }))}
+                  placeholder="Select stage"
+                />
+
+                <FormInput
+                  form={form}
                   name="expectedValue"
                   label="Expected Value*"
-                  props={{ type: "number", placeholder: "Enter expected value (RM)" }}
+                  props={{ type: "number", placeholder: "Enter expected value " }}
                 />
                 <FormInput
                   form={form}
                   name="actualValue"
                   label="Actual Value"
-                  props={{ type: "number", placeholder: "Enter actual value (RM)" }}
+                  props={{ type: "number", placeholder: "Enter actual value" }}
                 />
                 {form.formState.errors.root?.message && (
                   <Alert variant="destructive">

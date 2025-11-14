@@ -1,12 +1,17 @@
-import { UserCompany, UserRole } from "@prisma/client";
+import { UserCompany, UserRole } from "@/lib/types/prisma";
 import z from "zod/v4";
 
-export const userSchema = z
-  .object({
-    username: z.string().min(1, "Name is required"),
-    email: z.email("Invalid email address"),
-    role: z.enum(UserRole, { message: "Role is required" }),
-    company: z.enum(UserCompany, { message: "Company is required" }),
+// Base schema without password fields
+const userBaseSchema = z.object({
+  username: z.string().min(1, "Name is required"),
+  email: z.email("Invalid email address"),
+  role: z.enum(UserRole, { message: "Role is required" }),
+  company: z.enum(UserCompany, { message: "Company is required" }),
+});
+
+// Schema for creating new users (with required passwords)
+export const userSchema = userBaseSchema
+  .extend({
     password: z.string().min(8, "Password must be at least 8 characters"),
     confirmPassword: z.string().min(8, "Confirm password must be at least 8 characters"),
   })
@@ -15,4 +20,7 @@ export const userSchema = z
     path: ["confirmPassword"],
   });
 
+export const userEditSchema = userBaseSchema;
+
 export type UserFormData = z.infer<typeof userSchema>;
+export type UserEditFormData = z.infer<typeof userBaseSchema>;

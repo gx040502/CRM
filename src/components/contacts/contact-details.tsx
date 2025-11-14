@@ -1,7 +1,7 @@
 "use client";
 
-import { ActivityLists } from "@/app/actions/activity";
-import { ContactWithCompanyAndDeals } from "@/app/actions/contacts";
+import { ActivityLists } from "@/app/actions/activities";
+import { Contact, ContactCoreRelations } from "@/app/actions/contacts";
 import ActivityList from "@/components/activities/activity-list";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import {
   Table,
@@ -21,17 +22,30 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatMYRCurrency } from "@/lib/utils";
 import { DealStatus } from "@/types/enums/deal-status";
-import { CalendarCheck, Mail, Phone } from "lucide-react";
+import { CalendarCheck, Mail, Pencil, Phone } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import ContactEditModal from "./contact-edit-modal";
 
 export default function ContactDetails({
   contact,
+  contactCoreRelations,
   activityList,
-}: Readonly<{ contact: ContactWithCompanyAndDeals; activityList: ActivityLists }>) {
+  companyList,
+  userId,
+}: Readonly<{
+  contact: Contact;
+  contactCoreRelations: ContactCoreRelations;
+  activityList: ActivityLists;
+  companyList: { value: number; label: string }[];
+  userId: string;
+}>) {
   const router = useRouter();
-  const dealList = contact.deals;
+  const [openEditModal, setOpenEditModal] = useState<boolean>(false);
+  const dealList = contactCoreRelations.deals;
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
@@ -47,8 +61,8 @@ export default function ContactDetails({
                   <TableRow>
                     <TableHead>Deal</TableHead>
                     <TableHead>Stage</TableHead>
-                    <TableHead>Expected Value (RM)</TableHead>
-                    <TableHead>Actual Value (RM)</TableHead>
+                    <TableHead>Expected Value</TableHead>
+                    <TableHead>Actual Value</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -61,8 +75,10 @@ export default function ContactDetails({
                       >
                         <TableCell>{deal.name}</TableCell>
                         <TableCell>{DealStatus[deal.stage]}</TableCell>
-                        <TableCell>RM{deal.expectedValue}</TableCell>
-                        <TableCell>{deal.actualValue ? `RM${deal.actualValue}` : "-"}</TableCell>
+                        <TableCell>{formatMYRCurrency(deal.expectedValue)}</TableCell>
+                        <TableCell>
+                          {deal.actualValue ? formatMYRCurrency(deal.actualValue) : "-"}
+                        </TableCell>
                       </TableRow>
                     ))
                   ) : (
@@ -78,14 +94,29 @@ export default function ContactDetails({
           </Card>
           <ActivityList
             activityList={activityList}
+            userId={userId}
             contactId={contact.id}
             showAddCommentButton={true}
           />
         </div>
         <div className="lg:col-span-1">
           <Card>
-            <CardHeader>
+            <CardHeader className="grid grid-cols-2 items-center">
               <CardTitle>Contact Info</CardTitle>
+              <Dialog open={openEditModal} onOpenChange={setOpenEditModal}>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="ml-auto">
+                    <Pencil />
+                    Edit
+                  </Button>
+                </DialogTrigger>
+                <ContactEditModal
+                  contact={contact}
+                  companyList={companyList}
+                  openEditModal={openEditModal}
+                  setOpenEditModal={setOpenEditModal}
+                />
+              </Dialog>
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
               <div className="space-y-1">
@@ -98,7 +129,7 @@ export default function ContactDetails({
               </div>
               <div className="space-y-1">
                 <CardTitle>Company Name</CardTitle>
-                <CardDescription>{contact.company.name}</CardDescription>
+                <CardDescription>{contactCoreRelations.company.name}</CardDescription>
               </div>
               <Separator />
               <div className="space-y-1">

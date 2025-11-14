@@ -45,7 +45,7 @@ enum TaskStatus {
   CANCELLED
 }
 
-enum ActivityType{
+enum ActivityType {
   CALL
   EMAIL
   MEETING
@@ -81,7 +81,7 @@ model Company {
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
   name               String   @unique
-  industry           String?
+  industry           String
   website            String?
   address            String?
   registrationNumber String   @unique
@@ -90,9 +90,9 @@ model Company {
 }
 
 model Deal {
-  id            Int           @id @default(autoincrement())
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  id            Int        @id @default(autoincrement())
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
   name          String
   expectedValue Float
   actualValue   Float?
@@ -107,18 +107,18 @@ model Deal {
 }
 
 model Activity {
-  id          Int      @id @default(autoincrement())
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  description String?
-  activityDate DateTime
-  activityType       ActivityType @default(CALL)
+  id          Int          @id @default(autoincrement())
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  description String
+  date        DateTime
+  type        ActivityType @default(CALL)
 
-  user      User?    @relation(fields: [userId], references: [id])
-  userId    String?
-  contact   Contact? @relation(fields: [contactId], references: [id])
-  contactId Int?
-  deal      Deal?    @relation(fields: [dealId], references: [id])
+  user      User    @relation(fields: [userId], references: [id])
+  userId    String
+  contact   Contact @relation(fields: [contactId], references: [id])
+  contactId Int
+  deal      Deal?   @relation(fields: [dealId], references: [id])
   dealId    Int?
 }
 

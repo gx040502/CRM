@@ -5,6 +5,10 @@ export const companySchema = z.object({
     .string()
     .min(1, "Company name is required")
     .max(100, "Name must be less than 100 characters"),
+  registrationNumber: z
+    .string()
+    .min(6, "Registration Number is required")
+    .max(50, "Registration number must be less than 50 characters"),
   industry: z
     .string()
     .min(1, "Industry is required")
@@ -21,7 +25,6 @@ export const companySchema = z.object({
       "Please enter a valid website URL (e.g. https://example.com)",
     ),
   address: z.string().max(300, "Address must be less than 300 characters").optional(),
-  registrationNumber: z.string().max(50, "Registration number must be less than 50 characters"),
 });
 
 export type CompanyFormData = z.infer<typeof companySchema>;

@@ -1,4 +1,4 @@
-import { getUserPass } from "@/app/actions/user";
+import { getUserPass } from "@/app/actions/users";
 import Settings from "@/components/settings";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { Header } from "@/components/sidebar/header";

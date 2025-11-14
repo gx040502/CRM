@@ -2,7 +2,7 @@
 
 import { ChevronsUpDown } from "lucide-react";
 
-import { setSelectedCompany } from "@/app/actions/user";
+import { setSelectedCompany } from "@/app/actions/users";
 import {
   DropdownMenu,
   DropdownMenuContent,

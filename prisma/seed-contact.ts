@@ -2,17 +2,14 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
+// npx tsx prisma/seed-contact.ts
 async function main() {
   console.log("Starting contact seed...");
 
-  const company = await prisma.company.findUnique({
-    where: { registrationNumber: "123456-A" },
-  });
+  const company = await prisma.company.findUnique({ where: { registrationNumber: "123456-A" } });
   if (!company) throw new Error("Company not found. Please seed the company first.");
 
-  const user = await prisma.user.findUnique({
-    where: { email: "admin@sales.com" },
-  });
+  const user = await prisma.user.findUnique({ where: { email: "admin@sales.com" } });
   if (!user) throw new Error("User not found. Please seed the user first.");
 
   const contactsData = [
