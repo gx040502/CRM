@@ -2,7 +2,6 @@
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { VariantProps, cva } from "class-variance-authority";
 import {
   Locale,
   addDays,
@@ -34,37 +33,34 @@ import {
   useContext,
   useMemo,
   useState,
+  useRef,
+  useEffect,
+  KeyboardEvent,
 } from "react";
+import { Popover, PopoverTrigger, PopoverContent } from "./popover";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
-const monthEventVariants = cva("size-2 rounded-full", {
-  variants: {
-    variant: {
-      default: "bg-primary",
-      blue: "bg-blue-500",
-      green: "bg-green-500",
-      pink: "bg-pink-500",
-      purple: "bg-purple-500",
-    },
-  },
-  defaultVariants: {
-    variant: "default",
-  },
-});
+const googleTailwindColorMap: Record<string, string> = {
+  "1": "bg-indigo-500",
+  "2": "bg-green-500",
+  "3": "bg-purple-500",
+  "4": "bg-red-500",
+  "5": "bg-teal-500",
+  "6": "bg-gray-500",
+  "7": "bg-green-600",
+  "8": "bg-blue-500",
+  "9": "bg-pink-500",
+  "10": "bg-yellow-400",
+  "11": "bg-orange-500",
+};
 
-const dayEventVariants = cva("font-bold border-l-4 rounded p-2 text-xs", {
-  variants: {
-    variant: {
-      default: "bg-muted/30 text-muted-foreground border-muted",
-      blue: "bg-blue-500/30 text-blue-600 border-blue-500",
-      green: "bg-green-500/30 text-green-600 border-green-500",
-      pink: "bg-pink-500/30 text-pink-600 border-pink-500",
-      purple: "bg-purple-500/30 text-purple-600 border-purple-500",
-    },
-  },
-  defaultVariants: {
-    variant: "default",
-  },
-});
+const getEventColorClass = (color?: string) => {
+  if (!color) return "bg-gray-400";
+  if (googleTailwindColorMap[color]) return googleTailwindColorMap[color];
+  const asNum = String(Number(color));
+  if (googleTailwindColorMap[asNum]) return googleTailwindColorMap[asNum];
+  return "bg-gray-400";
+};
 
 type View = "day" | "week" | "month" | "year";
 
@@ -88,7 +84,7 @@ export type CalendarEvent = {
   start: Date;
   end: Date;
   title: string;
-  color?: VariantProps<typeof monthEventVariants>["variant"];
+  color: string;
 };
 
 type CalendarProps = {
@@ -164,6 +160,7 @@ const CalendarViewTrigger = forwardRef<
 CalendarViewTrigger.displayName = "CalendarViewTrigger";
 
 const EventGroup = ({ events, hour }: { events: CalendarEvent[]; hour: Date }) => {
+  const { onEventClick } = useCalendar();
   return (
     <div className="h-20 border-t last:border-b">
       {events
@@ -173,16 +170,47 @@ const EventGroup = ({ events, hour }: { events: CalendarEvent[]; hour: Date }) =
           const startPosition = event.start.getMinutes() / 60;
 
           return (
-            <div
-              key={event.id}
-              className={cn("relative", dayEventVariants({ variant: event.color }))}
-              style={{
-                top: `${startPosition * 100}%`,
-                height: `${hoursDifference * 100}%`,
-              }}
-            >
-              {event.title}
-            </div>
+                  <Popover key={event.id}>
+                    <PopoverTrigger asChild>
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e: KeyboardEvent<HTMLDivElement>) => {
+                            if (e.key === "Enter" || e.key === " ") onEventClick?.(event);
+                          }}
+                          className="flex items-center gap-1 rounded px-1 text-sm cursor-pointer focus:outline-none"
+                          aria-label={`Event ${event.title} on ${format(event.start, "dd MMM yyyy")}`}
+                        >
+                        <div
+                          className={cn("shrink-0 size-2 rounded-full", getEventColorClass(event.color))}
+                        ></div>
+                        <span className="flex-1 truncate">{event.title}</span>
+                        <time className="text-muted-foreground/50 text-xs tabular-nums">
+                          {format(event.start, "HH:mm")}
+                        </time>
+                      </div>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-80 h-30">
+                      <div>
+                        <div className={cn("shrink-0 size-2 rounded-full mb-2", getEventColorClass(event.color))}></div>
+                        <h4 className="text-sm font-semibold">{event.title}</h4>
+
+                        <div className="mt-3 flex items-center gap-1">
+                          <span className="text-xs text-muted-foreground">Start Date:</span>
+                          <span className="text-sm text-gray-800 font-medium">
+                            {format(event.start, "PPP p")}
+                          </span>
+                        </div>
+
+                        <div className="mt-2 flex items-center gap-1">
+                          <span className="text-xs text-muted-foreground">End Date:</span>
+                          <span className="text-sm text-gray-800 font-medium">
+                            {format(event.end, "PPP p")}
+                          </span>
+                        </div>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
           );
         })}
     </div>
@@ -286,7 +314,7 @@ const CalendarWeekView = () => {
 };
 
 const CalendarMonthView = () => {
-  const { date, view, events, locale } = useCalendar();
+  const { date, view, events, locale, onEventClick } = useCalendar();
 
   const monthDates = useMemo(() => getDaysInMonth(date), [date]);
   const weekDays = useMemo(() => generateWeekdays(locale), [locale]);
@@ -294,6 +322,7 @@ const CalendarMonthView = () => {
   if (view !== "month") return null;
 
   return (
+    
     <div className="flex h-full flex-col">
       <div className="bg-background sticky top-0 grid grid-cols-7 gap-px border-b">
         {weekDays.map((day, i) => (
@@ -301,47 +330,220 @@ const CalendarMonthView = () => {
             key={day}
             className={cn(
               "text-muted-foreground mb-2 pr-2 text-right text-sm",
-              [0, 6].includes(i) && "text-muted-foreground/50",
+              [0, 6].includes(i) && "text-muted-foreground/50"
             )}
           >
             {day}
           </div>
         ))}
       </div>
+
       <div className="-mt-px grid flex-1 auto-rows-fr grid-cols-7 gap-px overflow-hidden p-px">
         {monthDates.map((_date) => {
-          const currentEvents = events.filter((event) => isSameDay(event.start, _date));
+          const currentEvents = events.filter((event) =>
+            isSameDay(event.start, _date)
+          );
+         
+              const longestTitleLength = currentEvents.reduce((max, e) => Math.max(max, (e.title || "").length), 0);
+              const charPx = 8; 
+              const extraPadding = 88; 
+              const maxWidthCap = 560;
+              const minWidth = 160; 
+              const computedWidth = Math.min(Math.max(minWidth, longestTitleLength * charPx + extraPadding), maxWidthCap);
 
+              const scrollMax = 200; 
+              const scrollThreshold = 6;
+              const shouldScroll = currentEvents.length >= scrollThreshold;
+  
           return (
             <div
               className={cn(
                 "text-muted-foreground ring-border overflow-auto p-2 text-sm ring-1",
-                !isSameMonth(date, _date) && "text-muted-foreground/50",
+                !isSameMonth(date, _date) && "text-muted-foreground/50"
               )}
               key={_date.toString()}
             >
               <span
                 className={cn(
                   "sticky top-0 mb-1 grid size-6 place-items-center rounded-full",
-                  isToday(_date) && "bg-primary text-primary-foreground",
+                  isToday(_date) && "bg-primary text-primary-foreground"
                 )}
               >
                 {format(_date, "d")}
               </span>
 
-              {currentEvents.map((event) => {
-                return (
-                  <div key={event.id} className="flex items-center gap-1 rounded px-1 text-sm">
-                    <div
-                      className={cn("shrink-0", monthEventVariants({ variant: event.color }))}
-                    ></div>
-                    <span className="flex-1 truncate">{event.title}</span>
-                    <time className="text-muted-foreground/50 text-xs tabular-nums">
-                      {format(event.start, "HH:mm")}
-                    </time>
-                  </div>
-                );
-              })}
+              <div>
+                {currentEvents.length < 3 ? (
+                  currentEvents.map((event) => (
+                    <Popover key={event.id}>
+                      <PopoverTrigger asChild>
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ")
+                              onEventClick?.(event);
+                          }}
+                          className="flex items-center gap-1 rounded px-1 text-sm cursor-pointer hover:bg-gray-200 focus:outline-none"
+                        >
+                          <div
+                            className={cn(
+                              "shrink-0 size-2 rounded-full",
+                              getEventColorClass(event.color)
+                            )}
+                          ></div>
+
+                          <span className="flex-1 truncate">
+                            {event.title}
+                          </span>
+
+                          <time className="text-muted-foreground/50 text-xs tabular-nums">
+                            {format(event.start, "HH:mm")}
+                          </time>
+                        </div>
+                      </PopoverTrigger>
+
+                      <PopoverContent className="w-80 h-40">
+                        <div>
+                          <h4 className="text-sm font-semibold">
+                            {event.title}
+                          </h4>
+
+                          <div className="mt-3 flex flex-col gap-1">
+                            <span className="text-xs text-muted-foreground">
+                              Start Date:
+                            </span>
+                            <span className="text-sm text-gray-800 font-medium">
+                              {format(event.start, "PPP p")}
+                            </span>
+                          </div>
+
+                          <div className="mt-2 flex flex-col gap-1">
+                            <span className="text-xs text-muted-foreground">
+                              End Date:
+                            </span>
+                            <span className="text-sm text-gray-800 font-medium">
+                              {format(event.end, "PPP p")}
+                            </span>
+                          </div>
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                  ))
+                ) : (
+                  <>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ")
+                              onEventClick?.(currentEvents[0]);
+                          }}
+                          className="flex items-center gap-1 rounded px-1 text-sm cursor-pointer hover:bg-gray-200 focus:outline-none"
+                        >
+                          <div
+                            className={cn(
+                              "shrink-0 size-2 rounded-full",
+                              getEventColorClass(currentEvents[0].color)
+                            )}
+                          ></div>
+
+                          <span className="flex-1 truncate">
+                            {currentEvents[0].title}
+                          </span>
+
+                          <time className="text-muted-foreground/50 text-xs tabular-nums">
+                            {format(currentEvents[0].start, "HH:mm")}
+                          </time>
+                        </div>
+                      </PopoverTrigger>
+
+                      <PopoverContent className="w-80 h-40">
+                        <div>
+                          <h4 className="text-sm font-semibold">
+                            {currentEvents[0].title}
+                          </h4>
+                          <div className="mt-3 flex flex-col gap-1">
+                            <span className="text-xs text-muted-foreground">Start Date:</span>
+                            <span className="text-sm text-gray-800 font-medium">
+                              {format(currentEvents[0].start, "PPP p")}
+                            </span>
+                          </div>
+                          <div className="mt-2 flex flex-col gap-1">
+                            <span className="text-xs text-muted-foreground">End Date:</span>
+                            <span className="text-sm text-gray-800 font-medium">
+                              {format(currentEvents[0].end, "PPP p")}
+                            </span>
+                          </div>
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          className="flex items-center gap-1 rounded px-1 text-sm cursor-pointer hover:bg-gray-200 focus:outline-none font-bold text-blue-350"
+                        >
+                          {currentEvents.length} events
+                        </div>
+                      </PopoverTrigger>
+
+                      <PopoverContent style={{ width: `${computedWidth}px` }}>
+                        <ScrollArea style={shouldScroll ? { height: `${scrollMax}px` } : undefined} className="w-full pr-2">
+                          <div className="space-y-1 p-1">
+                            {currentEvents.map((event) => (
+                            <Popover key={event.id}>
+                              <PopoverTrigger asChild>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    onEventClick?.(event);
+                                  }}
+                                  className="w-full text-left rounded px-2 py-1 hover:bg-gray-400/30 focus:outline-none"
+                                  aria-label={`Open ${event.title}`}
+                                >
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                      <div
+                                          className={cn("shrink-0 size-2 rounded-full", getEventColorClass(event.color))}
+                                        ></div>
+                                      <span className="truncate text-sm">{event.title}</span>
+                                    </div>
+                                    <time className="text-muted-foreground text-xs ml-2">{format(event.start, "HH:mm")}</time>
+                                  </div>
+                                </button>
+                              </PopoverTrigger>
+                              <PopoverContent className="w-64">
+                                <div>
+                                  <h5 className="text-sm font-semibold">{event.title}</h5>
+                                  <div className="mt-3 flex flex-col gap-1">
+                                    <span className="text-xs text-muted-foreground">Start Date:</span>
+                                    <span className="text-sm text-gray-800 font-medium">
+                                      {format(event.start, "PPP p")}
+                                    </span>
+                                  </div>
+
+                                  <div className="mt-2 flex flex-col gap-1">
+                                    <span className="text-xs text-muted-foreground">End Date:</span>
+                                    <span className="text-sm text-gray-800 font-medium">
+                                      {format(event.end, "PPP p")}
+                                    </span>
+                                  </div>
+                                </div>
+                              </PopoverContent>
+                            </Popover>
+                          ))}
+                          </div>
+                        </ScrollArea>
+                      </PopoverContent>
+                    </Popover>
+                  </>
+                )}
+              </div>
             </div>
           );
         })}
@@ -350,8 +552,9 @@ const CalendarMonthView = () => {
   );
 };
 
+
 const CalendarYearView = () => {
-  const { view, date, today, locale } = useCalendar();
+  const { view, date, today, locale, events, onEventClick } = useCalendar();
 
   const months = useMemo(() => {
     if (!view) {
@@ -368,7 +571,7 @@ const CalendarYearView = () => {
   if (view !== "year") return null;
 
   return (
-    <div className="grid h-full grid-cols-4 gap-10 overflow-auto">
+    <div className="grid h-full grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 lg:gap-10 overflow-auto">
       {months.map((days, i) => (
         <div key={days[0].toString()}>
           <span className="text-xl">{i + 1}</span>
@@ -383,22 +586,112 @@ const CalendarYearView = () => {
 
           <div className="grid grid-cols-7 gap-x-2 text-center text-xs tabular-nums">
             {days.map((_date) => {
+              const dayEvents = events.filter((e) => isSameDay(e.start, _date));
+              const firstColor = dayEvents[0]?.color;
+              const circleClass = getEventColorClass(firstColor);
+              const longestTitleLength = dayEvents.reduce((max, e) => Math.max(max, (e.title || "").length), 0);
+         
+              const charPx = 8; 
+              const extraPadding = 88; 
+              const maxWidthCap = 560; 
+              const minWidth = 160; 
+              const computedWidth = Math.min(Math.max(minWidth, longestTitleLength * charPx + extraPadding), maxWidthCap);
+
+              const scrollMax = 200; 
+              const scrollThreshold = 6;
+              const shouldScroll = dayEvents.length >= scrollThreshold;
               return (
-                <div
-                  key={_date.toString()}
-                  className={cn(getMonth(_date) !== i && "text-muted-foreground")}
-                >
-                  <div
-                    className={cn(
-                      "grid aspect-square size-full place-content-center tabular-nums",
-                      today &&
-                        isSameDay(today, _date) &&
-                        getMonth(_date) === i &&
-                        "bg-primary text-primary-foreground rounded-full",
-                    )}
-                  >
-                    {format(_date, "d")}
-                  </div>
+                <div key={_date.toString()} className={cn(getMonth(_date) !== i && "text-muted-foreground")}>
+                  {dayEvents.length ? (
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <div
+                          className={cn(
+                            "grid aspect-square size-full place-content-center tabular-nums transition-colors",
+                            !today || !isSameDay(today, _date)
+                              ? "hover:bg-muted/20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:rounded-md cursor-pointer"
+                              : "cursor-pointer",
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              "inline-grid place-items-center w-5 h-5 sm:w-5 sm:h-5 md:w-5.3 md:h-5.3 rounded-full",
+                              today && isSameDay(today, _date) && getMonth(_date) === i
+                                ? "bg-primary text-primary-foreground ring-1 ring-primary" 
+                                : dayEvents.length
+                                ? circleClass
+                                : "bg-transparent",
+                            )}
+                          >
+                            <span className={cn(dayEvents.length ? "text-[10px] sm:text-xs md:text-sm font-medium" : "")}>{format(_date, "d")}</span>
+                          </span>
+
+                        </div>
+                      </PopoverTrigger>
+                      
+                      <PopoverContent style={{ width: `${computedWidth}px` }}>
+                        
+                        <ScrollArea style={shouldScroll ? { height: `${scrollMax}px` } : undefined} className="w-full pr-2">
+                          <div className="space-y-1 p-1">
+                            {dayEvents.map((event) => (
+                            <Popover key={event.id}>
+                              <PopoverTrigger asChild>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    onEventClick?.(event);
+                                  }}
+                                  className="w-full text-left rounded px-2 py-1 hover:bg-gray-400/30 focus:outline-none"
+                                  aria-label={`Open ${event.title}`}
+                                >
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                      <div
+                                          className={cn("shrink-0 size-2 rounded-full", getEventColorClass(event.color))}
+                                        ></div>
+                                      <span className="truncate text-sm">{event.title}</span>
+                                    </div>
+                                    <time className="text-muted-foreground text-xs ml-2">{format(event.start, "HH:mm")}</time>
+                                  </div>
+                                </button>
+                              </PopoverTrigger>
+                              <PopoverContent className="w-64">
+                                <div>
+                                  <h5 className="text-sm font-semibold">{event.title}</h5>
+                                  <div className="mt-3 flex flex-col gap-1">
+                                    <span className="text-xs text-muted-foreground">Start Date:</span>
+                                    <span className="text-sm text-gray-800 font-medium">
+                                      {format(event.start, "PPP p")}
+                                    </span>
+                                  </div>
+
+                                  <div className="mt-2 flex flex-col gap-1">
+                                    <span className="text-xs text-muted-foreground">End Date:</span>
+                                    <span className="text-sm text-gray-800 font-medium">
+                                      {format(event.end, "PPP p")}
+                                    </span>
+                                  </div>
+                                </div>
+                              </PopoverContent>
+                            </Popover>
+                          ))}
+                          </div>
+                        </ScrollArea>
+                      </PopoverContent>
+                    </Popover>
+                  ) : (
+                    <div
+                      className={cn(
+                        "grid aspect-square size-full place-content-center tabular-nums",
+                        today && isSameDay(today, _date) && getMonth(_date) === i && "bg-primary text-primary-foreground rounded-full",
+                        (!today || !isSameDay(today, _date) ? "hover:bg-muted/10 hover:rounded-md" : ""),
+                      )}
+                    >
+                      <span className={cn("inline-grid place-items-center w-7 h-7 rounded-full", dayEvents.length ? circleClass : "")}> 
+                        <span className={cn(dayEvents.length ? "text-xs font-medium" : "")}>{format(_date, "d")}</span>
+                      </span>
+                    </div>
+                  )}
                 </div>
               );
             })}
