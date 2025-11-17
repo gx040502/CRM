@@ -5,6 +5,7 @@ import { Company, CompanyCoreRelations } from "@/app/actions/companies";
 import ActivityList from "@/components/activities/activity-list";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
   Table,
   TableBody,
@@ -15,7 +16,6 @@ import {
 } from "@/components/ui/table";
 import { formatMYRCurrency } from "@/lib/utils";
 import { DealStatus } from "@/types/enums/deal-status";
-import { Dialog, DialogTrigger } from "@radix-ui/react-dialog";
 import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";

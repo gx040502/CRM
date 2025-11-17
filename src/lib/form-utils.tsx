@@ -42,7 +42,6 @@ export function FormInput<T extends FieldValues>({
   label,
   props,
   icon: Icon,
-  readOnly = false,
   onIconClick,
 }: Readonly<FormInputProps<T>>) {
   return (
@@ -63,8 +62,6 @@ export function FormInput<T extends FieldValues>({
                 field.onChange(value);
               }}
               {...props}
-              readOnly={readOnly}
-              className={`${props?.className ?? ""} ${readOnly ? "cursor-not-allowed bg-gray-100" : ""}`}
             />
             {Icon && (
               <Icon

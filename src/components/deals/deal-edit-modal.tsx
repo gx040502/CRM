@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import {
   DialogClose,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -15,7 +16,6 @@ import { FormCombobox, FormDate, FormInput, FormSelect } from "@/lib/form-utils"
 import { DealFormData, dealSchema } from "@/schemas/deal";
 import { DealStatus as DealStatusEnum } from "@/types/enums/deal-status";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { DialogDescription } from "@radix-ui/react-dialog";
 import { CircleAlert } from "lucide-react";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";

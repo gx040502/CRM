@@ -1,24 +1,20 @@
-import { getUserPass } from "@/app/actions/users";
-import Settings from "@/components/settings";
+import AccountDetails from "@/components/settings/account-details";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { Header } from "@/components/sidebar/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { requireAuth } from "@/lib/auth";
+import { getGeminiKey } from "../actions/settings";
 
 export default async function Page() {
   const user = await requireAuth();
-  const userWithPass = await getUserPass(user.id);
-
-  if (!userWithPass) {
-    return <div>User not found.</div>;
-  }
+  const geminiKey = await getGeminiKey(user.id);
 
   return (
     <SidebarProvider>
       <AppSidebar user={user} />
       <SidebarInset>
         <Header title="Settings" />
-        <Settings user={userWithPass} />
+        <AccountDetails user={user} geminiKey={geminiKey} />
       </SidebarInset>
     </SidebarProvider>
   );
