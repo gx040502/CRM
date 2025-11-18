@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ColumnDef, DataTable } from "@/lib/data-table";
 import { useViewStore } from "@/stores/view-store";
 import { DealStatus } from "@/types/enums/deal-status";
@@ -20,7 +20,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
-export type ContactTableRow = {
+type ContactTableRow = {
   id: number;
   name: string;
   email: string;
@@ -34,10 +34,20 @@ const DEAL_STATUSES = Object.keys(DealStatus) as Array<keyof typeof DealStatus>;
 
 export default function ContactList({
   contactList,
-}: Readonly<{ contactList: ContactListWithCompany }>) {
+  userLayouts,
+}: Readonly<{
+  contactList: ContactListWithCompany;
+  userLayouts: Record<string, ViewType> | undefined;
+}>) {
   const router = useRouter();
-  const viewStore = useViewStore();
   const [search, setSearch] = useState("");
+
+  const viewStore = useViewStore();
+  const currentView = viewStore.views.contacts ?? userLayouts?.contacts ?? ViewType.CARD;
+
+  const handleViewChange = (value: string) => {
+    viewStore.setView("contacts", value as ViewType);
+  };
 
   const filteredContacts = useMemo(() => {
     return contactList.filter((contact) => {
@@ -86,7 +96,11 @@ export default function ContactList({
   );
 
   return (
-    <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+    <Tabs
+      value={currentView}
+      onValueChange={handleViewChange}
+      className="flex flex-1 flex-col gap-4 px-4"
+    >
       <div className="grid grid-cols-5 gap-2">
         <InputGroup className="col-span-2">
           <InputGroupInput
@@ -104,26 +118,15 @@ export default function ContactList({
               <Ellipsis />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <ToggleGroup
-              type="single"
-              variant="outline"
-              className="pt-2 pb-4"
-              value={viewStore.view === ViewType.CARD ? "card" : "table"}
-              onValueChange={(value) => {
-                if (value === "card") viewStore.setView(ViewType.CARD);
-                if (value === "table") viewStore.setView(ViewType.TABLE);
-              }}
-            >
-              <ToggleGroupItem value="card" aria-label="Toggle card">
+          <DropdownMenuContent align="center">
+            <TabsList className="w-full">
+              <TabsTrigger value={ViewType.CARD} className="flex-1">
                 <LayoutGrid />
-                Card
-              </ToggleGroupItem>
-              <ToggleGroupItem value="table" aria-label="Toggle table">
+              </TabsTrigger>
+              <TabsTrigger value={ViewType.TABLE} className="flex-1">
                 <List />
-                Table
-              </ToggleGroupItem>
-            </ToggleGroup>
+              </TabsTrigger>
+            </TabsList>
             <DropdownMenuItem>Export</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -166,7 +169,7 @@ export default function ContactList({
           </CardHeader>
         </Card>
       </div>
-      {viewStore.view === ViewType.CARD ? (
+      <TabsContent value={ViewType.CARD}>
         <div className="grid auto-rows-min gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredContacts.length > 0 ? (
             filteredContacts.map((contact) => (
@@ -188,14 +191,15 @@ export default function ContactList({
             </CardDescription>
           )}
         </div>
-      ) : (
+      </TabsContent>
+      <TabsContent value={ViewType.TABLE}>
         <DataTable
           columns={columns}
           data={data}
           onRowClick={(row) => router.push(`/contacts/${row.id}`)}
           emptyMessage="No contacts found."
         />
-      )}
-    </div>
+      </TabsContent>
+    </Tabs>
   );
 }

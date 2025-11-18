@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import {
   AccountFormData,
@@ -9,6 +10,7 @@ import {
   PasswordFormData,
   passwordSchema,
 } from "@/schemas/settings";
+import { UserPreferences } from "@/types/user-preferences";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 
@@ -126,5 +128,35 @@ export async function updateGemini(id: string, data: ApiKeyFormData) {
   } catch (error) {
     console.error("Error updating Gemini key:", error);
     return { error: "Failed to update Gemini key" };
+  }
+}
+
+export async function updateUserPreferences(updates: Partial<UserPreferences>) {
+  const user = await requireAuth();
+
+  try {
+    const currentPreference = (user.preferences as UserPreferences) || {};
+
+    const newLayoutPrefs = {
+      ...(currentPreference.layouts ?? {}),
+      ...(updates.layouts ?? {}),
+    };
+
+    const newPreference: UserPreferences = {
+      ...currentPreference,
+      ...updates,
+      layouts: newLayoutPrefs,
+    };
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { preferences: newPreference as object },
+    });
+
+    revalidatePath("/", "layout");
+    return { success: true };
+  } catch (error) {
+    console.error("Error updating user preferences:", error);
+    return { error: "Failed to update preferences" };
   }
 }

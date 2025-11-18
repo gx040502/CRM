@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TaskStatus } from "@/lib/types/prisma";
 import { useViewStore } from "@/stores/view-store";
 import { TaskStatus as TaskStatusEnum } from "@/types/enums/task-status";
@@ -39,11 +39,20 @@ const TASK_STATUSES = Object.keys(TaskStatus) as Array<keyof typeof TaskStatus>;
 
 type Task = TaskListWithUser[number];
 
-export default function TaskList({ taskList }: Readonly<{ taskList: TaskListWithUser }>) {
+export default function TaskList({
+  taskList,
+  userLayouts,
+}: Readonly<{ taskList: TaskListWithUser; userLayouts: Record<string, ViewType> | undefined }>) {
   const [tasks, setTasks] = useState(taskList);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [search, setSearch] = useState("");
-  const { layout, hasHydrated, setLayout } = useViewStore();
+
+  const viewStore = useViewStore();
+  const currentView = viewStore.views.tasks ?? userLayouts?.tasks ?? ViewType.KANBAN;
+
+  const handleViewChange = (value: string) => {
+    viewStore.setView("tasks", value as ViewType);
+  };
 
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
@@ -69,7 +78,11 @@ export default function TaskList({ taskList }: Readonly<{ taskList: TaskListWith
   );
 
   return (
-    <div className="flex flex-1 flex-col gap-4 px-4">
+    <Tabs
+      value={currentView}
+      onValueChange={handleViewChange}
+      className="flex flex-1 flex-col gap-4 px-4"
+    >
       <div className="grid grid-cols-5 gap-2">
         <InputGroup className="col-span-2">
           <InputGroupInput
@@ -87,26 +100,15 @@ export default function TaskList({ taskList }: Readonly<{ taskList: TaskListWith
               <Ellipsis />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <ToggleGroup
-              type="single"
-              variant="outline"
-              className="pt-2 pb-4"
-              value={layout === ViewType.KANBAN ? "kanban" : "list"}
-              onValueChange={(value) => {
-                if (value === "kanban") setLayout(ViewType.KANBAN);
-                if (value === "list") setLayout(ViewType.LIST);
-              }}
-            >
-              <ToggleGroupItem value="kanban" aria-label="Toggle kanban">
+          <DropdownMenuContent align="center">
+            <TabsList className="w-full">
+              <TabsTrigger value={ViewType.KANBAN} className="flex-1">
                 <LayoutGrid />
-                Kanban
-              </ToggleGroupItem>
-              <ToggleGroupItem value="list" aria-label="Toggle list">
+              </TabsTrigger>
+              <TabsTrigger value={ViewType.LIST} className="flex-1">
                 <List />
-                List
-              </ToggleGroupItem>
-            </ToggleGroup>
+              </TabsTrigger>
+            </TabsList>
             <DropdownMenuItem>Export</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -119,22 +121,23 @@ export default function TaskList({ taskList }: Readonly<{ taskList: TaskListWith
           </Button>
         </div>
       </div>
-      {!hasHydrated ? null : layout === ViewType.KANBAN ? (
+      <TabsContent value={ViewType.KANBAN}>
         <KanbanView
           tasks={filteredTasks}
           activeId={activeId}
           setActiveId={setActiveId}
           onDragEnd={handleDragEnd}
         />
-      ) : (
+      </TabsContent>
+      <TabsContent value={ViewType.LIST}>
         <ListView
           tasks={filteredTasks}
           activeId={activeId}
           setActiveId={setActiveId}
           onDragEnd={handleDragEnd}
         />
-      )}
-    </div>
+      </TabsContent>
+    </Tabs>
   );
 }
 

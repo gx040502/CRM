@@ -12,7 +12,7 @@ export default async function Page() {
     <SidebarProvider>
       <AppSidebar user={user} />
       <SidebarInset>
-        <Header title="Team Members" subTitle="Add Users" />
+        <Header title="Users" subTitle="Add Users" />
         <UserForm />
       </SidebarInset>
     </SidebarProvider>

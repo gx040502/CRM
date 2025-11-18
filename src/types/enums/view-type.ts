@@ -1,6 +1,6 @@
 export enum ViewType {
-  KANBAN,
-  LIST,
-  CARD,
-  TABLE,
+  KANBAN = "Kanban",
+  LIST = "List",
+  CARD = "Card",
+  TABLE = "Table",
 }

@@ -37,11 +37,23 @@ import { useState } from "react";
 const DEAL_STAGES = Object.keys(DealStatus) as DealStatus[];
 type DealWithContact = DealListWithContact[number];
 
-export default function DealList({ dealList }: Readonly<{ dealList: DealListWithContact }>) {
+export default function DealList({
+  dealList,
+  userLayouts,
+}: Readonly<{
+  dealList: DealListWithContact;
+  userLayouts: Record<string, ViewType> | undefined;
+}>) {
   const [deals, setDeals] = useState(dealList);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [search, setSearch] = useState("");
-  const { layout, setLayout } = useViewStore();
+
+  const viewStore = useViewStore();
+  const currentView = viewStore.views.deals ?? userLayouts?.deals ?? ViewType.KANBAN;
+
+  const handleViewChange = (value: string) => {
+    viewStore.setView("deals", value as ViewType);
+  };
 
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
@@ -68,11 +80,8 @@ export default function DealList({ dealList }: Readonly<{ dealList: DealListWith
 
   return (
     <Tabs
-      value={layout === ViewType.KANBAN ? `${ViewType.KANBAN}` : `${ViewType.LIST}`}
-      onValueChange={(value) => {
-        if (value === `${ViewType.KANBAN}`) setLayout(ViewType.KANBAN);
-        if (value === `${ViewType.LIST}`) setLayout(ViewType.LIST);
-      }}
+      value={currentView}
+      onValueChange={handleViewChange}
       className="flex flex-1 flex-col gap-4 px-4"
     >
       <div className="grid grid-cols-5 gap-2">
@@ -94,10 +103,10 @@ export default function DealList({ dealList }: Readonly<{ dealList: DealListWith
           </DropdownMenuTrigger>
           <DropdownMenuContent align="center">
             <TabsList className="w-full">
-              <TabsTrigger value={`${ViewType.KANBAN}`} className="flex-1">
+              <TabsTrigger value={ViewType.KANBAN} className="flex-1">
                 <LayoutGrid />
               </TabsTrigger>
-              <TabsTrigger value={`${ViewType.LIST}`} className="flex-1">
+              <TabsTrigger value={ViewType.LIST} className="flex-1">
                 <List />
               </TabsTrigger>
             </TabsList>
@@ -113,8 +122,7 @@ export default function DealList({ dealList }: Readonly<{ dealList: DealListWith
           </Button>
         </div>
       </div>
-
-      <TabsContent value={`${ViewType.KANBAN}`}>
+      <TabsContent value={ViewType.KANBAN}>
         <KanbanView
           deals={filteredDeals}
           activeId={activeId}
@@ -122,7 +130,7 @@ export default function DealList({ dealList }: Readonly<{ dealList: DealListWith
           onDragEnd={handleDragEnd}
         />
       </TabsContent>
-      <TabsContent value={`${ViewType.LIST}`}>
+      <TabsContent value={ViewType.LIST}>
         <ListView
           deals={filteredDeals}
           activeId={activeId}

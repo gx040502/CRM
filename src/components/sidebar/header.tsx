@@ -1,5 +1,6 @@
 "use client";
 
+import { updateUserPreferences } from "@/app/actions/settings";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -22,8 +23,15 @@ export function Header({
 }>) {
   const { theme, setTheme } = useTheme();
 
-  const toggleTheme = () => {
-    setTheme(theme === "dark" ? "light" : "dark");
+  const toggleTheme = async () => {
+    const newTheme = theme === "dark" ? "light" : "dark";
+    setTheme(newTheme);
+
+    try {
+      await updateUserPreferences({ theme: newTheme });
+    } catch (error) {
+      console.error("Error saving theme preference:", error);
+    }
   };
 
   const convertToUrl = (str: string) => `/${str.toLowerCase().trim().replaceAll(" ", "-")}`;

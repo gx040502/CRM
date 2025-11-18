@@ -14,7 +14,14 @@ export async function getSession() {
     where: { token: sessionToken },
     include: {
       user: {
-        select: { id: true, username: true, email: true, role: true, company: true },
+        select: {
+          id: true,
+          username: true,
+          email: true,
+          role: true,
+          company: true,
+          preferences: true,
+        },
       },
     },
   });
