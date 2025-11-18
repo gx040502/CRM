@@ -49,7 +49,7 @@ export async function getDealCoreRelations(id: number) {
             },
           },
         },
-        user: {
+        owner: {
           select: {
             id: true,
             username: true,
@@ -89,7 +89,7 @@ export async function createDeal(data: DealFormData) {
         expectedValue,
         actualValue,
         closeDate,
-        userId: user.id,
+        ownerId: user.id,
         contactId: contactId,
       },
     });
@@ -121,7 +121,7 @@ export async function updateDeal(id: number, data: DealFormData) {
         expectedValue,
         actualValue,
         closeDate,
-        userId: user.id,
+        ownerId: user.id,
         contactId: contactId,
       },
     });

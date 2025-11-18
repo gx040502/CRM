@@ -4,10 +4,12 @@ import SalesKPI from "@/components/dashboards/sales-kpi";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { Header } from "@/components/sidebar/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { requireAuth } from "@/lib/auth";
+import { requireRoles } from "@/lib/auth";
+import { UserRole } from "@/lib/types/prisma";
 
 export default async function Page() {
-  const user = await requireAuth();
+  const user = await requireRoles([UserRole.MANAGER, UserRole.ADMIN]);
+
   const contacts = await getContactList();
   const deals = await getDeals();
 

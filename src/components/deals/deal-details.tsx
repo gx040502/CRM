@@ -121,11 +121,11 @@ export default function DealDetails({
             <CardContent className="space-y-4 text-sm">
               <div className="space-y-1">
                 <CardTitle>Username</CardTitle>
-                <CardDescription>{dealCoreRelations.user.username}</CardDescription>
+                <CardDescription>{dealCoreRelations.owner.username}</CardDescription>
               </div>
               <div className="space-y-1">
                 <CardTitle>Email</CardTitle>
-                <CardDescription>{dealCoreRelations.user.email}</CardDescription>
+                <CardDescription>{dealCoreRelations.owner.email}</CardDescription>
               </div>
             </CardContent>
           </Card>

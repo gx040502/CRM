@@ -1,6 +1,8 @@
 "use server";
 
+import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { isManagerOrAdmin } from "@/lib/utils";
 import { CompanyFormData, companySchema } from "@/schemas/company";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -85,6 +87,11 @@ export async function createCompany(data: CompanyFormData, options?: { noRedirec
 }
 
 export async function updateCompany(id: number, data: CompanyFormData) {
+  const user = await requireAuth();
+  if (!isManagerOrAdmin(user.role)) {
+    return { error: "Unauthorized: Only managers and admins can update companies" };
+  }
+
   const validationResult = companySchema.safeParse(data);
   if (!validationResult.success) {
     const firstError = validationResult.error.issues[0]?.message;

@@ -1,5 +1,18 @@
 "use client";
 
+import { User as UserType } from "@/app/actions/users";
+import { NavMain } from "@/components/sidebar/nav-main";
+import { NavUser } from "@/components/sidebar/nav-user";
+import { TeamSwitcher } from "@/components/sidebar/team-switcher";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarRail,
+} from "@/components/ui/sidebar";
+import { isManagerOrAdmin } from "@/lib/utils";
+import { UserCompany } from "@/types/enums/user-company";
 import {
   AudioWaveform,
   Building2,
@@ -12,18 +25,6 @@ import {
   User,
 } from "lucide-react";
 import * as React from "react";
-
-import { NavMain } from "@/components/sidebar/nav-main";
-import { NavUser } from "@/components/sidebar/nav-user";
-import { TeamSwitcher } from "@/components/sidebar/team-switcher";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarHeader,
-  SidebarRail,
-} from "@/components/ui/sidebar";
-import { UserCompany } from "@/types/enums/user-company";
 
 const data = {
   teams: [
@@ -99,14 +100,10 @@ export function AppSidebar({
   user,
   ...props
 }: React.ComponentProps<typeof Sidebar> & {
-  user: {
-    id: string;
-    username: string;
-    email: string;
-    role: string;
-    company: keyof typeof UserCompany;
-  };
+  user: UserType;
 }) {
+  const isPrivilegedUser = isManagerOrAdmin(user.role);
+
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
@@ -114,7 +111,7 @@ export function AppSidebar({
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.workspace} label="Workspace" />
-        <NavMain items={data.managers} label="Managers" />
+        {isPrivilegedUser && <NavMain items={data.managers} label="Managers" />}
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={user} />

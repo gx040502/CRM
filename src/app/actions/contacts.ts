@@ -2,6 +2,7 @@
 
 import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { isManagerOrAdmin } from "@/lib/utils";
 import { ContactFormData, contactSchema } from "@/schemas/contact";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -101,6 +102,8 @@ export async function createContact(data: ContactFormData) {
 }
 
 export async function updateContact(id: number, data: ContactFormData) {
+  const user = await requireAuth();
+
   const validationResult = contactSchema.safeParse(data);
   if (!validationResult.success) {
     const firstError = validationResult.error.issues[0]?.message;
@@ -113,6 +116,10 @@ export async function updateContact(id: number, data: ContactFormData) {
     const existingContact = await prisma.contact.findUnique({ where: { id } });
     if (!existingContact) {
       return { error: "Contact not found" };
+    }
+
+    if (!isManagerOrAdmin(user.role) || user.id !== existingContact.ownerId) {
+      return { error: "Unauthorized: Only managers and admins can update companies" };
     }
 
     // Check if email is being changed to one that already exists

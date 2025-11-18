@@ -1,8 +1,13 @@
+import { UserRole } from "@/lib/types/prisma";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
+}
+
+export function isManagerOrAdmin(role: UserRole): boolean {
+  return role === UserRole.MANAGER || role === UserRole.ADMIN;
 }
 
 export function formatPhoneNumber(value: string) {

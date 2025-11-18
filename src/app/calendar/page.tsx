@@ -1,12 +1,14 @@
+import { getGoogleEvents } from "@/app/actions/calendar";
+import CalendarView from "@/components/calendar-view";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { Header } from "@/components/sidebar/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { requireAuth } from "@/lib/auth";
-import { getGoogleEvents } from "@/app/actions/calendar";
-import CalendarView from "@/components/calendar-view";
+import { requireRoles } from "@/lib/auth";
+import { UserRole } from "@/lib/types/prisma";
 
 export default async function Page() {
-  const user = await requireAuth();
+  const user = await requireRoles([UserRole.MANAGER, UserRole.ADMIN, UserRole.MEMBER]);
+
   const events = await getGoogleEvents();
 
   return (

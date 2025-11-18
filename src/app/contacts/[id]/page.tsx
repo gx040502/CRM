@@ -8,11 +8,12 @@ import ContactDetails from "@/components/contacts/contact-details";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { Header } from "@/components/sidebar/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { requireAuth } from "@/lib/auth";
+import { requireRoles } from "@/lib/auth";
+import { UserRole } from "@/lib/types/prisma";
 import { redirect } from "next/navigation";
 
 export default async function Page({ params }: Readonly<{ params: Promise<{ id: string }> }>) {
-  const user = await requireAuth();
+  const user = await requireRoles([UserRole.MANAGER, UserRole.ADMIN, UserRole.MEMBER]);
   const { id } = await params;
 
   const contact = await getContact(Number(id));
@@ -39,7 +40,7 @@ export default async function Page({ params }: Readonly<{ params: Promise<{ id: 
           contactCoreRelations={contactCoreRelations}
           activityList={activityList}
           companyList={companyList}
-          userId={user.id}
+          user={user}
         />
       </SidebarInset>
     </SidebarProvider>

@@ -1,8 +1,10 @@
 "use server";
 
+import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { UserCompany } from "@/lib/types/prisma";
-import { UserEditFormData, UserFormData, userEditSchema, userSchema } from "@/schemas/user";
+import { isManagerOrAdmin } from "@/lib/utils";
+import { UserEditFormData, userEditSchema, UserFormData, userSchema } from "@/schemas/user";
 import { NodeEnv } from "@/types/enums/node-env";
 import { hash } from "bcryptjs";
 import { revalidatePath } from "next/cache";
@@ -53,6 +55,11 @@ export async function getUser(id: string) {
 export type User = NonNullable<Awaited<ReturnType<typeof getUser>>>;
 
 export async function createUser(data: UserFormData) {
+  const currentUser = await requireAuth();
+  if (!isManagerOrAdmin(currentUser.role)) {
+    return { error: "Unauthorized: Only managers and admins can create users" };
+  }
+
   const validationResult = userSchema.safeParse(data);
   if (!validationResult.success) {
     const firstError = validationResult.error.issues[0]?.message;
@@ -97,6 +104,11 @@ export async function createUser(data: UserFormData) {
 }
 
 export async function updateUser(id: string, data: UserEditFormData) {
+  const user = await requireAuth();
+  if (!isManagerOrAdmin(user.role)) {
+    return { error: "Unauthorized: Only managers and admins can create users" };
+  }
+
   const validationResult = userEditSchema.safeParse(data);
   if (!validationResult.success) {
     const firstError = validationResult.error.issues[0]?.message;
@@ -183,7 +195,7 @@ export async function getUserTableData(id: string) {
     });
 
     const userDeals = await prisma.deal.findMany({
-      where: { userId: id },
+      where: { ownerId: id },
       select: {
         id: true,
         name: true,

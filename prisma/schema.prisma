@@ -99,10 +99,11 @@ model Deal {
   closeDate     DateTime
   stage         DealStatus @default(NEW)
 
-  user       User       @relation(fields: [userId], references: [id])
-  userId     String
+  owner       User       @relation(fields: [ownerId], references: [id])
+  ownerId     String
   contact    Contact    @relation(fields: [contactId], references: [id])
   contactId  Int
+
   activities Activity[]
 }
 
@@ -143,9 +144,10 @@ model User {
   username  String      @unique
   email     String      @unique
   password  String
-  role      UserRole    @default(MEMBER)
-  company   UserCompany
-  geminiKey String?
+  role        UserRole    @default(MEMBER)
+  company     UserCompany
+  geminiKey   String?
+  preferences Json?
 
   contacts   Contact[]
   deals      Deal[]

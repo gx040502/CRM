@@ -37,12 +37,12 @@ export async function login(data: LoginFormData) {
       sameSite: "lax",
       maxAge: 60 * 60 * 24 * 7, // 7 days
     });
-
-    redirect("/dashboard");
   } catch (error) {
     console.error("Error during login:", error);
     return { error: "Failed to login" };
   }
+
+  redirect("/dashboard");
 }
 
 export async function logout() {

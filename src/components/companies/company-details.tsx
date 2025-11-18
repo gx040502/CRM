@@ -2,6 +2,7 @@
 
 import { CompanyActivityLists } from "@/app/actions/activities";
 import { Company, CompanyCoreRelations } from "@/app/actions/companies";
+import { User } from "@/app/actions/users";
 import ActivityList from "@/components/activities/activity-list";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatMYRCurrency } from "@/lib/utils";
+import { formatMYRCurrency, isManagerOrAdmin } from "@/lib/utils";
 import { DealStatus } from "@/types/enums/deal-status";
 import { Pencil } from "lucide-react";
 import Link from "next/link";
@@ -26,16 +27,17 @@ export default function CompanyDetails({
   company,
   companyCoreRelations,
   activityList,
-  userId,
+  user,
 }: Readonly<{
   company: Company;
   companyCoreRelations: CompanyCoreRelations;
   activityList: CompanyActivityLists;
-  userId: string;
+  user: User;
 }>) {
   const router = useRouter();
   const [openEditModal, setOpenEditModal] = useState(false);
 
+  const isPrivilegedUser = isManagerOrAdmin(user.role);
   const contactList = companyCoreRelations.contacts;
   const dealList = companyCoreRelations.contacts.flatMap((contact) => contact.deals);
 
@@ -131,25 +133,27 @@ export default function CompanyDetails({
               </Table>
             </CardContent>
           </Card>
-          <ActivityList activityList={activityList} userId={userId} showAddCommentButton={false} />
+          <ActivityList activityList={activityList} userId={user.id} showAddCommentButton={false} />
         </div>
         <div className="lg:col-span-1">
           <Card>
             <CardHeader className="grid grid-cols-2 items-center">
               <CardTitle>Company Info</CardTitle>
-              <Dialog open={openEditModal} onOpenChange={setOpenEditModal}>
-                <DialogTrigger asChild>
-                  <Button variant="outline" className="ml-auto">
-                    <Pencil />
-                    Edit
-                  </Button>
-                </DialogTrigger>
-                <CompanyEditModal
-                  company={company}
-                  openEditModal={openEditModal}
-                  setOpenEditModal={setOpenEditModal}
-                />
-              </Dialog>
+              {isPrivilegedUser && (
+                <Dialog open={openEditModal} onOpenChange={setOpenEditModal}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" className="ml-auto">
+                      <Pencil />
+                      Edit
+                    </Button>
+                  </DialogTrigger>
+                  <CompanyEditModal
+                    company={company}
+                    openEditModal={openEditModal}
+                    setOpenEditModal={setOpenEditModal}
+                  />
+                </Dialog>
+              )}
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
               <div className="space-y-1">

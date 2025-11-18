@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DealStatus } from "@/lib/types/prisma";
 import { formatMYRCurrency } from "@/lib/utils";
 import { useViewStore } from "@/stores/view-store";
@@ -41,7 +41,7 @@ export default function DealList({ dealList }: Readonly<{ dealList: DealListWith
   const [deals, setDeals] = useState(dealList);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [search, setSearch] = useState("");
-  const { layout, hasHydrated, setLayout } = useViewStore();
+  const { layout, setLayout } = useViewStore();
 
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
@@ -67,7 +67,14 @@ export default function DealList({ dealList }: Readonly<{ dealList: DealListWith
   );
 
   return (
-    <div className="flex flex-1 flex-col gap-4 px-4">
+    <Tabs
+      value={layout === ViewType.KANBAN ? `${ViewType.KANBAN}` : `${ViewType.LIST}`}
+      onValueChange={(value) => {
+        if (value === `${ViewType.KANBAN}`) setLayout(ViewType.KANBAN);
+        if (value === `${ViewType.LIST}`) setLayout(ViewType.LIST);
+      }}
+      className="flex flex-1 flex-col gap-4 px-4"
+    >
       <div className="grid grid-cols-5 gap-2">
         <InputGroup className="col-span-2">
           <InputGroupInput
@@ -85,26 +92,15 @@ export default function DealList({ dealList }: Readonly<{ dealList: DealListWith
               <Ellipsis />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <ToggleGroup
-              type="single"
-              variant="outline"
-              className="pt-2 pb-4"
-              value={layout === ViewType.KANBAN ? "kanban" : "list"}
-              onValueChange={(value) => {
-                if (value === "kanban") setLayout(ViewType.KANBAN);
-                if (value === "list") setLayout(ViewType.LIST);
-              }}
-            >
-              <ToggleGroupItem value="kanban" aria-label="Toggle kanban">
+          <DropdownMenuContent align="center">
+            <TabsList className="w-full">
+              <TabsTrigger value={`${ViewType.KANBAN}`} className="flex-1">
                 <LayoutGrid />
-                Kanban
-              </ToggleGroupItem>
-              <ToggleGroupItem value="list" aria-label="Toggle list">
+              </TabsTrigger>
+              <TabsTrigger value={`${ViewType.LIST}`} className="flex-1">
                 <List />
-                List
-              </ToggleGroupItem>
-            </ToggleGroup>
+              </TabsTrigger>
+            </TabsList>
             <DropdownMenuItem>Export</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -117,22 +113,24 @@ export default function DealList({ dealList }: Readonly<{ dealList: DealListWith
           </Button>
         </div>
       </div>
-      {!hasHydrated ? null : layout === ViewType.KANBAN ? (
+
+      <TabsContent value={`${ViewType.KANBAN}`}>
         <KanbanView
           deals={filteredDeals}
           activeId={activeId}
           setActiveId={setActiveId}
           onDragEnd={handleDragEnd}
         />
-      ) : (
+      </TabsContent>
+      <TabsContent value={`${ViewType.LIST}`}>
         <ListView
           deals={filteredDeals}
           activeId={activeId}
           setActiveId={setActiveId}
           onDragEnd={handleDragEnd}
         />
-      )}
-    </div>
+      </TabsContent>
+    </Tabs>
   );
 }
 

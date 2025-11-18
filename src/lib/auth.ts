@@ -1,4 +1,7 @@
+"use server";
+
 import prisma from "@/lib/prisma";
+import { UserRole } from "@/lib/types/prisma";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -35,4 +38,14 @@ export async function requireAuth() {
   }
 
   return session;
+}
+
+export async function requireRoles(allowedRoles: UserRole[], redirectUrl: string = "/dashboard") {
+  const user = await requireAuth();
+
+  if (!allowedRoles.includes(user.role)) {
+    redirect(redirectUrl);
+  }
+
+  return user;
 }
