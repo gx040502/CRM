@@ -1,5 +1,7 @@
 import { getDashboardCardStats, getRevenueTimeSeriesData } from "@/app/actions/dashboard";
 import Dashboard from "@/components/dashboards/dashboard";
+import { ChartAreaInteractive2 } from "@/components/dashboards/dashboard_temp2";
+import { ChartAreaInteractive } from "@/components/dashboards/dashboards_temp";
 import { AppSidebarWrapper } from "@/components/sidebar/app-sidebar-wrapper";
 import { Header } from "@/components/sidebar/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -18,6 +20,8 @@ export default async function Page() {
       <SidebarInset>
         <Header title="Dashboard" />
         <Dashboard cardStats={cardStats} revenueTimeSeriesData={revenueTimeSeriesData} />
+        <ChartAreaInteractive />
+        <ChartAreaInteractive2 />
       </SidebarInset>
     </SidebarProvider>
   );

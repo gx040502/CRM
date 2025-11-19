@@ -31,19 +31,10 @@ import { useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 
 const revenueChartConfig = {
-  expected: {
-    label: "Expected Revenue",
-    color: "hsl(var(--chart-1))",
-  },
-  realized: {
-    label: "Realized Revenue",
-    color: "hsl(var(--chart-2))",
-  },
-  lost: {
-    label: "Lost Revenue",
-    color: "hsl(var(--chart-3))",
-  },
-} satisfies ChartConfig;
+  expected: { label: "Expected Revenue", color: "#4f46e5" }, // Indigo
+  realized: { label: "Realized Revenue", color: "#22c55e" }, // Green
+  lost: { label: "Lost Revenue", color: "#ef4444" },          // Red
+};
 
 export default function Dashboard({
   cardStats,
@@ -70,9 +61,7 @@ export default function Dashboard({
     });
   }, [revenueTimeSeriesData, timeRange]);
 
-  const [mapQuery, setMapQuery] = useState<string>("");
-  const [mapSrc, setMapSrc] = useState<string | null>(null);
-
+  console.log("Filtered Revenue Data:", filteredRevenueData);
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
       <div className="grid auto-rows-min gap-4 md:grid-cols-3">
@@ -375,12 +364,12 @@ export default function Dashboard({
             </CardFooter>
           </Card>
         </div>
-
+        
         <div className="flex flex-col gap-4 lg:col-span-2">
           <Card className="flex h-full flex-col">
             <CardHeader className="flex items-center gap-2 border-b">
               <div className="space-y-1">
-                <CardTitle>Total Revenue</CardTitle>
+                <CardTitle>Total Revenuee</CardTitle>
                 <CardDescription>
                   Showing total revenue expected vs realized and revenue lost
                 </CardDescription>

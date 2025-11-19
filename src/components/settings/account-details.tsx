@@ -18,6 +18,8 @@ import { useState } from "react";
 import AccountEditModal from "./account-edit-modal";
 import ApiKeyModal from "./api-key-modal";
 import PasswordEditModal from "./password-edit-form";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { Badge } from "@/components/ui/badge";
 
 export default function AccountDetails({
   userInfo,
@@ -49,7 +51,28 @@ export default function AccountDetails({
           <div className="grid gap-4 lg:grid-cols-3">
             <Card>
               <CardHeader>
+                <div className="flex flex-row items-center justify-between">
                 <CardDescription>Total Contacts Added</CardDescription>
+                <HoverCard>
+                <HoverCardTrigger asChild>
+                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                    i
+                  </Badge>
+                </HoverCardTrigger>
+                <HoverCardContent className="w-80">
+                  <div className="flex justify-between gap-4">
+                    <div className="space-y-1">
+                      <CardTitle>Total Contacts</CardTitle>
+                      <CardDescription>
+                        Total number of all{" "}
+                        <span className="text-foreground font-medium">contacts</span> for both the
+                        overall and the current month.
+                      </CardDescription>
+                    </div>
+                  </div>
+                </HoverCardContent>
+              </HoverCard>
+                </div>
                 <CardTitle className="text-2xl font-bold">{numContacts.totalContacts}</CardTitle>
               </CardHeader>
               <CardFooter>
@@ -58,7 +81,27 @@ export default function AccountDetails({
             </Card>
             <Card>
               <CardHeader>
+                <div className="flex flex-row items-center justify-between">
                 <CardDescription>Sales Target</CardDescription>
+                <HoverCard>
+                <HoverCardTrigger asChild>
+                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                    i
+                  </Badge>
+                </HoverCardTrigger>
+                <HoverCardContent className="w-80">
+                  <div className="flex justify-between gap-4">
+                    <div className="space-y-1">
+                      <CardTitle>Sales Target</CardTitle>
+                      <CardDescription>
+                        <span className="text-foreground font-medium">Sales target</span> of each
+                        user and their current sales they had accumulated.
+                      </CardDescription>
+                    </div>
+                  </div>
+                </HoverCardContent>
+              </HoverCard>
+                </div>
                 <CardTitle className="text-2xl font-bold">50000</CardTitle>
               </CardHeader>
               <CardFooter>
@@ -67,7 +110,37 @@ export default function AccountDetails({
             </Card>
             <Card>
               <CardHeader>
+                <div className="flex flex-row items-center justify-between">
                 <CardDescription>Total Active Deals Value</CardDescription>
+                <HoverCard>
+                <HoverCardTrigger asChild>
+                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                    i
+                  </Badge>
+                </HoverCardTrigger>
+                <HoverCardContent className="w-80 p-4">
+                  <div className="flex flex-col gap-3">
+                    <CardTitle >Total Active Deals</CardTitle>
+                    <CardDescription>
+                      Total value of all{" "}
+                      <span className="text-foreground font-medium">active deals</span> for the
+                      user
+                    </CardDescription>
+                    <div className="text-sm">
+                      <span className="font-semibold">Includes stages:</span>
+                      <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
+                        <li>Qualified</li>
+                        <li>Follow Up</li>
+                        <li>Meeting & Presentation</li>
+                        <li>Demo / POC</li>
+                        <li>Proposal Sent</li>
+                        <li>Negotiation</li>
+                      </ul>
+                    </div>
+                  </div>
+                </HoverCardContent>
+              </HoverCard>
+                </div>
                 <CardTitle className="text-2xl font-bold">
                   {formatMYRCurrency(totalActiveDealValue)}
                 </CardTitle>

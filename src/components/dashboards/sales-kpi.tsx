@@ -88,12 +88,11 @@ export default function SalesKPI({
                 <HoverCardContent className="w-80">
                   <div className="flex justify-between gap-4">
                     <div className="space-y-1">
-                      <h4 className="text-sm font-semibold">Sales Target</h4>
-
-                      <p className="text-muted-foreground text-sm leading-relaxed">
+                      <CardTitle>Sales Target</CardTitle>
+                      <CardDescription>
                         <span className="text-foreground font-medium">Sales target</span> of each
                         user and their current sales they had accumulated.
-                      </p>
+                      </CardDescription>
                     </div>
                   </div>
                 </HoverCardContent>
@@ -116,12 +115,12 @@ export default function SalesKPI({
                 </HoverCardTrigger>
                 <HoverCardContent className="w-80 p-4">
                   <div className="flex flex-col gap-3">
-                    <h4 className="text-sm font-semibold">Total Active Deals</h4>
-                    <p className="text-muted-foreground text-sm leading-relaxed">
+                    <CardTitle >Total Active Deals</CardTitle>
+                    <CardDescription>
                       Total value of all{" "}
                       <span className="text-foreground font-medium">active deals</span> for the
                       overall pipeline
-                    </p>
+                    </CardDescription>
                     <div className="text-sm">
                       <span className="font-semibold">Includes stages:</span>
                       <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
@@ -145,7 +144,35 @@ export default function SalesKPI({
       </div>
       <Card>
         <CardHeader>
+          <div className="flex flex-row items-center justify-between">
           <CardTitle>Active Deals</CardTitle>
+          <HoverCard>
+                <HoverCardTrigger asChild>
+                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                    i
+                  </Badge>
+                </HoverCardTrigger>
+                <HoverCardContent className="w-80 p-4">
+                  <div className="flex flex-col gap-3">
+                    <CardTitle>List of Active Deals</CardTitle>
+                    <CardDescription>
+                      A table of <span className="text-foreground font-medium">active deals</span> showing atributes such as name, stage, expected and actual value.
+                    </CardDescription>
+                    <div className="text-sm">
+                      <span className="font-semibold">Includes stages:</span>
+                      <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
+                        <li>Qualified</li>
+                        <li>Follow Up</li>
+                        <li>Meeting & Presentation</li>
+                        <li>Demo / POC</li>
+                        <li>Proposal Sent</li>
+                        <li>Negotiation</li>
+                      </ul>
+                    </div>
+                  </div>
+                </HoverCardContent>
+              </HoverCard>
+          </div>
         </CardHeader>
         <CardContent>
           <Table>
@@ -184,7 +211,34 @@ export default function SalesKPI({
       </Card>
       <Card>
         <CardHeader>
+          <div className="flex flex-row items-center justify-between">
           <CardTitle>Non-Active Deals</CardTitle>
+          <HoverCard>
+                <HoverCardTrigger asChild>
+                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                    i
+                  </Badge>
+                </HoverCardTrigger>
+                <HoverCardContent className="w-80 p-4">
+                  <div className="flex flex-col gap-3">
+                    <CardTitle>List of Non-Active Deals</CardTitle>
+                    <CardDescription>
+                      A table of <span className="text-foreground font-medium">non-active deals</span> showing atributes such as name, stage, expected and actual value.
+                    </CardDescription>
+                    <div className="text-sm">
+                      <span className="font-semibold">Includes stages:</span>
+                      <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
+                        <li>New</li>
+                        <li>Contacted </li>
+                        <li>Interested</li>
+                        <li>Delayed</li>
+                        <li>Lost</li>
+                      </ul>
+                    </div>
+                  </div>
+                </HoverCardContent>
+              </HoverCard>
+          </div>
         </CardHeader>
         <CardContent>
           <Table>
