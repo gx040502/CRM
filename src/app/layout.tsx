@@ -25,16 +25,15 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const session = await getSession();
-  const preferences = (session?.preferences as UserPreferences) || {};
-  const defaultTheme = preferences.theme || "light";
+  const user = await getSession();
+  const savedTheme = (user?.preferences as UserPreferences)?.theme;
 
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <ThemeProvider
           attribute="class"
-          defaultTheme={defaultTheme}
+          defaultTheme={savedTheme || "system"}
           enableSystem
           disableTransitionOnChange
         >

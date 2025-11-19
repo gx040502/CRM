@@ -1,6 +1,6 @@
 import { getCompaniesForContactForm } from "@/app/actions/contacts";
 import ContactForm from "@/components/contacts/contact-form";
-import { AppSidebar } from "@/components/sidebar/app-sidebar";
+import { AppSidebarWrapper } from "@/components/sidebar/app-sidebar-wrapper";
 import { Header } from "@/components/sidebar/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { requireRoles } from "@/lib/auth";
@@ -17,7 +17,7 @@ export default async function Page() {
 
   return (
     <SidebarProvider>
-      <AppSidebar user={user} />
+      <AppSidebarWrapper user={user} />
       <SidebarInset>
         <Header title="Contacts" subTitle="New" />
         <ContactForm companyList={companyList} />

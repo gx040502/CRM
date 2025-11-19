@@ -5,7 +5,7 @@ import {
   getContactCoreRelations,
 } from "@/app/actions/contacts";
 import ContactDetails from "@/components/contacts/contact-details";
-import { AppSidebar } from "@/components/sidebar/app-sidebar";
+import { AppSidebarWrapper } from "@/components/sidebar/app-sidebar-wrapper";
 import { Header } from "@/components/sidebar/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { requireRoles } from "@/lib/auth";
@@ -32,7 +32,7 @@ export default async function Page({ params }: Readonly<{ params: Promise<{ id: 
 
   return (
     <SidebarProvider>
-      <AppSidebar user={user} />
+      <AppSidebarWrapper user={user} />
       <SidebarInset>
         <Header title="Contacts" subTitle={contact.name} />
         <ContactDetails

@@ -1,4 +1,4 @@
-import { UserRole } from "@/lib/types/prisma";
+import { LogAction, UserRole } from "@/lib/types/prisma";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -24,4 +24,8 @@ export function formatPhoneNumber(value: string) {
 
 export function formatMYRCurrency(amount: number) {
   return `RM ${amount.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+export function buildLogMessage(action: LogAction, entity: string, username: string) {
+  return `${entity} ${action.toLowerCase()}d by ${username}`;
 }

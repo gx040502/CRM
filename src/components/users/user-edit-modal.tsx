@@ -9,9 +9,9 @@ import {
 } from "@/components/ui/dialog";
 import { FieldGroup } from "@/components/ui/field";
 import { FormInput, FormSelect } from "@/lib/form-utils";
+import { UserCompany, UserRole } from "@/lib/types/prisma";
 import { UserEditFormData, userEditSchema } from "@/schemas/user";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { UserCompany, UserRole } from "@prisma/client";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 

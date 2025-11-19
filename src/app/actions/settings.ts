@@ -2,6 +2,7 @@
 
 import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { LogAction, UserCompany } from "@/lib/types/prisma";
 import {
   AccountFormData,
   accountSchema,
@@ -10,9 +11,12 @@ import {
   PasswordFormData,
   passwordSchema,
 } from "@/schemas/settings";
+import { NodeEnv } from "@/types/enums/node-env";
 import { UserPreferences } from "@/types/user-preferences";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { logEvent } from "./logs";
 
 export async function getGeminiKey(id: string) {
   try {
@@ -37,7 +41,15 @@ export async function updateAccount(id: string, data: AccountFormData) {
   const { username, email } = validationResult.data;
 
   try {
-    const existingAccount = await prisma.user.findFirst({
+    const existingUser = await prisma.user.findUnique({
+      where: { id },
+      select: { id: true, password: true },
+    });
+    if (!existingUser) {
+      return { error: "User not found" };
+    }
+
+    const conflictUser = await prisma.user.findFirst({
       where: {
         OR: [{ username }, { email }],
         NOT: { id },
@@ -45,12 +57,12 @@ export async function updateAccount(id: string, data: AccountFormData) {
       select: { id: true, username: true, email: true },
     });
 
-    if (existingAccount) {
-      if (existingAccount.username === username) {
+    if (conflictUser) {
+      if (conflictUser.username === username) {
         return { error: "A user with this username already exists" };
       }
 
-      if (existingAccount.email === email) {
+      if (conflictUser.email === email) {
         return { error: "A user with this email already exists" };
       }
     }
@@ -59,6 +71,8 @@ export async function updateAccount(id: string, data: AccountFormData) {
       where: { id },
       data: { username, email },
     });
+
+    await logEvent(LogAction.UPDATE, "Settings", existingUser.id);
 
     revalidatePath(`/settings`);
     return { success: true };
@@ -78,17 +92,16 @@ export async function updateAccountPassword(id: string, data: PasswordFormData) 
   const { oldPassword, newPassword } = validationResult.data;
 
   try {
-    const dbUser = await prisma.user.findUnique({
+    const existingUser = await prisma.user.findUnique({
       where: { id },
-      select: { password: true },
+      select: { id: true, password: true },
     });
-
-    if (!dbUser) {
+    if (!existingUser) {
       return { error: "User not found" };
     }
 
     // Verify old password
-    const isMatch = await bcrypt.compare(oldPassword, dbUser.password);
+    const isMatch = await bcrypt.compare(oldPassword, existingUser.password);
     if (!isMatch) {
       return { error: "Old password is incorrect" };
     }
@@ -99,6 +112,8 @@ export async function updateAccountPassword(id: string, data: PasswordFormData) 
       where: { id },
       data: { password: hashedPassword },
     });
+
+    await logEvent(LogAction.UPDATE, "Settings", existingUser.id);
 
     revalidatePath("/settings");
     return { success: true };
@@ -118,10 +133,15 @@ export async function updateGemini(id: string, data: ApiKeyFormData) {
   const { geminiKey } = validationResult.data;
 
   try {
+    const existingUser = await prisma.user.findUnique({ where: { id } });
+    if (!existingUser) return { error: "User not found" };
+
     await prisma.user.update({
       where: { id },
       data: { geminiKey },
     });
+
+    await logEvent(LogAction.UPDATE, "Settings", existingUser.id);
 
     revalidatePath(`/settings`);
     return { success: true };
@@ -158,5 +178,37 @@ export async function updateUserPreferences(updates: Partial<UserPreferences>) {
   } catch (error) {
     console.error("Error updating user preferences:", error);
     return { error: "Failed to update preferences" };
+  }
+}
+
+export async function setSelectedOrganisation(organisation: UserCompany) {
+  try {
+    (await cookies()).set("selected-organisation", organisation, {
+      httpOnly: false,
+      secure: process.env.NODE_ENV === NodeEnv.PRODUCTION,
+      sameSite: "lax",
+      maxAge: 60 * 60 * 24 * 365, // 1 year
+    });
+
+    revalidatePath("/", "layout");
+  } catch (error) {
+    console.error("Error setting selected organisation:", error);
+    throw error;
+  }
+}
+
+export async function getSelectedOrganisation(userCompany: UserCompany) {
+  try {
+    const cookieStore = await cookies();
+    const selected = cookieStore.get("selected-organisation")?.value as UserCompany | undefined;
+
+    if (selected && Object.values(UserCompany).includes(selected)) {
+      return selected;
+    }
+
+    return userCompany;
+  } catch (error) {
+    console.error("Error getting selected organisation:", error);
+    return userCompany;
   }
 }

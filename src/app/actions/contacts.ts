@@ -2,10 +2,12 @@
 
 import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { LogAction } from "@/lib/types/prisma";
 import { isManagerOrAdmin } from "@/lib/utils";
 import { ContactFormData, contactSchema } from "@/schemas/contact";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { logEvent } from "./logs";
 
 export async function getContactList() {
   try {
@@ -93,6 +95,8 @@ export async function createContact(data: ContactFormData) {
         ownerId: user.id,
       },
     });
+
+    await logEvent(LogAction.CREATE, "Contact", contact.id.toString());
   } catch (error) {
     console.error("Error creating contact:", error);
     return { error: "Failed to create contact" };
@@ -142,6 +146,8 @@ export async function updateContact(id: number, data: ContactFormData) {
         companyId,
       },
     });
+
+    await logEvent(LogAction.UPDATE, "Contact", existingContact.id.toString());
 
     revalidatePath(`/contacts/${id}`);
     return { success: true };

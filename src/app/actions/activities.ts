@@ -2,22 +2,24 @@
 
 import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { LogAction } from "@/lib/types/prisma";
 import { ActivityFormData, activitySchema } from "@/schemas/activity";
 import { revalidatePath } from "next/cache";
+import { logEvent } from "./logs";
 
 export async function createActivity(data: ActivityFormData, pathname: string) {
+  const user = await requireAuth();
+
+  const validationResult = activitySchema.safeParse(data);
+  if (!validationResult.success) {
+    const firstError = validationResult.error.issues[0]?.message;
+    return { error: firstError || "Validation failed" };
+  }
+
+  const { date, type, description, contactId, dealId } = validationResult.data;
+
   try {
-    const user = await requireAuth();
-
-    const validationResult = activitySchema.safeParse(data);
-    if (!validationResult.success) {
-      const firstError = validationResult.error.issues[0]?.message;
-      return { error: firstError || "Validation failed" };
-    }
-
-    const { date, type, description, contactId, dealId } = validationResult.data;
-
-    await prisma.activity.create({
+    const activity = await prisma.activity.create({
       data: {
         date,
         type,
@@ -28,6 +30,8 @@ export async function createActivity(data: ActivityFormData, pathname: string) {
       },
     });
 
+    await logEvent(LogAction.CREATE, "Activity", activity.id.toString());
+
     revalidatePath(pathname);
     return { success: true };
   } catch (error) {
@@ -37,15 +41,15 @@ export async function createActivity(data: ActivityFormData, pathname: string) {
 }
 
 export async function updateActivity(id: number, data: ActivityFormData, pathname: string) {
+  const validationResult = activitySchema.safeParse(data);
+  if (!validationResult.success) {
+    const firstError = validationResult.error.issues[0]?.message;
+    return { error: firstError || "Validation failed" };
+  }
+
+  const { date, type, description, contactId, dealId } = validationResult.data;
+
   try {
-    const validationResult = activitySchema.safeParse(data);
-    if (!validationResult.success) {
-      const firstError = validationResult.error.issues[0]?.message;
-      return { error: firstError || "Validation failed" };
-    }
-
-    const { date, type, description, contactId, dealId } = validationResult.data;
-
     const existingActivity = await prisma.activity.findFirst({ where: { id } });
     if (!existingActivity) return { error: "Activity not found" };
 
@@ -59,6 +63,8 @@ export async function updateActivity(id: number, data: ActivityFormData, pathnam
         dealId: dealId ?? null,
       },
     });
+
+    await logEvent(LogAction.UPDATE, "Activity", existingActivity.id.toString());
 
     revalidatePath(pathname);
     return { success: true };

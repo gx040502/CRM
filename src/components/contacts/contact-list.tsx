@@ -43,7 +43,7 @@ export default function ContactList({
   const [search, setSearch] = useState("");
 
   const viewStore = useViewStore();
-  const currentView = viewStore.views.contacts ?? userLayouts?.contacts ?? ViewType.CARD;
+  const currentView = viewStore.views.contacts ?? userLayouts?.contacts ?? ViewType.TABLE;
 
   const handleViewChange = (value: string) => {
     viewStore.setView("contacts", value as ViewType);

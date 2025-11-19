@@ -2,7 +2,7 @@ import { getDealActivityList } from "@/app/actions/activities";
 import { getContactList } from "@/app/actions/contacts";
 import { getDeal, getDealCoreRelations } from "@/app/actions/deals";
 import DealDetails from "@/components/deals/deal-details";
-import { AppSidebar } from "@/components/sidebar/app-sidebar";
+import { AppSidebarWrapper } from "@/components/sidebar/app-sidebar-wrapper";
 import { Header } from "@/components/sidebar/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { requireRoles } from "@/lib/auth";
@@ -29,7 +29,7 @@ export default async function Page({ params }: Readonly<{ params: Promise<{ id: 
 
   return (
     <SidebarProvider>
-      <AppSidebar user={user} />
+      <AppSidebarWrapper user={user} />
       <SidebarInset>
         <Header title="Deals" subTitle={deal.name} />
         <DealDetails

@@ -1,6 +1,5 @@
 import { UserRole } from "@/lib/types/prisma";
-import { UserCompany } from "@/types/enums/user-company";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, UserCompany } from "@prisma/client";
 import * as bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();

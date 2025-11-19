@@ -1,6 +1,6 @@
 import { getDeals } from "@/app/actions/deals";
 import DealList from "@/components/deals/deal-list";
-import { AppSidebar } from "@/components/sidebar/app-sidebar";
+import { AppSidebarWrapper } from "@/components/sidebar/app-sidebar-wrapper";
 import { Header } from "@/components/sidebar/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { requireRoles } from "@/lib/auth";
@@ -15,7 +15,7 @@ export default async function Page() {
 
   return (
     <SidebarProvider>
-      <AppSidebar user={user} />
+      <AppSidebarWrapper user={user} />
       <SidebarInset className="overflow-hidden">
         <Header title="Deals" />
         <DealList dealList={dealList} userLayouts={userLayouts} />

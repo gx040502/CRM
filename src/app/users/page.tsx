@@ -1,22 +1,23 @@
-import { getSelectedCompany, getUserList} from "@/app/actions/users";
-import { AppSidebar } from "@/components/sidebar/app-sidebar";
+import { getUserList } from "@/app/actions/users";
+import { AppSidebarWrapper } from "@/components/sidebar/app-sidebar-wrapper";
 import { Header } from "@/components/sidebar/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import UsersPage from "@/components/users/user-list";
 import { requireRoles } from "@/lib/auth";
 import { UserRole } from "@/lib/types/prisma";
 import { UserPreferences } from "@/types/user-preferences";
+import { getSelectedOrganisation } from "../actions/settings";
 
 export default async function Page() {
   const user = await requireRoles([UserRole.MANAGER, UserRole.ADMIN]);
   const userLayouts = (user.preferences as UserPreferences)?.layouts;
 
-  const selectedCompany = await getSelectedCompany(user.company);
-  const userList = await getUserList(selectedCompany);
+  const selectedOrganisation = await getSelectedOrganisation(user.company);
+  const userList = await getUserList(selectedOrganisation);
 
   return (
     <SidebarProvider>
-      <AppSidebar user={user} />
+      <AppSidebarWrapper user={user} />
       <SidebarInset>
         <Header title="Users" />
         <UsersPage userList={userList} userLayouts={userLayouts} />

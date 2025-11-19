@@ -75,7 +75,6 @@ export default function CompanyList({
       onValueChange={handleViewChange}
       className="flex flex-1 flex-col gap-4 px-4"
     >
-      {" "}
       <div className="grid grid-cols-5 gap-2">
         <InputGroup className="col-span-2">
           <InputGroupInput
@@ -138,7 +137,6 @@ export default function CompanyList({
         </div>
       </TabsContent>
       <TabsContent value={ViewType.TABLE}>
-        {" "}
         <DataTable
           columns={columns}
           data={data}

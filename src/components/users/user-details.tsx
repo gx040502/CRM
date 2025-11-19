@@ -19,13 +19,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { DealStatus } from "@/lib/types/prisma";
 import { formatMYRCurrency } from "@/lib/utils";
+import { ACTIVE_STATUS } from "@/types/enums/deal-status";
 import { Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import UserEditModal from "./user-edit-modal";
-import { DealStatus } from "@/lib/types/prisma";
-import { ACTIVE_STATUS } from "@/types/enums/deal-status";
 
 export default function UserDetails({
   selectedUser,
@@ -43,13 +43,18 @@ export default function UserDetails({
 
   const dealList = tableData.userDeals;
   const activeDeals = dealList.filter((deal) =>
-    (Object.values(ACTIVE_STATUS) as string[]).includes(deal.stage)
+    (Object.values(ACTIVE_STATUS) as string[]).includes(deal.stage),
   );
-  const totalActiveDealValue = activeDeals.reduce((total, deal) => total + (deal.expectedValue || 0), 0);
+  const totalActiveDealValue = activeDeals.reduce(
+    (total, deal) => total + (deal.expectedValue || 0),
+    0,
+  );
 
   const salesTargetAcc = dealList.filter((deal) => deal.stage === DealStatus.WON);
-  const totalSalesTargetAcc = salesTargetAcc.reduce((total, deal) => total + (deal.actualValue || 0), 0);
-
+  const totalSalesTargetAcc = salesTargetAcc.reduce(
+    (total, deal) => total + (deal.actualValue || 0),
+    0,
+  );
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
@@ -68,12 +73,12 @@ export default function UserDetails({
             <Card>
               <CardHeader>
                 <CardDescription>Sales Target</CardDescription>
-                <CardTitle className="text-2xl font-bold">
-                  {formatMYRCurrency(selectedUser.salesTarget || 0)}
-                </CardTitle>
+                <CardTitle className="text-2xl font-bold">50000</CardTitle>
               </CardHeader>
               <CardFooter>
-                <CardDescription>Current : {formatMYRCurrency(totalSalesTargetAcc)}</CardDescription>
+                <CardDescription>
+                  Current : {formatMYRCurrency(totalSalesTargetAcc)}
+                </CardDescription>
               </CardFooter>
             </Card>
             <Card>

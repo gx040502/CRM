@@ -34,17 +34,6 @@ enum DealStatus {
   DELAYED
 }
 
-enum TaskStatus {
-  NOT_STARTED
-  PLANNING
-  IN_PROGRESS
-  ON_HOLD
-  REVIEW
-  COMPLETED
-  KIV
-  CANCELLED
-}
-
 enum ActivityType {
   CALL
   EMAIL
@@ -56,24 +45,25 @@ enum ActivityType {
   PO_ISSUED
 }
 
-model Contact {
-  id        Int      @id @default(autoincrement())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  name      String
-  email     String   @unique
-  jobTitle  String
-  phone     String?
-  linkedIn  String?
-  remark    String?
+enum TaskStatus {
+  NOT_STARTED
+  PLANNING
+  IN_PROGRESS
+  ON_HOLD
+  REVIEW
+  COMPLETED
+  KIV
+  CANCELLED
+}
 
-  company   Company @relation(fields: [companyId], references: [id])
-  companyId Int
-  owner     User    @relation(fields: [ownerId], references: [id])
-  ownerId   String
-
-  deals      Deal[]
-  activities Activity[]
+enum LogAction {
+  CREATE
+  UPDATE
+  DELETE
+  VIEW
+  LOGIN
+  LOGOUT
+  SYNC
 }
 
 model Company {
@@ -89,6 +79,26 @@ model Company {
   contacts Contact[]
 }
 
+model Contact {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  name      String
+  email     String   @unique
+  jobTitle  String
+  phone     String?
+  linkedIn  String?
+  remark    String?
+
+  deals      Deal[]
+  activities Activity[]
+
+  company   Company @relation(fields: [companyId], references: [id])
+  companyId Int
+  owner     User    @relation(fields: [ownerId], references: [id])
+  ownerId   String
+}
+
 model Deal {
   id            Int        @id @default(autoincrement())
   createdAt     DateTime   @default(now())
@@ -99,12 +109,12 @@ model Deal {
   closeDate     DateTime
   stage         DealStatus @default(NEW)
 
-  owner       User       @relation(fields: [ownerId], references: [id])
-  ownerId     String
-  contact    Contact    @relation(fields: [contactId], references: [id])
-  contactId  Int
-
   activities Activity[]
+
+  owner     User    @relation(fields: [ownerId], references: [id])
+  ownerId   String
+  contact   Contact @relation(fields: [contactId], references: [id])
+  contactId Int
 }
 
 model Activity {
@@ -137,15 +147,38 @@ model Task {
   userId String
 }
 
+model Log {
+  id         String    @id @default(cuid())
+  createdAt  DateTime  @default(now())
+  action     LogAction
+  entityType String
+  entityId   String
+  message    String
+
+  user   User?   @relation(fields: [userId], references: [id])
+  userId String?
+}
+
+model Team {
+  id          Int         @id @default(autoincrement())
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  name        String
+  salesTarget Float
+  company     UserCompany
+
+  members User[]
+}
+
 model User {
-  id        String      @id @default(cuid())
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
-  username  String      @unique
-  email     String      @unique
-  password  String
+  id          String      @id @default(cuid())
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  username    String      @unique
+  email       String      @unique
   role        UserRole    @default(MEMBER)
   company     UserCompany
+  password    String
   salesTarget Float
   geminiKey   String?
   preferences Json?
@@ -155,6 +188,10 @@ model User {
   tasks      Task[]
   activities Activity[]
   sessions   Session[]
+  logs       Log[]
+
+  team   Team? @relation(fields: [teamId], references: [id])
+  teamId Int?
 }
 
 model Session {

@@ -1,7 +1,7 @@
 import { getCompanyActivityList } from "@/app/actions/activities";
 import { getCompany, getCompanyCoreRelations } from "@/app/actions/companies";
 import CompanyDetails from "@/components/companies/company-details";
-import { AppSidebar } from "@/components/sidebar/app-sidebar";
+import { AppSidebarWrapper } from "@/components/sidebar/app-sidebar-wrapper";
 import { Header } from "@/components/sidebar/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { requireRoles } from "@/lib/auth";
@@ -22,7 +22,7 @@ export default async function Page({ params }: Readonly<{ params: Promise<{ id: 
 
   return (
     <SidebarProvider>
-      <AppSidebar user={user} />
+      <AppSidebarWrapper user={user} />
       <SidebarInset>
         <Header title="Companies" subTitle={company.name} />
         <CompanyDetails

@@ -9,10 +9,11 @@
     "lint": "eslint",
     "knip": "knip",
     "db:reset": "npx prisma migrate reset",
-    "db:push": "prisma db push",
+    "db:push": "prisma db push --force-reset",
     "db:migrate": "prisma migrate dev",
     "db:format": "prisma format",
     "db:seed": "prisma db seed",
+    "db:seed-dev": "npx tsx prisma/seed-dev.ts",
     "prettier": "prettier -c .",
     "prettier:fix": "prettier -w .",
     "format": "npm run db:format && npm run prettier:fix"

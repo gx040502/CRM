@@ -2,10 +2,12 @@
 
 import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { LogAction } from "@/lib/types/prisma";
 import { isManagerOrAdmin } from "@/lib/utils";
 import { CompanyFormData, companySchema } from "@/schemas/company";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { logEvent } from "./logs";
 
 export async function getCompanyList() {
   try {
@@ -75,6 +77,8 @@ export async function createCompany(data: CompanyFormData, options?: { noRedirec
         address: address || null,
       },
     });
+
+    await logEvent(LogAction.CREATE, "Company", company.id.toString());
   } catch (error) {
     console.error("Error creating company:", error);
     return { error: "Failed to create company" };
@@ -128,6 +132,8 @@ export async function updateCompany(id: number, data: CompanyFormData) {
         address: address || null,
       },
     });
+
+    await logEvent(LogAction.UPDATE, "Company", existingCompany.id.toString());
 
     revalidatePath(`/companies/${id}`);
     return { success: true };

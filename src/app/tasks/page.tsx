@@ -1,5 +1,5 @@
 import { getTasks } from "@/app/actions/tasks";
-import { AppSidebar } from "@/components/sidebar/app-sidebar";
+import { AppSidebarWrapper } from "@/components/sidebar/app-sidebar-wrapper";
 import { Header } from "@/components/sidebar/header";
 import TaskList from "@/components/tasks/task-list";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -15,7 +15,7 @@ export default async function Page() {
 
   return (
     <SidebarProvider>
-      <AppSidebar user={user} />
+      <AppSidebarWrapper user={user} />
       <SidebarInset className="overflow-hidden">
         <Header title="Tasks" />
         <TaskList taskList={taskList} userLayouts={userLayouts} />

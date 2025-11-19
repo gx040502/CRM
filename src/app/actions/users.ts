@@ -5,10 +5,8 @@ import prisma from "@/lib/prisma";
 import { UserCompany } from "@/lib/types/prisma";
 import { isManagerOrAdmin } from "@/lib/utils";
 import { UserEditFormData, userEditSchema, UserFormData, userSchema } from "@/schemas/user";
-import { NodeEnv } from "@/types/enums/node-env";
 import { hash } from "bcryptjs";
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 export async function getUserList(company: UserCompany) {
@@ -25,7 +23,7 @@ export async function getUserList(company: UserCompany) {
       },
       orderBy: { username: "asc" },
     });
-    
+
     return users;
   } catch (error) {
     console.error("Error fetching contacts:", error);
@@ -44,7 +42,6 @@ export async function getUser(id: string) {
         email: true,
         role: true,
         company: true,
-        salesTarget: true,
       },
     });
 
@@ -94,22 +91,21 @@ export async function createUser(data: UserFormData) {
 
     const hashedPassword = await hash(password, 10);
 
-     user = await prisma.user.create({
-      data: { 
-        username, 
-        email, 
-        salesTarget, 
-        password: hashedPassword, 
-        role, 
-        company 
+    user = await prisma.user.create({
+      data: {
+        username,
+        email,
+        salesTarget,
+        password: hashedPassword,
+        role,
+        company,
       },
     });
-
   } catch (error) {
     console.error("Error creating user:", error);
     return { error: "Failed to create user" };
   }
-  
+
   redirect(`/users/${user.id}`);
 }
 
@@ -229,33 +225,3 @@ export async function getUserTableData(id: string) {
   }
 }
 export type UserTableData = Awaited<ReturnType<typeof getUserTableData>>;
-
-export async function setSelectedCompany(company: string) {
-  try {
-    (await cookies()).set("selected-company", company, {
-      httpOnly: false,
-      secure: process.env.NODE_ENV === NodeEnv.PRODUCTION,
-      sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 365, // 1 year
-    });
-  } catch (error) {
-    console.error("Error setting selected company:", error);
-    throw error;
-  }
-}
-
-export async function getSelectedCompany(userCompany: UserCompany): Promise<UserCompany> {
-  try {
-    const cookieStore = await cookies();
-    const selected = cookieStore.get("selected-company")?.value as UserCompany | undefined;
-
-    if (selected && Object.values(UserCompany).includes(selected)) {
-      return selected;
-    }
-
-    return userCompany;
-  } catch (error) {
-    console.error("Error getting selected company:", error);
-    return userCompany;
-  }
-}

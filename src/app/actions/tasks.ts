@@ -2,10 +2,11 @@
 
 import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import { TaskStatus } from "@/lib/types/prisma";
+import { LogAction, TaskStatus } from "@/lib/types/prisma";
 import { TaskFormData, taskSchema } from "@/schemas/task";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { logEvent } from "./logs";
 
 export async function getTasks() {
   try {
@@ -61,7 +62,7 @@ export async function createTask(data: TaskFormData) {
   const { title, description, status, startDate, dueDate } = validationResult.data;
 
   try {
-    await prisma.task.create({
+    const task = await prisma.task.create({
       data: {
         title,
         description,
@@ -72,6 +73,8 @@ export async function createTask(data: TaskFormData) {
       },
     });
 
+    await logEvent(LogAction.CREATE, "Task", task.id.toString());
+
     redirect("/tasks");
   } catch (error) {
     console.error("Error creating task:", error);
@@ -80,16 +83,16 @@ export async function createTask(data: TaskFormData) {
 }
 
 export async function updateTask(id: number, data: TaskFormData) {
+  const validationResult = taskSchema.safeParse(data);
+  if (!validationResult.success) {
+    const firstError = validationResult.error.issues[0]?.message;
+    return { error: firstError || "Validation failed" };
+  }
+
+  const { title, description, status, startDate, dueDate } = validationResult.data;
+
   try {
-    const validationResult = taskSchema.safeParse(data);
-    if (!validationResult.success) {
-      const firstError = validationResult.error.issues[0]?.message;
-      return { error: firstError || "Validation failed" };
-    }
-
-    const { title, description, status, startDate, dueDate } = validationResult.data;
-
-    const existingTask = await prisma.task.findFirst({ where: { id } });
+    const existingTask = await prisma.task.findUnique({ where: { id } });
     if (!existingTask) return { error: "Task not found" };
 
     await prisma.task.update({
@@ -103,6 +106,8 @@ export async function updateTask(id: number, data: TaskFormData) {
       },
     });
 
+    await logEvent(LogAction.UPDATE, "Task", existingTask.id.toString());
+
     revalidatePath(`/tasks`);
     return { success: true };
   } catch (error) {
@@ -111,13 +116,27 @@ export async function updateTask(id: number, data: TaskFormData) {
   }
 }
 
-export async function updateTaskStage(taskId: number, status: TaskStatus) {
+export async function updateTaskStage(id: number, status: TaskStatus) {
+  const user = await requireAuth();
+
   try {
+    const existingTask = await prisma.task.findUnique({ where: { id } });
+    if (!existingTask) return { error: "Task not found" };
+
     await prisma.task.update({
-      where: { id: taskId },
+      where: { id },
       data: { status },
       include: { user: true },
     });
+
+    await logEvent(
+      LogAction.UPDATE,
+      "Task",
+      existingTask.id.toString(),
+      `Task status updated to ${status} by ${user.username}`,
+    );
+
+    revalidatePath('/tasks');
     return { success: true };
   } catch (error) {
     console.error("Error updating task:", error);

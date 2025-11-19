@@ -1,5 +1,5 @@
 import { getUser, getUserCardStats, getUserTableData } from "@/app/actions/users";
-import { AppSidebar } from "@/components/sidebar/app-sidebar";
+import { AppSidebarWrapper } from "@/components/sidebar/app-sidebar-wrapper";
 import { Header } from "@/components/sidebar/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import UserDetails from "@/components/users/user-details";
@@ -19,7 +19,7 @@ export default async function Page({ params }: Readonly<{ params: Promise<{ id: 
 
   return (
     <SidebarProvider>
-      <AppSidebar user={user} />
+      <AppSidebarWrapper user={user} />
       <SidebarInset>
         <Header title="Users" subTitle={selectedUser.username} />
         <UserDetails selectedUser={selectedUser} cardStats={cardStats} tableData={tableData} />

@@ -186,7 +186,7 @@ export function DataTable<TData extends Record<string, unknown>>({
             variant="outline"
             size="sm"
             onClick={() => setPage(page + 1)}
-            disabled={page === totalPages || loading}
+            disabled={page >= totalPages || loading}
           >
             Next
           </Button>
