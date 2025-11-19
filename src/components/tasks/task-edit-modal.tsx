@@ -14,7 +14,7 @@ import {
 import { FieldGroup } from "@/components/ui/field";
 import { FormDate, FormInput, FormSelect, FormTextarea } from "@/lib/form-utils";
 import { TaskFormData, taskSchema } from "@/schemas/task";
-import { TaskStatus as TaskStatusEnum } from "@/types/enums/task-status";
+import { TaskStatusEnum } from "@/types/enums/task-status";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleAlert } from "lucide-react";
 import { useEffect } from "react";
@@ -66,9 +66,7 @@ export default function TaskEditModal({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Edit Task</DialogTitle>
-          <DialogDescription>
-            Make changes to your task here. Click save when you&apos;re done.
-          </DialogDescription>
+          <DialogDescription>Make changes to your task here.</DialogDescription>
         </DialogHeader>
         <FieldGroup>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

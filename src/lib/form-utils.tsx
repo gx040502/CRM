@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -22,7 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { CalendarIcon, Check, ChevronsUpDown, Eye, EyeOff, LucideIcon } from "lucide-react";
+import { CalendarIcon, Check, ChevronsUpDown, Eye, EyeOff, LucideIcon, X } from "lucide-react";
 import { useState } from "react";
 import { Controller, FieldValues, Path, UseFormReturn } from "react-hook-form";
 
@@ -226,7 +227,7 @@ interface FormComboboxProps<T extends FieldValues> {
   form: UseFormReturn<T>;
   name: Path<T>;
   label: string;
-  options: { value: number; label: string }[];
+  options: { value: number | string; label: string }[];
   placeholder?: string;
   searchPlaceholder?: string;
   emptyText?: string;
@@ -367,6 +368,122 @@ export function FormDate<T extends FieldValues>({
           </FieldContent>
         </Field>
       )}
+    />
+  );
+}
+
+interface FormMultiSelectProps<T extends FieldValues> {
+  form: UseFormReturn<T>;
+  name: Path<T>;
+  label: string;
+  options: { value: string; label: string }[];
+  placeholder?: string;
+  searchPlaceholder?: string;
+  emptyText?: string;
+}
+
+export function FormMultiSelect<T extends FieldValues>({
+  form,
+  name,
+  label,
+  options,
+  placeholder = "Select options",
+  searchPlaceholder = "Search...",
+  emptyText = "No results",
+}: Readonly<FormMultiSelectProps<T>>) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Controller
+      control={form.control}
+      name={name}
+      render={({ field, fieldState }) => {
+        const selectedValues = (field.value as string[]) || [];
+
+        const toggleOption = (optionValue: string) => {
+          const newValues = selectedValues.includes(optionValue)
+            ? selectedValues.filter((v) => v !== optionValue)
+            : [...selectedValues, optionValue];
+          field.onChange(newValues);
+        };
+
+        const removeOption = (optionValue: string) => {
+          const newValues = selectedValues.filter((v) => v !== optionValue);
+          field.onChange(newValues);
+        };
+
+        return (
+          <Field>
+            <FieldLabel>{label}</FieldLabel>
+            <FieldContent>
+              <Popover open={open} onOpenChange={setOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className="h-auto min-h-10 w-full justify-start font-normal"
+                    aria-invalid={fieldState.invalid}
+                  >
+                    <div className="flex w-full flex-wrap gap-1">
+                      {selectedValues.length > 0 ? (
+                        selectedValues.map((value) => {
+                          const option = options.find((o) => o.value === value);
+                          return (
+                            <Badge key={value} variant="secondary" className="mr-1">
+                              {option?.label}
+                              <button
+                                type="button"
+                                className="ring-offset-background focus:ring-ring ml-1 rounded-full outline-none focus:ring-2 focus:ring-offset-2"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  removeOption(value);
+                                }}
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            </Badge>
+                          );
+                        })
+                      ) : (
+                        <span className="text-muted-foreground">{placeholder}</span>
+                      )}
+                    </div>
+                    <ChevronsUpDown className="ml-auto h-4 w-4 shrink-0 opacity-50" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
+                  <Command>
+                    <CommandInput placeholder={searchPlaceholder} />
+                    <CommandList>
+                      <CommandEmpty>{emptyText}</CommandEmpty>
+                      <CommandGroup>
+                        {options.map((option) => (
+                          <CommandItem
+                            key={option.value}
+                            onSelect={() => toggleOption(option.value)}
+                          >
+                            <div
+                              className={cn(
+                                "border-primary mr-2 flex h-4 w-4 items-center justify-center rounded-sm border",
+                                selectedValues.includes(option.value)
+                                  ? "bg-primary text-primary-foreground"
+                                  : "opacity-50 [&_svg]:invisible",
+                              )}
+                            >
+                              <Check className="h-4 w-4" />
+                            </div>
+                            {option.label}
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
+              <FieldError>{form.formState.errors[name]?.message as string}</FieldError>
+            </FieldContent>
+          </Field>
+        );
+      }}
     />
   );
 }

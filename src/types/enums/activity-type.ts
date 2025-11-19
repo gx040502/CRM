@@ -1,4 +1,4 @@
-export enum ActivityType {
+export enum ActivityTypeEnum {
   CALL = "Call",
   EMAIL = "Email",
   MEETING = "Meeting",

@@ -1,6 +1,7 @@
 "use client";
 import { ContactListWithCompany } from "@/app/actions/contacts";
 import { DealListWithContact } from "@/app/actions/deals";
+import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -9,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import {
   Table,
   TableBody,
@@ -18,10 +20,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatMYRCurrency } from "@/lib/utils";
+import { ActiveStatusEnum, NonActiveStatusEnum } from "@/types/enums/deal-status";
 import { useRouter } from "next/navigation";
-import { User } from "@/app/actions/users";
-import { ACTIVE_STATUS, NON_ACTIVE_STATUS } from "@/types/enums/deal-status";
-
 
 export default function SalesKPI({
   contacts,
@@ -35,9 +35,11 @@ export default function SalesKPI({
   const salesTarget = 50000;
 
   const activeDeals = deals.filter((deal) =>
-      (Object.values(ACTIVE_STATUS) as string[]).includes(deal.stage)
-    );
-  const nonActiveDeals = deals.filter((deal) => (Object.values(NON_ACTIVE_STATUS) as string[]).includes(deal.stage));
+    (Object.values(ActiveStatusEnum) as string[]).includes(deal.stage),
+  );
+  const nonActiveDeals = deals.filter((deal) =>
+    (Object.values(NonActiveStatusEnum) as string[]).includes(deal.stage),
+  );
   const totalActiveDealValue = activeDeals.reduce((sum, deal) => sum + deal.expectedValue, 0);
 
   return (
@@ -45,7 +47,28 @@ export default function SalesKPI({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <Card>
           <CardHeader>
-            <CardDescription>Total Contacts Added</CardDescription>
+            <div className="flex flex-row items-center justify-between">
+              <CardDescription>Total Contacts Added</CardDescription>
+              <HoverCard>
+                <HoverCardTrigger asChild>
+                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                    i
+                  </Badge>
+                </HoverCardTrigger>
+                <HoverCardContent className="w-80">
+                  <div className="flex justify-between gap-4">
+                    <div className="space-y-1">
+                      <CardTitle>Total Contacts</CardTitle>
+                      <CardDescription>
+                        Total number of all{" "}
+                        <span className="text-foreground font-medium">contacts</span> for both the
+                        overall and the current month.
+                      </CardDescription>
+                    </div>
+                  </div>
+                </HoverCardContent>
+              </HoverCard>
+            </div>
             <CardTitle className="text-2xl font-bold">{totalContacts}</CardTitle>
           </CardHeader>
           <CardFooter>
@@ -54,7 +77,28 @@ export default function SalesKPI({
         </Card>
         <Card>
           <CardHeader>
-            <CardDescription>Sales Target</CardDescription>
+            <div className="flex flex-row items-center justify-between">
+              <CardDescription>Sales Target</CardDescription>
+              <HoverCard>
+                <HoverCardTrigger asChild>
+                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                    i
+                  </Badge>
+                </HoverCardTrigger>
+                <HoverCardContent className="w-80">
+                  <div className="flex justify-between gap-4">
+                    <div className="space-y-1">
+                      <h4 className="text-sm font-semibold">Sales Target</h4>
+
+                      <p className="text-muted-foreground text-sm leading-relaxed">
+                        <span className="text-foreground font-medium">Sales target</span> of each
+                        user and their current sales they had accumulated.
+                      </p>
+                    </div>
+                  </div>
+                </HoverCardContent>
+              </HoverCard>
+            </div>
             <CardTitle className="text-2xl font-bold break-words whitespace-normal">
               {formatMYRCurrency(salesTarget)}
             </CardTitle>
@@ -62,7 +106,37 @@ export default function SalesKPI({
         </Card>
         <Card>
           <CardHeader>
-            <CardDescription>Total Value of Active Deals</CardDescription>
+            <div className="flex flex-row items-center justify-between">
+              <CardDescription>Total Value of Active Deals</CardDescription>
+              <HoverCard>
+                <HoverCardTrigger asChild>
+                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                    i
+                  </Badge>
+                </HoverCardTrigger>
+                <HoverCardContent className="w-80 p-4">
+                  <div className="flex flex-col gap-3">
+                    <h4 className="text-sm font-semibold">Total Active Deals</h4>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                      Total value of all{" "}
+                      <span className="text-foreground font-medium">active deals</span> for the
+                      overall pipeline
+                    </p>
+                    <div className="text-sm">
+                      <span className="font-semibold">Includes stages:</span>
+                      <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
+                        <li>Qualified</li>
+                        <li>Follow Up</li>
+                        <li>Meeting & Presentation</li>
+                        <li>Demo / POC</li>
+                        <li>Proposal Sent</li>
+                        <li>Negotiation</li>
+                      </ul>
+                    </div>
+                  </div>
+                </HoverCardContent>
+              </HoverCard>
+            </div>
             <CardTitle className="text-2xl font-bold break-words whitespace-normal">
               {formatMYRCurrency(totalActiveDealValue)}
             </CardTitle>

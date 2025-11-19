@@ -2,7 +2,7 @@
 
 import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import { LogAction, UserCompany } from "@/lib/types/prisma";
+import { BusinessUnit, LogAction } from "@/lib/types/prisma";
 import {
   AccountFormData,
   accountSchema,
@@ -11,7 +11,7 @@ import {
   PasswordFormData,
   passwordSchema,
 } from "@/schemas/settings";
-import { NodeEnv } from "@/types/enums/node-env";
+import { NodeEnvEnum } from "@/types/enums/node-env";
 import { UserPreferences } from "@/types/user-preferences";
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
@@ -181,11 +181,11 @@ export async function updateUserPreferences(updates: Partial<UserPreferences>) {
   }
 }
 
-export async function setSelectedOrganisation(organisation: UserCompany) {
+export async function setSelectedBusinessUnit(businessUnit: BusinessUnit) {
   try {
-    (await cookies()).set("selected-organisation", organisation, {
+    (await cookies()).set("selected-business-unit", businessUnit, {
       httpOnly: false,
-      secure: process.env.NODE_ENV === NodeEnv.PRODUCTION,
+      secure: process.env.NODE_ENV === NodeEnvEnum.PRODUCTION,
       sameSite: "lax",
       maxAge: 60 * 60 * 24 * 365, // 1 year
     });
@@ -197,18 +197,18 @@ export async function setSelectedOrganisation(organisation: UserCompany) {
   }
 }
 
-export async function getSelectedOrganisation(userCompany: UserCompany) {
+export async function getSelectedBusinessUnit(businessUnit: BusinessUnit) {
   try {
     const cookieStore = await cookies();
-    const selected = cookieStore.get("selected-organisation")?.value as UserCompany | undefined;
+    const selected = cookieStore.get("selected-business-unit")?.value as BusinessUnit | undefined;
 
-    if (selected && Object.values(UserCompany).includes(selected)) {
+    if (selected && Object.values(BusinessUnit).includes(selected)) {
       return selected;
     }
 
-    return userCompany;
+    return businessUnit;
   } catch (error) {
     console.error("Error getting selected organisation:", error);
-    return userCompany;
+    return businessUnit;
   }
 }

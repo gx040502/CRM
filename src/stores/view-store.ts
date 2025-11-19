@@ -1,10 +1,10 @@
 import { updateUserPreferences } from "@/app/actions/settings";
-import { ViewType } from "@/types/enums/view-type";
+import { ViewTypeEnum } from "@/types/enums/view-type";
 import { create } from "zustand";
 
 interface ViewStore {
-  views: Record<string, ViewType>;
-  setView: (page: string, view: ViewType) => void;
+  views: Record<string, ViewTypeEnum>;
+  setView: (page: string, view: ViewTypeEnum) => void;
 }
 
 export const useViewStore = create<ViewStore>((set, get) => ({

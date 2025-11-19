@@ -13,7 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ColumnDef, DataTable } from "@/lib/data-table";
 import type { Company } from "@/lib/types/prisma";
 import { useViewStore } from "@/stores/view-store";
-import { ViewType } from "@/types/enums/view-type";
+import { ViewTypeEnum } from "@/types/enums/view-type";
 import { Ellipsis, LayoutGrid, List, PlusIcon, SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -30,15 +30,15 @@ type CompanyTableRow = {
 export default function CompanyList({
   companyList,
   userLayouts,
-}: Readonly<{ companyList: Company[]; userLayouts: Record<string, ViewType> | undefined }>) {
+}: Readonly<{ companyList: Company[]; userLayouts: Record<string, ViewTypeEnum> | undefined }>) {
   const router = useRouter();
   const [search, setSearch] = useState("");
 
   const viewStore = useViewStore();
-  const currentView = viewStore.views.companies ?? userLayouts?.companies ?? ViewType.CARD;
+  const currentView = viewStore.views.companies ?? userLayouts?.companies ?? ViewTypeEnum.CARD;
 
   const handleViewChange = (value: string) => {
-    viewStore.setView("companies", value as ViewType);
+    viewStore.setView("companies", value as ViewTypeEnum);
   };
 
   const filteredCompanies = useMemo(() => {
@@ -94,10 +94,10 @@ export default function CompanyList({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="center">
             <TabsList className="w-full">
-              <TabsTrigger value={ViewType.CARD} className="flex-1">
+              <TabsTrigger value={ViewTypeEnum.CARD} className="flex-1">
                 <LayoutGrid />
               </TabsTrigger>
-              <TabsTrigger value={ViewType.TABLE} className="flex-1">
+              <TabsTrigger value={ViewTypeEnum.TABLE} className="flex-1">
                 <List />
               </TabsTrigger>
             </TabsList>
@@ -113,7 +113,7 @@ export default function CompanyList({
           </Button>
         </div>
       </div>
-      <TabsContent value={ViewType.CARD}>
+      <TabsContent value={ViewTypeEnum.CARD}>
         <div className="grid auto-rows-min gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredCompanies.length > 0 ? (
             filteredCompanies.map((company) => (
@@ -136,7 +136,7 @@ export default function CompanyList({
           )}
         </div>
       </TabsContent>
-      <TabsContent value={ViewType.TABLE}>
+      <TabsContent value={ViewTypeEnum.TABLE}>
         <DataTable
           columns={columns}
           data={data}

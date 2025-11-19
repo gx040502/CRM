@@ -18,7 +18,6 @@ import { useRouter } from "next/navigation";
 export default function CalendarView({ events }: { events: CalendarEvent[] }) {
   const router = useRouter();
 
-  console.log("Rendering CalendarView with events:", events);
   return (
     <div className="flex flex-1 flex-col gap-4 px-4">
       <Calendar events={events}>

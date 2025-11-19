@@ -2,23 +2,25 @@
 
 import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import { UserCompany } from "@/lib/types/prisma";
+import { BusinessUnit, LogAction, UserRole } from "@/lib/types/prisma";
 import { isManagerOrAdmin } from "@/lib/utils";
 import { UserEditFormData, userEditSchema, UserFormData, userSchema } from "@/schemas/user";
 import { hash } from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { logEvent } from "./logs";
+import { getSelectedBusinessUnit } from "./settings";
 
-export async function getUserList(company: UserCompany) {
+export async function getUserList(businessUnit: BusinessUnit) {
   try {
     const users = await prisma.user.findMany({
-      where: { company },
+      where: { businessUnit },
       select: {
         id: true,
         username: true,
         email: true,
         role: true,
-        company: true,
+        businessUnit: true,
         salesTarget: true,
       },
       orderBy: { username: "asc" },
@@ -41,7 +43,8 @@ export async function getUser(id: string) {
         username: true,
         email: true,
         role: true,
-        company: true,
+        businessUnit: true,
+        salesTarget: true,
       },
     });
 
@@ -65,9 +68,10 @@ export async function createUser(data: UserFormData) {
     return { error: firstError || "Validation failed" };
   }
 
-  const { username, email, salesTarget, role, company, password } = validationResult.data;
+  const { username, email, salesTarget, role, password } = validationResult.data;
 
   let user;
+  let userBusinessUnit = currentUser.businessUnit;
   try {
     const existingUser = await prisma.user.findFirst({
       where: {
@@ -76,20 +80,20 @@ export async function createUser(data: UserFormData) {
       select: { id: true, username: true, email: true },
     });
     if (existingUser) {
-      const error: Record<string, string[]> = {};
-
       if (existingUser.username === username) {
-        error.username = ["Username already exists"];
+        return { error: "A user with this username already exists" };
       }
 
       if (existingUser.email === email) {
-        error.email = ["Email already in use"];
+        return { error: "A user with this email already exists" };
       }
-
-      return { error };
     }
 
     const hashedPassword = await hash(password, 10);
+
+    if (currentUser.role === UserRole.ADMIN) {
+      userBusinessUnit = await getSelectedBusinessUnit(currentUser.businessUnit);
+    }
 
     user = await prisma.user.create({
       data: {
@@ -98,9 +102,11 @@ export async function createUser(data: UserFormData) {
         salesTarget,
         password: hashedPassword,
         role,
-        company,
+        businessUnit: userBusinessUnit,
       },
     });
+
+    await logEvent(LogAction.CREATE, "User", user.id.toString());
   } catch (error) {
     console.error("Error creating user:", error);
     return { error: "Failed to create user" };
@@ -121,7 +127,7 @@ export async function updateUser(id: string, data: UserEditFormData) {
     return { error: firstError || "Validation failed" };
   }
 
-  const { username, email, role, company } = validationResult.data;
+  const { username, email, role } = validationResult.data;
 
   try {
     // Check if username or email is already taken by another user
@@ -149,7 +155,6 @@ export async function updateUser(id: string, data: UserEditFormData) {
         username,
         email,
         role,
-        company,
       },
     });
 

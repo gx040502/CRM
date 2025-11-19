@@ -13,7 +13,7 @@ import {
 import { FieldGroup } from "@/components/ui/field";
 import { FormDate, FormSelect, FormTextarea } from "@/lib/form-utils";
 import { ActivityFormData, activitySchema } from "@/schemas/activity";
-import { ActivityType as ActivityTypeEnum } from "@/types/enums/activity-type";
+import { ActivityTypeEnum } from "@/types/enums/activity-type";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleAlert } from "lucide-react";
 import { usePathname } from "next/navigation";
@@ -67,9 +67,7 @@ export default function ActivityEditModal({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Edit Comment</DialogTitle>
-          <DialogDescription>
-            Make changes to your comment here. Click save when you&apos;re done.
-          </DialogDescription>
+          <DialogDescription>Make changes to your comment here.</DialogDescription>
         </DialogHeader>
         <FieldGroup>
           <div className="grid grid-cols-2 gap-4">

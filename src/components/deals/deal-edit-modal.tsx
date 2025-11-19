@@ -14,7 +14,7 @@ import {
 import { FieldGroup } from "@/components/ui/field";
 import { FormCombobox, FormDate, FormInput, FormSelect } from "@/lib/form-utils";
 import { DealFormData, dealSchema } from "@/schemas/deal";
-import { DealStatus as DealStatusEnum } from "@/types/enums/deal-status";
+import { DealStatusEnum } from "@/types/enums/deal-status";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleAlert } from "lucide-react";
 import { useEffect } from "react";
@@ -22,11 +22,13 @@ import { useForm } from "react-hook-form";
 
 export default function DealEditModal({
   deal,
+  userList,
   contactList,
   openEditModal,
   setOpenEditModal,
 }: Readonly<{
   deal: Deal;
+  userList: { value: string; label: string }[];
   contactList: { value: number; label: string }[];
   openEditModal: boolean;
   setOpenEditModal: (open: boolean) => void;
@@ -40,6 +42,7 @@ export default function DealEditModal({
       actualValue: deal.actualValue || undefined,
       closeDate: deal.closeDate || undefined,
       contactId: deal.contactId,
+      ownerId: deal.ownerId,
     },
   });
 
@@ -52,6 +55,7 @@ export default function DealEditModal({
         actualValue: deal.actualValue || undefined,
         closeDate: deal.closeDate || undefined,
         contactId: deal.contactId,
+        ownerId: deal.ownerId,
       });
     }
   }, [openEditModal, deal, form]);
@@ -70,9 +74,7 @@ export default function DealEditModal({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Edit Deal</DialogTitle>
-          <DialogDescription>
-            Make changes to your deal here. Click save when you&apos;re done.
-          </DialogDescription>
+          <DialogDescription>Make changes to your deal here.</DialogDescription>
         </DialogHeader>
         <FieldGroup>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -119,6 +121,15 @@ export default function DealEditModal({
               name="actualValue"
               label="Actual Value"
               props={{ type: "number", placeholder: "Enter actual value" }}
+            />
+            <FormCombobox
+              form={form}
+              name="ownerId"
+              label="Owner*"
+              options={userList}
+              placeholder="Select user"
+              searchPlaceholder="Search users..."
+              emptyText="No users found"
             />
           </div>
           {form.formState.errors.root?.message && (

@@ -1,6 +1,5 @@
 "use client";
 
-import { User as UserType } from "@/app/actions/users";
 import { NavMain } from "@/components/sidebar/nav-main";
 import { NavUser } from "@/components/sidebar/nav-user";
 import {
@@ -10,9 +9,10 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import { UserCompany as UserCompanyType } from "@/lib/types/prisma";
+import { SessionUser } from "@/lib/auth";
+import { BusinessUnit as BusinessUnitType } from "@/lib/types/prisma";
 import { isManagerOrAdmin } from "@/lib/utils";
-import { UserCompany } from "@/types/enums/user-company";
+import { BusinessUnitEnum } from "@/types/enums/business-unit";
 import {
   AudioWaveform,
   Building2,
@@ -29,22 +29,34 @@ import * as React from "react";
 import { OrganisationSwitcher } from "./organisation-switcher";
 
 const data = {
-  organisations: [
+  businessUnits: [
     {
-      id: UserCompanyType.ASPL,
-      name: UserCompany.ASPL,
+      id: BusinessUnitType.ASPL_DIGITALISATION,
+      name: BusinessUnitEnum.ASPL_DIGITALISATION,
       logo: AudioWaveform,
       plan: "Enterprise",
     },
     {
-      id: UserCompanyType.PIXEVISION,
-      name: UserCompany.PIXEVISION,
+      id: BusinessUnitType.ASPL_AUTOMATION,
+      name: BusinessUnitEnum.ASPL_AUTOMATION,
+      logo: AudioWaveform,
+      plan: "Enterprise",
+    },
+    {
+      id: BusinessUnitType.ASPL_ELECTRIFICATION,
+      name: BusinessUnitEnum.ASPL_ELECTRIFICATION,
+      logo: AudioWaveform,
+      plan: "Enterprise",
+    },
+    {
+      id: BusinessUnitType.PIXEVISION,
+      name: BusinessUnitEnum.PIXEVISION,
       logo: GalleryVerticalEnd,
       plan: "Startup",
     },
     {
-      id: UserCompanyType.OPENRE,
-      name: UserCompany.OPENRE,
+      id: BusinessUnitType.OPENRE,
+      name: BusinessUnitEnum.OPENRE,
       logo: GalleryVerticalEnd,
       plan: "Startup",
     },
@@ -108,11 +120,11 @@ const data = {
 
 export function AppSidebar({
   user,
-  selectedOrganisation,
+  selectedBusinessUnit,
   ...props
 }: React.ComponentProps<typeof Sidebar> & {
-  user: UserType;
-  selectedOrganisation: UserCompanyType;
+  user: SessionUser;
+  selectedBusinessUnit: BusinessUnitType;
 }) {
   const isPrivilegedUser = isManagerOrAdmin(user.role);
 
@@ -120,8 +132,8 @@ export function AppSidebar({
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <OrganisationSwitcher
-          organisations={data.organisations}
-          selectedOrganisation={selectedOrganisation}
+          businessUnits={data.businessUnits}
+          selectedBusinessUnit={selectedBusinessUnit}
         />
       </SidebarHeader>
       <SidebarContent>

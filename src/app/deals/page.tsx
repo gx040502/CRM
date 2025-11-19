@@ -6,12 +6,14 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { requireRoles } from "@/lib/auth";
 import { UserRole } from "@/lib/types/prisma";
 import { UserPreferences } from "@/types/user-preferences";
+import { getSelectedBusinessUnit } from "../actions/settings";
 
 export default async function Page() {
   const user = await requireRoles([UserRole.MANAGER, UserRole.ADMIN, UserRole.MEMBER]);
   const userLayouts = (user.preferences as UserPreferences)?.layouts;
 
-  const dealList = await getDeals();
+  const selectedBusinessUnit = await getSelectedBusinessUnit(user.businessUnit);
+  const dealList = await getDeals(selectedBusinessUnit);
 
   return (
     <SidebarProvider>

@@ -1,12 +1,12 @@
 import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import { LogAction, UserCompany } from "@/lib/types/prisma";
+import { BusinessUnit, LogAction } from "@/lib/types/prisma";
 import { buildLogMessage } from "@/lib/utils";
 
-export async function getLogList(organisation: UserCompany) {
+export async function getLogList(businessUnit: BusinessUnit) {
   try {
     const logs = await prisma.log.findMany({
-      where: { user: { company: organisation } },
+      where: { user: { businessUnit } },
     });
 
     return logs;

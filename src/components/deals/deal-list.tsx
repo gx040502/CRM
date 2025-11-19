@@ -17,8 +17,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DealStatus } from "@/lib/types/prisma";
 import { formatMYRCurrency } from "@/lib/utils";
 import { useViewStore } from "@/stores/view-store";
-import { DealStatus as DealStatusEnum } from "@/types/enums/deal-status";
-import { ViewType } from "@/types/enums/view-type";
+import { DealStatusEnum } from "@/types/enums/deal-status";
+import { ViewTypeEnum } from "@/types/enums/view-type";
 import {
   closestCorners,
   DndContext,
@@ -42,17 +42,17 @@ export default function DealList({
   userLayouts,
 }: Readonly<{
   dealList: DealListWithContact;
-  userLayouts: Record<string, ViewType> | undefined;
+  userLayouts: Record<string, ViewTypeEnum> | undefined;
 }>) {
   const [deals, setDeals] = useState(dealList);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [search, setSearch] = useState("");
 
   const viewStore = useViewStore();
-  const currentView = viewStore.views.deals ?? userLayouts?.deals ?? ViewType.KANBAN;
+  const currentView = viewStore.views.deals ?? userLayouts?.deals ?? ViewTypeEnum.KANBAN;
 
   const handleViewChange = (value: string) => {
-    viewStore.setView("deals", value as ViewType);
+    viewStore.setView("deals", value as ViewTypeEnum);
   };
 
   const handleDragEnd = async (event: DragEndEvent) => {
@@ -103,10 +103,10 @@ export default function DealList({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="center">
             <TabsList className="w-full">
-              <TabsTrigger value={ViewType.KANBAN} className="flex-1">
+              <TabsTrigger value={ViewTypeEnum.KANBAN} className="flex-1">
                 <LayoutGrid />
               </TabsTrigger>
-              <TabsTrigger value={ViewType.LIST} className="flex-1">
+              <TabsTrigger value={ViewTypeEnum.LIST} className="flex-1">
                 <List />
               </TabsTrigger>
             </TabsList>
@@ -122,7 +122,7 @@ export default function DealList({
           </Button>
         </div>
       </div>
-      <TabsContent value={ViewType.KANBAN}>
+      <TabsContent value={ViewTypeEnum.KANBAN}>
         <KanbanView
           deals={filteredDeals}
           activeId={activeId}
@@ -130,7 +130,7 @@ export default function DealList({
           onDragEnd={handleDragEnd}
         />
       </TabsContent>
-      <TabsContent value={ViewType.LIST}>
+      <TabsContent value={ViewTypeEnum.LIST}>
         <ListView
           deals={filteredDeals}
           activeId={activeId}
@@ -170,7 +170,7 @@ function KanbanView({ deals, activeId, setActiveId, onDragEnd }: Readonly<ViewPr
           />
         ))}
         <DragOverlay>
-          {activeDeal && <DealCard deal={activeDeal} variant={ViewType.CARD} />}
+          {activeDeal && <DealCard deal={activeDeal} variant={ViewTypeEnum.CARD} />}
         </DragOverlay>
       </DndContext>
     </div>
@@ -200,7 +200,7 @@ function KanbanColumn({ stage, title, deals }: Readonly<KanbanColumnProps>) {
       <div ref={setNodeRef} className="space-y-2">
         {deals.map((deal) => (
           <DraggableWrapper key={deal.id} dealId={deal.id}>
-            <DealCard deal={deal} variant={ViewType.CARD} />
+            <DealCard deal={deal} variant={ViewTypeEnum.CARD} />
           </DraggableWrapper>
         ))}
       </div>
@@ -229,7 +229,7 @@ function ListView({ deals, activeId, setActiveId, onDragEnd }: Readonly<ViewProp
           />
         ))}
         <DragOverlay>
-          {activeDeal && <DealCard deal={activeDeal} variant={ViewType.LIST} />}
+          {activeDeal && <DealCard deal={activeDeal} variant={ViewTypeEnum.LIST} />}
         </DragOverlay>
       </DndContext>
     </div>
@@ -275,7 +275,7 @@ function ListSection({
         <CollapsibleContent>
           {deals.map((deal) => (
             <DraggableWrapper key={deal.id} dealId={deal.id}>
-              <DealCard deal={deal} variant={ViewType.LIST} />
+              <DealCard deal={deal} variant={ViewTypeEnum.LIST} />
             </DraggableWrapper>
           ))}
         </CollapsibleContent>
@@ -307,10 +307,10 @@ function DraggableWrapper({
 export function DealCard({
   deal,
   variant,
-}: Readonly<{ deal: DealWithContact; variant: ViewType.CARD | ViewType.LIST }>) {
+}: Readonly<{ deal: DealWithContact; variant: ViewTypeEnum.CARD | ViewTypeEnum.LIST }>) {
   return (
     <Link href={`/deals/${deal.id}`}>
-      {variant === ViewType.CARD ? (
+      {variant === ViewTypeEnum.CARD ? (
         <Card>
           <CardHeader>
             <CardTitle className="min-w-0 flex-1 text-sm leading-tight break-words">

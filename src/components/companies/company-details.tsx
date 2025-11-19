@@ -2,7 +2,6 @@
 
 import { CompanyActivityLists } from "@/app/actions/activities";
 import { Company, CompanyCoreRelations } from "@/app/actions/companies";
-import { User } from "@/app/actions/users";
 import ActivityList from "@/components/activities/activity-list";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,8 +14,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { SessionUser } from "@/lib/auth";
 import { formatMYRCurrency, isManagerOrAdmin } from "@/lib/utils";
-import { DealStatus } from "@/types/enums/deal-status";
+import { DealStatusEnum } from "@/types/enums/deal-status";
 import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -32,7 +32,7 @@ export default function CompanyDetails({
   company: Company;
   companyCoreRelations: CompanyCoreRelations;
   activityList: CompanyActivityLists;
-  user: User;
+  user: SessionUser;
 }>) {
   const router = useRouter();
   const [openEditModal, setOpenEditModal] = useState(false);
@@ -115,7 +115,7 @@ export default function CompanyDetails({
                             )?.name
                           }
                         </TableCell>
-                        <TableCell>{DealStatus[deal.stage]}</TableCell>
+                        <TableCell>{DealStatusEnum[deal.stage]}</TableCell>
                         <TableCell>{formatMYRCurrency(deal.expectedValue)}</TableCell>
                         <TableCell>
                           {deal.actualValue ? formatMYRCurrency(deal.actualValue) : "-"}

@@ -14,6 +14,7 @@ export const dealSchema = z
       .optional(),
     closeDate: z.date("Close date is required"),
     contactId: z.number("Contact is required"),
+    ownerId: z.string("Owner is required"),
   })
   .refine(
     ({ stage, actualValue }) => {

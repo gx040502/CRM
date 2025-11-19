@@ -13,7 +13,6 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
 
 export function Header({
   title,
@@ -23,11 +22,6 @@ export function Header({
   subTitle?: string;
 }>) {
   const { theme, setTheme } = useTheme();
-  // const [mounted, setMounted] = useState(false);
-
-  // useEffect(() => {
-  //   setMounted(true);
-  // }, []);
 
   const toggleTheme = async () => {
     const newTheme = theme === "dark" ? "light" : "dark";
@@ -67,8 +61,7 @@ export function Header({
         <Button variant="outline" size="icon" onClick={toggleTheme}>
           {/* Only render theme-dependent icon after mount to avoid SSR hydration mismatch */}
           {/* {mounted ? (theme === "dark" ? <Moon /> : <Sun />) : <Sun />} */}
-                    {theme === "dark" ? <Moon /> : <Sun />}
-
+          {theme === "dark" ? <Moon /> : <Sun />}
         </Button>
       </div>
     </header>

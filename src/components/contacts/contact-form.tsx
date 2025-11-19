@@ -301,6 +301,10 @@ export default function ContactForm({
                   </Alert>
                 )}
               </FieldGroup>
+              <Alert variant="destructive">
+                <CircleAlert />
+                <AlertTitle>Contact cannot be edited or deleted once created.</AlertTitle>
+              </Alert>
             </form>
           </CardContent>
           <CardFooter>

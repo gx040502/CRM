@@ -1,6 +1,6 @@
 "use client";
-
 import { DashboardCardStats, RevenueTimeSeriesData } from "@/app/actions/dashboard";
+import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 
 import {
   ChartConfig,
@@ -25,36 +26,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { cn, formatMYRCurrency } from "@/lib/utils";
-import { useMemo, useState,useEffect } from "react";
+import { formatMYRCurrency } from "@/lib/utils";
+import { useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
-import { CalendarEvent } from "../ui/full-calendar";
-import { Separator } from "@/components/ui/separator";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { CompanyList } from "@/app/actions/companies";
-const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
-const googleTailwindColorMap: Record<string, string> = {
-  "1": "bg-indigo-500",
-  "2": "bg-green-500",
-  "3": "bg-purple-500",
-  "4": "bg-red-500",
-  "5": "bg-teal-500",
-  "6": "bg-gray-500",
-  "7": "bg-green-600",
-  "8": "bg-blue-500",
-  "9": "bg-pink-500",
-  "10": "bg-yellow-400",
-  "11": "bg-orange-500",
-};
-
-const getEventColorClass = (color?: string) => {
-  if (!color) return "bg-gray-400";
-  if (googleTailwindColorMap[color]) return googleTailwindColorMap[color];
-  const asNum = String(Number(color));
-  if (googleTailwindColorMap[asNum]) return googleTailwindColorMap[asNum];
-  return "bg-gray-400";
-};
 const revenueChartConfig = {
   expected: {
     label: "Expected Revenue",
@@ -73,9 +48,10 @@ const revenueChartConfig = {
 export default function Dashboard({
   cardStats,
   revenueTimeSeriesData,
-  todayEvents,
-  companies
-}: Readonly<{ cardStats: DashboardCardStats; revenueTimeSeriesData: RevenueTimeSeriesData; todayEvents: CalendarEvent[]; companies:CompanyList}>) {
+}: Readonly<{
+  cardStats: DashboardCardStats;
+  revenueTimeSeriesData: RevenueTimeSeriesData;
+}>) {
   const [timeRange, setTimeRange] = useState("90d");
   const filteredRevenueData = useMemo(() => {
     const now = new Date();
@@ -97,36 +73,33 @@ export default function Dashboard({
   const [mapQuery, setMapQuery] = useState<string>("");
   const [mapSrc, setMapSrc] = useState<string | null>(null);
 
-  // Resolve company name for current query (used in render)
-  const companyName =
-    companies.find((c) => c.name === mapQuery.trim())?.name ??
-    companies.find((c) => c.address === mapQuery.trim())?.name ??
-    "";
-
-  // Update the embedded map as the user types. Debounced to avoid rapid updates.
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      const q = mapQuery.trim();
-      const qAddress= companies.find(c=>c.name===q)?.address??q;
-      if (!q) {
-        // empty query -> show all company maps (null means show companies list)
-        setMapSrc(null);
-        return;
-      }
-      setMapSrc(
-        `https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${encodeURIComponent(qAddress)}`
-      );
-    }, 300);
-
-    return () => clearTimeout(handler);
-  }, [mapQuery, companies]);
-  
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
       <div className="grid auto-rows-min gap-4 md:grid-cols-3">
         <Card>
           <CardHeader>
-            <CardDescription>Total Contacts</CardDescription>
+            <div className="flex flex-row items-center justify-between">
+              <CardDescription>Total Contacts</CardDescription>
+              <HoverCard>
+                <HoverCardTrigger asChild>
+                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                    i
+                  </Badge>
+                </HoverCardTrigger>
+                <HoverCardContent className="w-80">
+                  <div className="flex justify-between gap-4">
+                    <div className="space-y-1">
+                      <CardTitle>Total Contacts</CardTitle>
+                      <CardDescription>
+                        Total number of all{" "}
+                        <span className="text-foreground font-medium">contacts</span> for both the
+                        overall and the current month.
+                      </CardDescription>
+                    </div>
+                  </div>
+                </HoverCardContent>
+              </HoverCard>
+            </div>
             <CardTitle className="text-2xl font-bold">{cardStats.totalContacts}</CardTitle>
           </CardHeader>
           <CardFooter>
@@ -137,24 +110,88 @@ export default function Dashboard({
         </Card>
         <Card>
           <CardHeader>
-            <CardDescription>Total Active Deals</CardDescription>
+            <div className="flex flex-row items-center justify-between">
+              <CardDescription>Total Active Deals</CardDescription>
+              <HoverCard>
+                <HoverCardTrigger asChild>
+                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                    i
+                  </Badge>
+                </HoverCardTrigger>
+                <HoverCardContent className="w-80 p-4">
+                  <div className="flex flex-col gap-3">
+                    <CardTitle>Total Active Deals</CardTitle>
+                    <CardDescription>
+                      Total number of all{" "}
+                      <span className="text-foreground font-medium">active deals</span> for both the
+                      overall pipeline and the current month.
+                    </CardDescription>
+                    <div className="text-sm">
+                      <span className="font-semibold">Includes stages:</span>
+                      <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
+                        <li>Qualified</li>
+                        <li>Follow Up</li>
+                        <li>Meeting & Presentation</li>
+                        <li>Demo / POC</li>
+                        <li>Proposal Sent</li>
+                        <li>Negotiation</li>
+                      </ul>
+                    </div>
+                  </div>
+                </HoverCardContent>
+              </HoverCard>
+            </div>
             <CardTitle className="text-2xl font-bold">{cardStats.totalActiveDeals}</CardTitle>
           </CardHeader>
           <CardFooter>
-            <CardDescription>{cardStats.activeDealsThisMonth} active deals added this month</CardDescription>
+            <CardDescription>
+              {cardStats.activeDealsThisMonth} active deals added this month
+            </CardDescription>
           </CardFooter>
         </Card>
         <Card>
           <CardHeader>
-            <CardDescription>Total Non-Active Deals</CardDescription>
+            <div className="flex flex-row items-center justify-between">
+              <CardDescription>Total Non-Active Deals</CardDescription>
+              <HoverCard>
+                <HoverCardTrigger asChild>
+                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                    i
+                  </Badge>
+                </HoverCardTrigger>
+
+                <HoverCardContent className="w-80 p-4">
+                  <div className="flex flex-col gap-3">
+                    <CardTitle>Total Non-Active Deals</CardTitle>
+                    <CardDescription>
+                      Total number of all{" "}
+                      <span className="text-foreground font-medium">non-active deals</span> for both
+                      the overall pipeline and the current month.
+                    </CardDescription>
+                    <div className="text-sm">
+                      <span className="font-semibold">Includes stages:</span>
+                      <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
+                        <li>New</li>
+                        <li>Contacteed </li>
+                        <li>Interested</li>
+                        <li>Delayed</li>
+                        <li>Lost</li>
+                      </ul>
+                    </div>
+                  </div>
+                </HoverCardContent>
+              </HoverCard>
+            </div>
             <CardTitle className="text-2xl font-bold">{cardStats.totalNonActiveDeals}</CardTitle>
           </CardHeader>
           <CardFooter>
-            <CardDescription> {cardStats.nonActiveDealsThisMonth} non-active deals added this month</CardDescription>
+            <CardDescription>
+              {cardStats.nonActiveDealsThisMonth} non-active deals added this month
+            </CardDescription>
           </CardFooter>
         </Card>
       </div>
-      <Card >
+      <Card>
         <CardHeader className="flex items-center gap-2 border-b">
           <div className="space-y-1">
             <CardTitle>Total Revenue</CardTitle>
@@ -255,39 +292,92 @@ export default function Dashboard({
           </ChartContainer>
         </CardContent>
       </Card>
-      <div className="grid gap-4 lg:grid-cols-3 ">
-        <div className="h-full flex flex-col gap-4 lg:col-span-1">
-                <Card className="flex-1 flex flex-col" >
-                  <CardHeader>
-                    <CardDescription>Expected Active Revenue:</CardDescription>
-                    <CardTitle className="text-4xl font-bold break-words whitespace-normal my-8">
-                      {formatMYRCurrency(cardStats.totalActiveRevenue)}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardFooter className="mt-auto">
-                    <CardDescription className="break-words whitespace-normal">
-                      {`${formatMYRCurrency(cardStats.totalActiveRevenueThisMonth)} added this month`}
-                    </CardDescription>
-                  </CardFooter>
-                </Card>
-                <Card className="flex-1 flex flex-col">
-                  <CardHeader>
-                    <CardDescription >Total Revenue Realized:</CardDescription>
-                    <CardTitle className="text-4xl font-bold break-words whitespace-normal my-8">
-                      {formatMYRCurrency(cardStats.totalRealisedRevenue)}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardFooter className="mt-auto">
-                    <CardDescription className=" break-words whitespace-normal">
-                      {`${formatMYRCurrency(cardStats.totalRealisedRevenueThisMonth)} added this month`}
-                    </CardDescription>
-                  </CardFooter>
-                </Card>
-          </div>
-        
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="flex h-full flex-col gap-4 lg:col-span-1">
+          <Card className="flex flex-1 flex-col">
+            <CardHeader>
+              <div className="flex flex-row items-center justify-between">
+                <CardDescription>Expected Active Revenue:</CardDescription>
+                <HoverCard>
+                  <HoverCardTrigger asChild>
+                    <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                      i
+                    </Badge>
+                  </HoverCardTrigger>
+                  <HoverCardContent className="w-80 p-4">
+                    <div className="flex flex-col gap-3">
+                      <CardTitle>Expected Active Revenue</CardTitle>
+                      <CardDescription>
+                        Total expected value of all{" "}
+                        <span className="text-foreground font-medium">active deals</span>
+                      </CardDescription>
+                      <div className="text-sm">
+                        <span className="font-semibold">Includes stages:</span>
+                        <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
+                          <li>Qualified</li>
+                          <li>Follow Up</li>
+                          <li>Meeting & Presentation</li>
+                          <li>Demo / POC</li>
+                          <li>Proposal Sent</li>
+                          <li>Negotiation</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </HoverCardContent>
+                </HoverCard>
+              </div>
+              <CardTitle className="my-8 text-4xl font-bold break-words whitespace-normal">
+                {formatMYRCurrency(cardStats.totalActiveRevenue)}
+              </CardTitle>
+            </CardHeader>
+            <CardFooter className="mt-auto">
+              <CardDescription className="break-words whitespace-normal">
+                {`${formatMYRCurrency(cardStats.totalActiveRevenueThisMonth)} added this month`}
+              </CardDescription>
+            </CardFooter>
+          </Card>
+          <Card className="flex flex-1 flex-col">
+            <CardHeader>
+              <div className="flex flex-row items-center justify-between">
+                <CardDescription>Total Revenue Realized:</CardDescription>
+                <HoverCard>
+                  <HoverCardTrigger asChild>
+                    <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                      i
+                    </Badge>
+                  </HoverCardTrigger>
+
+                  <HoverCardContent className="w-80 p-4">
+                    <div className="flex flex-col gap-3">
+                      <CardTitle>Total Revenue Realized</CardTitle>
+                      <CardDescription>
+                        Total actual value of all{" "}
+                        <span className="text-foreground font-medium">closed deals</span>
+                      </CardDescription>
+                      <div className="text-sm">
+                        <span className="font-semibold">Includes stages:</span>
+                        <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
+                          <li>WON</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </HoverCardContent>
+                </HoverCard>
+              </div>
+              <CardTitle className="my-8 text-4xl font-bold break-words whitespace-normal">
+                {formatMYRCurrency(cardStats.totalRealisedRevenue)}
+              </CardTitle>
+            </CardHeader>
+            <CardFooter className="mt-auto">
+              <CardDescription className="break-words whitespace-normal">
+                {`${formatMYRCurrency(cardStats.totalRealisedRevenueThisMonth)} added this month`}
+              </CardDescription>
+            </CardFooter>
+          </Card>
+        </div>
 
         <div className="flex flex-col gap-4 lg:col-span-2">
-          <Card className="h-full flex flex-col">
+          <Card className="flex h-full flex-col">
             <CardHeader className="flex items-center gap-2 border-b">
               <div className="space-y-1">
                 <CardTitle>Total Revenue</CardTitle>
@@ -386,100 +476,6 @@ export default function Dashboard({
                   <ChartLegend content={<ChartLegendContent />} />
                 </AreaChart>
               </ChartContainer>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-      <div className="grid gap-4 lg:grid-cols-3 items-stretch ">
-        <div className="flex flex-col gap-4 lg:col-span-2">
-          <Card className="h-full gap-4 p-3 pt-0 py-5">
-            <div className="mb-3">
-              <input
-                aria-label="Search map"
-                placeholder="Search address or place"
-                className="w-full rounded-md border px-3 py-2 text-sm"
-                value={mapQuery}
-                onChange={(e) => setMapQuery(e.target.value)}
-              />
-            </div>
-            <ScrollArea className="h-90 w-full">
-              <div className="space-y-8">
-                
-                {mapSrc ? (
-                  <div>
-                    <h3 className="font-semibold mb-2">{companyName}</h3>
-                    <iframe
-                      width="100%"
-                      height="300"
-                      style={{ border: 0 }}
-                      loading="lazy"
-                      allowFullScreen
-                      referrerPolicy="no-referrer-when-downgrade"
-                      src={mapSrc}
-                    />
-                  </div>
-                ) : (
-                  <>
-                      {companies.map((company) => (
-                        <div key={company.id}>
-                          <h3 className="font-semibold mb-2">{company.name}</h3>
-                          <iframe
-                            width="100%"
-                            height="300"
-                            style={{ border: 0 }}
-                            loading="lazy"
-                            allowFullScreen
-                            referrerPolicy="no-referrer-when-downgrade"
-                            src={`https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${encodeURIComponent(
-                              company.address ? company.address : ""
-                            )}`}
-                          />
-                        </div>
-                      ))}
-                      {companies.length === 0 && (
-                        <div>
-                          <h3 className="font-semibold mb-2">Default Location</h3>
-                          <iframe
-                            width="100%"
-                            height="300"
-                            style={{ border: 0 }}
-                            loading="lazy"
-                            allowFullScreen
-                            referrerPolicy="no-referrer-when-downgrade"
-                            src={`https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${encodeURIComponent(
-                              "Kuala Lumpur, Malaysia"
-                            )}`}
-                          />
-                        </div>
-                      )}
-                    </>
-                  )}
-              </div>
-            </ScrollArea>
-          </Card>
-        </div>
-        <div className="flex flex-col gap-4 lg:col-span-1">
-          <Card className="h-full ">
-            <CardHeader>
-              <CardTitle>Today's Events</CardTitle>
-            </CardHeader>
-            <Separator />
-            <CardContent>
-                <ScrollArea className="h-90 w-full ">
-                    {todayEvents.map((event)=>(
-                        <div key={event.id} className="flex flex-col flex-1 py-2 border-b hover:bg-accent/90 transition-colors">
-                            <div className="flex items-center gap-2">
-                              <div
-                                  className={cn("shrink-0 size-2 rounded-full", getEventColorClass(event.color))}
-                              ></div>
-                              <CardDescription>
-                                  {new Date(event.start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {new Date(event.end).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                              </CardDescription>
-                            </div>
-                            <CardTitle className="text-lg font-semibold mx-4">{event.title}</CardTitle>
-                        </div>
-                    ))}
-                </ScrollArea>
             </CardContent>
           </Card>
         </div>

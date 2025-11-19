@@ -19,7 +19,7 @@ export async function getSession() {
           username: true,
           email: true,
           role: true,
-          company: true,
+          businessUnit: true,
           preferences: true,
         },
       },
@@ -37,6 +37,7 @@ export async function getSession() {
 
   return session.user;
 }
+export type SessionUser = NonNullable<Awaited<ReturnType<typeof getSession>>>;
 
 export async function requireAuth() {
   const session = await getSession();

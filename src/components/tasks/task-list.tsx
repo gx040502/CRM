@@ -16,8 +16,8 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TaskStatus } from "@/lib/types/prisma";
 import { useViewStore } from "@/stores/view-store";
-import { TaskStatus as TaskStatusEnum } from "@/types/enums/task-status";
-import { ViewType } from "@/types/enums/view-type";
+import { TaskStatusEnum } from "@/types/enums/task-status";
+import { ViewTypeEnum } from "@/types/enums/view-type";
 import {
   closestCorners,
   DndContext,
@@ -42,16 +42,19 @@ type Task = TaskListWithUser[number];
 export default function TaskList({
   taskList,
   userLayouts,
-}: Readonly<{ taskList: TaskListWithUser; userLayouts: Record<string, ViewType> | undefined }>) {
+}: Readonly<{
+  taskList: TaskListWithUser;
+  userLayouts: Record<string, ViewTypeEnum> | undefined;
+}>) {
   const [tasks, setTasks] = useState(taskList);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [search, setSearch] = useState("");
 
   const viewStore = useViewStore();
-  const currentView = viewStore.views.tasks ?? userLayouts?.tasks ?? ViewType.KANBAN;
+  const currentView = viewStore.views.tasks ?? userLayouts?.tasks ?? ViewTypeEnum.KANBAN;
 
   const handleViewChange = (value: string) => {
-    viewStore.setView("tasks", value as ViewType);
+    viewStore.setView("tasks", value as ViewTypeEnum);
   };
 
   const handleDragEnd = async (event: DragEndEvent) => {
@@ -102,10 +105,10 @@ export default function TaskList({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="center">
             <TabsList className="w-full">
-              <TabsTrigger value={ViewType.KANBAN} className="flex-1">
+              <TabsTrigger value={ViewTypeEnum.KANBAN} className="flex-1">
                 <LayoutGrid />
               </TabsTrigger>
-              <TabsTrigger value={ViewType.LIST} className="flex-1">
+              <TabsTrigger value={ViewTypeEnum.LIST} className="flex-1">
                 <List />
               </TabsTrigger>
             </TabsList>
@@ -121,7 +124,7 @@ export default function TaskList({
           </Button>
         </div>
       </div>
-      <TabsContent value={ViewType.KANBAN}>
+      <TabsContent value={ViewTypeEnum.KANBAN}>
         <KanbanView
           tasks={filteredTasks}
           activeId={activeId}
@@ -129,7 +132,7 @@ export default function TaskList({
           onDragEnd={handleDragEnd}
         />
       </TabsContent>
-      <TabsContent value={ViewType.LIST}>
+      <TabsContent value={ViewTypeEnum.LIST}>
         <ListView
           tasks={filteredTasks}
           activeId={activeId}
@@ -169,7 +172,7 @@ function KanbanView({ tasks, activeId, setActiveId, onDragEnd }: Readonly<ViewPr
           />
         ))}
         <DragOverlay>
-          {activeTask && <TaskCard task={activeTask} variant={ViewType.CARD} />}
+          {activeTask && <TaskCard task={activeTask} variant={ViewTypeEnum.CARD} />}
         </DragOverlay>
       </DndContext>
     </div>
@@ -196,7 +199,7 @@ function KanbanColumn({ status, title, tasks }: Readonly<KanbanColumnProps>) {
       <div ref={setNodeRef} className="space-y-2">
         {tasks.map((task) => (
           <DraggableWrapper key={task.id} taskId={task.id}>
-            <TaskCard task={task} variant={ViewType.CARD} />
+            <TaskCard task={task} variant={ViewTypeEnum.CARD} />
           </DraggableWrapper>
         ))}
       </div>
@@ -225,7 +228,7 @@ function ListView({ tasks, activeId, setActiveId, onDragEnd }: Readonly<ViewProp
           />
         ))}
         <DragOverlay>
-          {activeTask && <TaskCard task={activeTask} variant={ViewType.LIST} />}
+          {activeTask && <TaskCard task={activeTask} variant={ViewTypeEnum.LIST} />}
         </DragOverlay>
       </DndContext>
     </div>
@@ -260,7 +263,7 @@ function ListSection({
         <CollapsibleContent>
           {tasks.map((task) => (
             <DraggableWrapper key={task.id} taskId={task.id}>
-              <TaskCard task={task} variant={ViewType.LIST} />
+              <TaskCard task={task} variant={ViewTypeEnum.LIST} />
             </DraggableWrapper>
           ))}
         </CollapsibleContent>
@@ -292,7 +295,7 @@ function DraggableWrapper({
 export function TaskCard({
   task,
   variant,
-}: Readonly<{ task: Task; variant: ViewType.CARD | ViewType.LIST }>) {
+}: Readonly<{ task: Task; variant: ViewTypeEnum.CARD | ViewTypeEnum.LIST }>) {
   const [openEditModal, setOpenEditModal] = useState(false);
   const userInitials = task.user.username.slice(0, 2).toUpperCase();
   const dueDate = task.dueDate ? format(new Date(task.dueDate), "MMM d") : null;
@@ -300,7 +303,7 @@ export function TaskCard({
   return (
     <Dialog open={openEditModal} onOpenChange={setOpenEditModal}>
       <DialogTrigger asChild>
-        {variant === ViewType.CARD ? (
+        {variant === ViewTypeEnum.CARD ? (
           <Card className="cursor-pointer">
             <CardHeader>
               <CardTitle className="min-w-0 flex-1 text-sm leading-tight break-words">

@@ -1,48 +1,58 @@
 "use server";
 
 import prisma from "@/lib/prisma";
-import { ACTIVE_STATUS,NON_ACTIVE_STATUS } from "@/types/enums/deal-status";
+import { ActiveStatusEnum, NonActiveStatusEnum } from "@/types/enums/deal-status";
 
 export async function getDashboardCardStats() {
   const now = new Date();
   const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const thisYear = new Date(now.getFullYear(), 0, 1);
-  
-  try {
 
+  try {
     const totalContacts = await prisma.contact.count();
     const contactsThisMonth = await prisma.contact.count({
       where: { createdAt: { gte: firstDayOfMonth } },
     });
     const totalActiveDeals = await prisma.deal.count({
-      where: { stage: { in: Object.values(ACTIVE_STATUS) } },
+      where: { stage: { in: Object.values(ActiveStatusEnum) } },
     });
     const totalNonActiveDeals = await prisma.deal.count({
-      where: { stage: { in: Object.values(NON_ACTIVE_STATUS) } },
+      where: { stage: { in: Object.values(NonActiveStatusEnum) } },
     });
 
     const activeDealsThisMonth = await prisma.deal.count({
-      where: { createdAt: { gte: firstDayOfMonth }, stage: { in: Object.values(ACTIVE_STATUS) } },
+      where: {
+        createdAt: { gte: firstDayOfMonth },
+        stage: { in: Object.values(ActiveStatusEnum) },
+      },
     });
 
     const nonActiveDealsThisMonth = await prisma.deal.count({
-      where: { createdAt: { gte: firstDayOfMonth } ,stage: { in: Object.values(NON_ACTIVE_STATUS)} },
+      where: {
+        createdAt: { gte: firstDayOfMonth },
+        stage: { in: Object.values(NonActiveStatusEnum) },
+      },
     });
 
     const allExpectedDeals = await prisma.deal.findMany({
-      where: { updatedAt: { gte: thisYear },stage: { in: [...Object.values(ACTIVE_STATUS), ...Object.values(NON_ACTIVE_STATUS)] } },
+      where: {
+        updatedAt: { gte: thisYear },
+        stage: { in: [...Object.values(ActiveStatusEnum), ...Object.values(NonActiveStatusEnum)] },
+      },
       select: {
         expectedValue: true,
       },
     });
 
     const totalExpectedRevenue = allExpectedDeals.reduce((sum, deal) => {
-      return sum + (deal.expectedValue??0);
+      return sum + (deal.expectedValue ?? 0);
     }, 0);
 
-
     const allExpectedDealsThisMonth = await prisma.deal.findMany({
-      where: { createdAt: { gte: firstDayOfMonth }, stage: { in: [...Object.values(ACTIVE_STATUS), ...Object.values(NON_ACTIVE_STATUS)] } },
+      where: {
+        createdAt: { gte: firstDayOfMonth },
+        stage: { in: [...Object.values(ActiveStatusEnum), ...Object.values(NonActiveStatusEnum)] },
+      },
       select: {
         expectedValue: true,
       },
@@ -52,9 +62,8 @@ export async function getDashboardCardStats() {
       return sum + (deal.expectedValue ?? 0);
     }, 0);
 
-
     const allActiveDeals = await prisma.deal.findMany({
-      where: { updatedAt: { gte: thisYear },stage: { in: Object.values(ACTIVE_STATUS) } },
+      where: { updatedAt: { gte: thisYear }, stage: { in: Object.values(ActiveStatusEnum) } },
       select: {
         expectedValue: true,
       },
@@ -64,9 +73,11 @@ export async function getDashboardCardStats() {
       return sum + (deal.expectedValue ?? 0);
     }, 0);
 
-    
     const allActiveDealsThisMonth = await prisma.deal.findMany({
-      where: { createdAt: { gte: firstDayOfMonth }, stage: { in: Object.values(ACTIVE_STATUS) } },
+      where: {
+        createdAt: { gte: firstDayOfMonth },
+        stage: { in: Object.values(ActiveStatusEnum) },
+      },
       select: {
         expectedValue: true,
       },
@@ -75,9 +86,9 @@ export async function getDashboardCardStats() {
     const totalActiveRevenueThisMonth = allActiveDealsThisMonth.reduce((sum, deal) => {
       return sum + (deal.expectedValue ?? 0);
     }, 0);
-    
+
     const allNonActiveDeals = await prisma.deal.findMany({
-      where: { updatedAt: { gte: thisYear },stage: { in: Object.values(NON_ACTIVE_STATUS) } },
+      where: { updatedAt: { gte: thisYear }, stage: { in: Object.values(NonActiveStatusEnum) } },
       select: {
         expectedValue: true,
       },
@@ -86,10 +97,12 @@ export async function getDashboardCardStats() {
     const totalNonActiveRevenue = allNonActiveDeals.reduce((sum, deal) => {
       return sum + (deal.expectedValue ?? 0);
     }, 0);
-    
 
-     const allNonActiveDealsThisMonth = await prisma.deal.findMany({
-      where: { createdAt: { gte: firstDayOfMonth }, stage: { in: Object.values(NON_ACTIVE_STATUS) } },
+    const allNonActiveDealsThisMonth = await prisma.deal.findMany({
+      where: {
+        createdAt: { gte: firstDayOfMonth },
+        stage: { in: Object.values(NonActiveStatusEnum) },
+      },
       select: {
         expectedValue: true,
       },
@@ -98,10 +111,9 @@ export async function getDashboardCardStats() {
     const totalNonActiveRevenueThisMonth = allNonActiveDealsThisMonth.reduce((sum, deal) => {
       return sum + (deal.expectedValue ?? 0);
     }, 0);
-    
- 
+
     const allRealisedDeals = await prisma.deal.findMany({
-      where: { updatedAt: { gte: thisYear },stage: { in: ["WON"] } },
+      where: { updatedAt: { gte: thisYear }, stage: { in: ["WON"] } },
       select: {
         actualValue: true,
       },
@@ -110,8 +122,8 @@ export async function getDashboardCardStats() {
     const totalRealisedRevenue = allRealisedDeals.reduce((sum, deal) => {
       return sum + (deal.actualValue ?? 0);
     }, 0);
- 
-     const allRealisedDealsThisMonth = await prisma.deal.findMany({
+
+    const allRealisedDealsThisMonth = await prisma.deal.findMany({
       where: { createdAt: { gte: firstDayOfMonth }, stage: { in: ["WON"] } },
       select: {
         actualValue: true,
@@ -124,11 +136,11 @@ export async function getDashboardCardStats() {
 
     return {
       totalContacts,
-      contactsThisMonth, 
-      totalActiveDeals, 
-      totalNonActiveDeals, 
-      activeDealsThisMonth, 
-      nonActiveDealsThisMonth, 
+      contactsThisMonth,
+      totalActiveDeals,
+      totalNonActiveDeals,
+      activeDealsThisMonth,
+      nonActiveDealsThisMonth,
       totalExpectedRevenue,
       totalExpectedRevenueThisMonth,
       totalActiveRevenue,
@@ -136,17 +148,17 @@ export async function getDashboardCardStats() {
       totalNonActiveRevenue,
       totalNonActiveRevenueThisMonth,
       totalRealisedRevenue,
-      totalRealisedRevenueThisMonth
+      totalRealisedRevenueThisMonth,
     };
   } catch (error) {
     console.error("Error fetching dashboard stats:", error);
     return {
       totalContacts: 0,
       contactsThisMonth: 0,
-      totalActiveDeals: 0, 
-      totalNonActiveDeals: 0, 
-      activeDealsThisMonth: 0, 
-      nonActiveDealsThisMonth: 0, 
+      totalActiveDeals: 0,
+      totalNonActiveDeals: 0,
+      activeDealsThisMonth: 0,
+      nonActiveDealsThisMonth: 0,
       totalExpectedRevenue: 0,
       totalExpectedRevenueThisMonth: 0,
       totalActiveRevenue: 0,
@@ -154,7 +166,7 @@ export async function getDashboardCardStats() {
       totalNonActiveRevenue: 0,
       totalNonActiveRevenueThisMonth: 0,
       totalRealisedRevenue: 0,
-      totalRealisedRevenueThisMonth: 0
+      totalRealisedRevenueThisMonth: 0,
     };
   }
 }

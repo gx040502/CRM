@@ -1,5 +1,6 @@
 import { getContactList } from "@/app/actions/contacts";
 import { getDeals } from "@/app/actions/deals";
+import { getSelectedBusinessUnit } from "@/app/actions/settings";
 import SalesKPI from "@/components/dashboards/sales-kpi";
 import { AppSidebarWrapper } from "@/components/sidebar/app-sidebar-wrapper";
 import { Header } from "@/components/sidebar/header";
@@ -10,15 +11,17 @@ import { UserRole } from "@/lib/types/prisma";
 export default async function Page() {
   const user = await requireRoles([UserRole.MANAGER, UserRole.ADMIN]);
 
-  const contacts = await getContactList();
-  const deals = await getDeals(); 
+  const selectedBusinessUnit = await getSelectedBusinessUnit(user.businessUnit);
+
+  const contacts = await getContactList(selectedBusinessUnit);
+  const deals = await getDeals(selectedBusinessUnit);
 
   return (
     <SidebarProvider>
       <AppSidebarWrapper user={user} />
       <SidebarInset>
         <Header title="Sales KPI" />
-        <SalesKPI contacts={contacts} deals={deals}  />
+        <SalesKPI contacts={contacts} deals={deals} />
       </SidebarInset>
     </SidebarProvider>
   );

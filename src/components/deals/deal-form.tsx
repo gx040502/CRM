@@ -5,10 +5,11 @@ import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldGroup } from "@/components/ui/field";
+import { SessionUser } from "@/lib/auth";
 import { FormCombobox, FormDate, FormInput, FormSelect } from "@/lib/form-utils";
 import { DealStatus } from "@/lib/types/prisma";
 import { DealFormData, dealSchema } from "@/schemas/deal";
-import { DealStatus as DealStatusEnum } from "@/types/enums/deal-status";
+import { DealStatusEnum } from "@/types/enums/deal-status";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleAlert } from "lucide-react";
 import Link from "next/link";
@@ -16,7 +17,13 @@ import { useForm } from "react-hook-form";
 
 export default function DealForm({
   contactList,
-}: Readonly<{ contactList: { value: number; label: string }[] }>) {
+  userList,
+  user,
+}: Readonly<{
+  contactList: { value: number; label: string }[];
+  userList: { value: string; label: string }[];
+  user: SessionUser;
+}>) {
   const form = useForm<DealFormData>({
     resolver: zodResolver(dealSchema),
     defaultValues: {
@@ -26,6 +33,7 @@ export default function DealForm({
       actualValue: undefined,
       closeDate: undefined,
       contactId: undefined,
+      ownerId: user.id,
     },
   });
 
@@ -91,6 +99,7 @@ export default function DealForm({
                   label="Actual Value"
                   props={{ type: "number", placeholder: "Enter actual value" }}
                 />
+
                 {form.formState.errors.root?.message && (
                   <Alert variant="destructive">
                     <CircleAlert />
@@ -100,6 +109,12 @@ export default function DealForm({
               </div>
             </FieldGroup>
           </form>
+        </CardContent>
+        <CardContent>
+          <Alert variant="destructive">
+            <CircleAlert />
+            <AlertTitle>Deals cannot be edited or deleted once created.</AlertTitle>
+          </Alert>
         </CardContent>
         <CardFooter>
           <Field orientation="horizontal">

@@ -2,16 +2,19 @@
 
 import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import { LogAction } from "@/lib/types/prisma";
+import { BusinessUnit, LogAction } from "@/lib/types/prisma";
 import { isManagerOrAdmin } from "@/lib/utils";
 import { ContactFormData, contactSchema } from "@/schemas/contact";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { logEvent } from "./logs";
 
-export async function getContactList() {
+export async function getContactList(businessUnit?: BusinessUnit) {
   try {
+    const whereClause = businessUnit ? { owner: { businessUnit } } : {};
+
     const contacts = await prisma.contact.findMany({
+      where: whereClause,
       orderBy: { name: "asc" },
       include: { company: { select: { name: true } }, deals: { orderBy: { createdAt: "desc" } } },
     });

@@ -56,9 +56,7 @@ export default function AccountEditModal({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Edit Account</DialogTitle>
-          <DialogDescription>
-            Make changes to your account here. Click save when you&apos;re done.
-          </DialogDescription>
+          <DialogDescription>Make changes to your account here.</DialogDescription>
         </DialogHeader>
         <FieldGroup>
           <div className="grid grid-cols-1 gap-4">

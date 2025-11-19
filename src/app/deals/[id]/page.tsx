@@ -1,6 +1,8 @@
 import { getDealActivityList } from "@/app/actions/activities";
 import { getContactList } from "@/app/actions/contacts";
 import { getDeal, getDealCoreRelations } from "@/app/actions/deals";
+import { getSelectedBusinessUnit } from "@/app/actions/settings";
+import { getUserList } from "@/app/actions/users";
 import DealDetails from "@/components/deals/deal-details";
 import { AppSidebarWrapper } from "@/components/sidebar/app-sidebar-wrapper";
 import { Header } from "@/components/sidebar/header";
@@ -21,6 +23,13 @@ export default async function Page({ params }: Readonly<{ params: Promise<{ id: 
 
   const activityList = await getDealActivityList(Number(id));
 
+  const selectedBusinessUnit = await getSelectedBusinessUnit(user.businessUnit);
+  const users = await getUserList(selectedBusinessUnit);
+  const userList = users.map((user) => ({
+    value: user.id,
+    label: user.username,
+  }));
+
   const contacts = await getContactList();
   const contactList = contacts.map((contact) => ({
     value: contact.id,
@@ -36,6 +45,7 @@ export default async function Page({ params }: Readonly<{ params: Promise<{ id: 
           deal={deal}
           dealCoreRelations={dealCoreRelations}
           activityList={activityList}
+          userList={userList}
           contactList={contactList}
           userId={user.id}
         />

@@ -8,7 +8,7 @@ import { Field, FieldGroup } from "@/components/ui/field";
 import { FormDate, FormInput, FormSelect, FormTextarea } from "@/lib/form-utils";
 import { TaskStatus } from "@/lib/types/prisma";
 import { TaskFormData, taskSchema } from "@/schemas/task";
-import { TaskStatus as TaskStatusEnum } from "@/types/enums/task-status";
+import { TaskStatusEnum } from "@/types/enums/task-status";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleAlert } from "lucide-react";
 import Link from "next/link";

@@ -21,7 +21,8 @@ import {
 } from "@/components/ui/table";
 import { DealStatus } from "@/lib/types/prisma";
 import { formatMYRCurrency } from "@/lib/utils";
-import { ACTIVE_STATUS } from "@/types/enums/deal-status";
+import { BusinessUnitEnum } from "@/types/enums/business-unit";
+import { ActiveStatusEnum } from "@/types/enums/deal-status";
 import { Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -43,7 +44,7 @@ export default function UserDetails({
 
   const dealList = tableData.userDeals;
   const activeDeals = dealList.filter((deal) =>
-    (Object.values(ACTIVE_STATUS) as string[]).includes(deal.stage),
+    (Object.values(ActiveStatusEnum) as string[]).includes(deal.stage),
   );
   const totalActiveDealValue = activeDeals.reduce(
     (total, deal) => total + (deal.expectedValue || 0),
@@ -73,12 +74,10 @@ export default function UserDetails({
             <Card>
               <CardHeader>
                 <CardDescription>Sales Target</CardDescription>
-                <CardTitle className="text-2xl font-bold">50000</CardTitle>
+                <CardTitle className="text-2xl font-bold">{selectedUser.salesTarget}</CardTitle>
               </CardHeader>
               <CardFooter>
-                <CardDescription>
-                  Current : {formatMYRCurrency(totalSalesTargetAcc)}
-                </CardDescription>
+                <CardDescription>Current: {formatMYRCurrency(totalSalesTargetAcc)}</CardDescription>
               </CardFooter>
             </Card>
             <Card>
@@ -201,8 +200,8 @@ export default function UserDetails({
                 <CardDescription>{selectedUser.role}</CardDescription>
               </div>
               <div className="space-y-1">
-                <CardTitle>Company</CardTitle>
-                <CardDescription>{selectedUser.company}</CardDescription>
+                <CardTitle>Business Unit</CardTitle>
+                <CardDescription>{BusinessUnitEnum[selectedUser.businessUnit]}</CardDescription>
               </div>
             </CardContent>
           </Card>

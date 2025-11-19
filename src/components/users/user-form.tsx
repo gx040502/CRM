@@ -4,33 +4,34 @@ import { createUser } from "@/app/actions/users";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldGroup } from "@/components/ui/field";
+import { Separator } from "@/components/ui/separator";
 import { FormInput, FormPasswordInput, FormSelect } from "@/lib/form-utils";
-import { UserCompany, UserRole } from "@/lib/types/prisma";
+import { BusinessUnit, UserRole } from "@/lib/types/prisma";
 import { UserFormData, userSchema } from "@/schemas/user";
+import { BusinessUnitEnum } from "@/types/enums/business-unit";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { startTransition } from "react";
 import { useForm } from "react-hook-form";
-import { Separator } from "@/components/ui/separator";
 
 export default function UserForm() {
   const form = useForm<UserFormData>({
     resolver: zodResolver(userSchema),
     defaultValues: {
       username: "",
+      businessUnit: BusinessUnit.ASPL_AUTOMATION,
       email: "",
-      salesTarget: 0,
       role: UserRole.MEMBER,
-      company: UserCompany.ASPL,
+      salesTarget: 0,
       password: "",
       confirmPassword: "",
     },
   });
 
-  const onSubmit = (data: UserFormData) => {
-    startTransition(async () => {
-      await createUser(data);
-    });
+  const onSubmit = async (data: UserFormData) => {
+    const result = await createUser(data);
+    if (result?.error) {
+      form.setError("root", { type: "server", message: result.error });
+    }
   };
 
   return (
@@ -65,9 +66,12 @@ export default function UserForm() {
                 />
                 <FormSelect
                   form={form}
-                  name="company"
-                  label="Company*"
-                  options={Object.values(UserCompany)}
+                  name="businessUnit"
+                  label="Business Unit*"
+                  options={Object.entries(BusinessUnitEnum).map(([key, value]) => ({
+                    value: key,
+                    label: value,
+                  }))}
                   placeholder="Select Company"
                   selectLabel="Company"
                 />
@@ -82,15 +86,15 @@ export default function UserForm() {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <FormPasswordInput
                   form={form}
-                  name="confirmPassword"
-                  label="Confirm Password*"
-                  props={{ placeholder: "Re-enter password" }}
-                />
-                <FormPasswordInput
-                  form={form}
                   name="password"
                   label="Password*"
                   props={{ placeholder: "Enter password" }}
+                />
+                <FormPasswordInput
+                  form={form}
+                  name="confirmPassword"
+                  label="Confirm Password*"
+                  props={{ placeholder: "Re-enter password" }}
                 />
               </div>
             </FieldGroup>

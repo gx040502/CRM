@@ -41,8 +41,6 @@ export default function CompanyCreateModal({
     const result = await createCompany(data, { noRedirect: true });
     if (result.error) {
       form.setError("root", { type: "server", message: result.error });
-    } else if (result.success && result.company) {
-      onCompanyCreated?.(result.company);
     }
   };
 
@@ -51,9 +49,7 @@ export default function CompanyCreateModal({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Create company</DialogTitle>
-          <DialogDescription>
-            Add your company details details here. Click save when you&apos;re done.
-          </DialogDescription>
+          <DialogDescription>Add your company details details here.</DialogDescription>
           <FieldGroup>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <FormInput

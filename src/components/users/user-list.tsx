@@ -14,7 +14,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ColumnDef, DataTable } from "@/lib/data-table";
 import { useViewStore } from "@/stores/view-store";
-import { ViewType } from "@/types/enums/view-type";
+import { ViewTypeEnum } from "@/types/enums/view-type";
 import { Ellipsis, LayoutGrid, List, PlusIcon, SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -23,15 +23,15 @@ import { useMemo, useState } from "react";
 export default function UserList({
   userList,
   userLayouts,
-}: Readonly<{ userList: UserListType; userLayouts: Record<string, ViewType> | undefined }>) {
+}: Readonly<{ userList: UserListType; userLayouts: Record<string, ViewTypeEnum> | undefined }>) {
   const router = useRouter();
   const [search, setSearch] = useState("");
 
   const viewStore = useViewStore();
-  const currentView = viewStore.views.users ?? userLayouts?.users ?? ViewType.CARD;
+  const currentView = viewStore.views.users ?? userLayouts?.users ?? ViewTypeEnum.CARD;
 
   const handleViewChange = (value: string) => {
-    viewStore.setView("users", value as ViewType);
+    viewStore.setView("users", value as ViewTypeEnum);
   };
 
   const filteredUsers = useMemo(() => {
@@ -40,8 +40,7 @@ export default function UserList({
       return (
         user.username.toLowerCase().includes(searchLower) ||
         user.email.toLowerCase().includes(searchLower) ||
-        user.role.toLowerCase().includes(searchLower) ||
-        user.company.toLowerCase().includes(searchLower)
+        user.role.toLowerCase().includes(searchLower)
       );
     });
   }, [userList, search]);
@@ -52,7 +51,7 @@ export default function UserList({
       username: user.username,
       email: user.email,
       role: user.role,
-      company: user.company,
+      businessUnit: user.businessUnit,
       salesTarget: user.salesTarget,
     }));
   }, [filteredUsers]);
@@ -62,7 +61,6 @@ export default function UserList({
       { id: "username", header: "Username" },
       { id: "email", header: "Email" },
       { id: "role", header: "Role" },
-      { id: "company", header: "Company" },
     ],
     [],
   );
@@ -92,10 +90,10 @@ export default function UserList({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="center">
             <TabsList className="w-full">
-              <TabsTrigger value={ViewType.CARD} className="flex-1">
+              <TabsTrigger value={ViewTypeEnum.CARD} className="flex-1">
                 <LayoutGrid />
               </TabsTrigger>
-              <TabsTrigger value={ViewType.TABLE} className="flex-1">
+              <TabsTrigger value={ViewTypeEnum.TABLE} className="flex-1">
                 <List />
               </TabsTrigger>
             </TabsList>
@@ -111,7 +109,7 @@ export default function UserList({
           </Button>
         </div>
       </div>
-      <TabsContent value={ViewType.CARD}>
+      <TabsContent value={ViewTypeEnum.CARD}>
         <div className="grid auto-rows-min gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredUsers.length > 0 ? (
             filteredUsers.map((user) => (
@@ -122,7 +120,6 @@ export default function UserList({
                     <Badge variant="secondary">{user.role}</Badge>
                   </CardHeader>
                   <CardContent>
-                    <CardDescription>{user.company}</CardDescription>
                     <CardDescription>{user.email}</CardDescription>
                   </CardContent>
                 </Card>
@@ -133,7 +130,7 @@ export default function UserList({
           )}
         </div>
       </TabsContent>
-      <TabsContent value={ViewType.TABLE}>
+      <TabsContent value={ViewTypeEnum.TABLE}>
         <DataTable
           columns={columns}
           data={data}

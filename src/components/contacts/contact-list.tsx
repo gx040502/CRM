@@ -1,6 +1,7 @@
 "use client";
 
 import { ContactListWithCompany } from "@/app/actions/contacts";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -9,12 +10,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ColumnDef, DataTable } from "@/lib/data-table";
 import { useViewStore } from "@/stores/view-store";
-import { DealStatus } from "@/types/enums/deal-status";
-import { ViewType } from "@/types/enums/view-type";
+import { DealStatusEnum } from "@/types/enums/deal-status";
+import { ViewTypeEnum } from "@/types/enums/view-type";
 import { Ellipsis, LayoutGrid, List, PlusIcon, SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -30,23 +32,23 @@ type ContactTableRow = {
   status: string;
 };
 
-const DEAL_STATUSES = Object.keys(DealStatus) as Array<keyof typeof DealStatus>;
+const DEAL_STATUSES = Object.keys(DealStatusEnum) as Array<keyof typeof DealStatusEnum>;
 
 export default function ContactList({
   contactList,
   userLayouts,
 }: Readonly<{
   contactList: ContactListWithCompany;
-  userLayouts: Record<string, ViewType> | undefined;
+  userLayouts: Record<string, ViewTypeEnum> | undefined;
 }>) {
   const router = useRouter();
   const [search, setSearch] = useState("");
 
   const viewStore = useViewStore();
-  const currentView = viewStore.views.contacts ?? userLayouts?.contacts ?? ViewType.TABLE;
+  const currentView = viewStore.views.contacts ?? userLayouts?.contacts ?? ViewTypeEnum.TABLE;
 
   const handleViewChange = (value: string) => {
-    viewStore.setView("contacts", value as ViewType);
+    viewStore.setView("contacts", value as ViewTypeEnum);
   };
 
   const filteredContacts = useMemo(() => {
@@ -70,9 +72,9 @@ export default function ContactList({
       company: contact.company?.name || "-",
       status: contact.deals?.[0]?.stage
         ? DEAL_STATUSES.slice(0, 3).includes(contact.deals[0].stage)
-          ? "Inactive"
-          : "Active"
-        : "Inactive",
+          ? "Not Quality"
+          : "Quality"
+        : "Not Quality",
     }));
   }, [filteredContacts]);
 
@@ -120,10 +122,10 @@ export default function ContactList({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="center">
             <TabsList className="w-full">
-              <TabsTrigger value={ViewType.CARD} className="flex-1">
+              <TabsTrigger value={ViewTypeEnum.CARD} className="flex-1">
                 <LayoutGrid />
               </TabsTrigger>
-              <TabsTrigger value={ViewType.TABLE} className="flex-1">
+              <TabsTrigger value={ViewTypeEnum.TABLE} className="flex-1">
                 <List />
               </TabsTrigger>
             </TabsList>
@@ -142,13 +144,54 @@ export default function ContactList({
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
           <CardHeader>
-            <CardDescription>Total Contacts</CardDescription>
+            <div className="flex flex-row items-center justify-between">
+              <CardDescription>Total Contacts</CardDescription>
+              <HoverCard>
+                <HoverCardTrigger asChild>
+                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                    i
+                  </Badge>
+                </HoverCardTrigger>
+                <HoverCardContent className="w-80">
+                  <div className="flex justify-between gap-4">
+                    <div className="space-y-1">
+                      <CardTitle className="text-sm font-semibold">Total Contacts</CardTitle>
+                      <CardDescription className="text-muted-foreground text-sm leading-relaxed">
+                        Total number of all{" "}
+                        <span className="text-foreground font-medium">contacts</span>
+                      </CardDescription>
+                    </div>
+                  </div>
+                </HoverCardContent>
+              </HoverCard>
+            </div>
             <CardTitle className="text-2xl font-bold">{filteredContacts.length}</CardTitle>
           </CardHeader>
         </Card>
         <Card>
           <CardHeader>
-            <CardDescription>Filtered Results</CardDescription>
+            <div className="flex flex-row items-center justify-between">
+              <CardDescription>Filtered Results</CardDescription>
+              <HoverCard>
+                <HoverCardTrigger asChild>
+                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                    i
+                  </Badge>
+                </HoverCardTrigger>
+                <HoverCardContent className="w-80">
+                  <div className="flex justify-between gap-4">
+                    <div className="space-y-1">
+                      <CardTitle>Total Filtered Contacts</CardTitle>
+                      <CardDescription>
+                        Total number of all{" "}
+                        <span className="text-foreground font-medium">filtered contacts</span> based
+                        on the search bar
+                      </CardDescription>
+                    </div>
+                  </div>
+                </HoverCardContent>
+              </HoverCard>
+            </div>
             <CardTitle className="text-2xl font-bold">
               {search ? filteredContacts.length : contactList.length}
             </CardTitle>
@@ -156,7 +199,27 @@ export default function ContactList({
         </Card>
         <Card>
           <CardHeader>
-            <CardDescription>Companies</CardDescription>
+            <div className="flex flex-row items-center justify-between">
+              <CardDescription>Companies</CardDescription>
+              <HoverCard>
+                <HoverCardTrigger asChild>
+                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                    i
+                  </Badge>
+                </HoverCardTrigger>
+                <HoverCardContent className="w-80">
+                  <div className="flex justify-between gap-4">
+                    <div className="space-y-1">
+                      <CardTitle>Total Number of Comapanies</CardTitle>
+                      <CardDescription>
+                        Total number of all{" "}
+                        <span className="text-foreground font-medium">companies</span> exist
+                      </CardDescription>
+                    </div>
+                  </div>
+                </HoverCardContent>
+              </HoverCard>
+            </div>
             <CardTitle className="text-2xl font-bold">
               {new Set(filteredContacts.map((c) => c.company?.name).filter(Boolean)).size}
             </CardTitle>
@@ -164,12 +227,44 @@ export default function ContactList({
         </Card>
         <Card>
           <CardHeader>
-            <CardDescription>Quality Leads</CardDescription>
+            <div className="flex flex-row items-center justify-between">
+              <CardDescription>Quality Leads</CardDescription>
+              <HoverCard>
+                <HoverCardTrigger asChild>
+                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                    i
+                  </Badge>
+                </HoverCardTrigger>
+                <HoverCardContent className="w-80 p-4">
+                  <div className="flex flex-col gap-3">
+                    <CardTitle>Total Active Deals</CardTitle>
+                    <CardDescription>
+                      Total number of all{" "}
+                      <span className="text-foreground font-medium">quality leads</span>
+                    </CardDescription>
+                    <div className="text-sm">
+                      <span className="font-semibold">Includes stages:</span>
+                      <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
+                        <li>Qualified</li>
+                        <li>Follow Up</li>
+                        <li>Meeting & Presentation</li>
+                        <li>Demo / POC</li>
+                        <li>Proposal Sent</li>
+                        <li>Negotiation</li>
+                        <li>Won</li>
+                        <li>Lost</li>
+                        <li>Delayed</li>
+                      </ul>
+                    </div>
+                  </div>
+                </HoverCardContent>
+              </HoverCard>
+            </div>
             <CardTitle className="text-2xl font-bold">{qualityLeads}</CardTitle>
           </CardHeader>
         </Card>
       </div>
-      <TabsContent value={ViewType.CARD}>
+      <TabsContent value={ViewTypeEnum.CARD}>
         <div className="grid auto-rows-min gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredContacts.length > 0 ? (
             filteredContacts.map((contact) => (
@@ -192,7 +287,7 @@ export default function ContactList({
           )}
         </div>
       </TabsContent>
-      <TabsContent value={ViewType.TABLE}>
+      <TabsContent value={ViewTypeEnum.TABLE}>
         <DataTable
           columns={columns}
           data={data}

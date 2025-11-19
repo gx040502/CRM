@@ -136,7 +136,7 @@ export async function updateTaskStage(id: number, status: TaskStatus) {
       `Task status updated to ${status} by ${user.username}`,
     );
 
-    revalidatePath('/tasks');
+    revalidatePath("/tasks");
     return { success: true };
   } catch (error) {
     console.error("Error updating task:", error);

@@ -25,6 +25,7 @@ export default function CompanyForm() {
   });
 
   const onSubmit = async (data: CompanyFormData) => {
+    console.log("test");
     const result = await createCompany(data);
     if (result?.error) {
       form.setError("root", { type: "server", message: result.error });
@@ -92,7 +93,7 @@ export default function CompanyForm() {
             <Button asChild variant="outline" disabled={form.formState.isSubmitting}>
               <Link href="/companies">Cancel</Link>
             </Button>
-            <Button type="submit" disabled={form.formState.isSubmitting} id="company-form">
+            <Button type="submit" disabled={form.formState.isSubmitting} form="company-form">
               {form.formState.isSubmitting ? "Creating..." : "Create Company"}
             </Button>
           </Field>

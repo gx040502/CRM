@@ -2,15 +2,18 @@
 
 import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import { DealStatus, LogAction } from "@/lib/types/prisma";
+import { BusinessUnit, DealStatus, LogAction } from "@/lib/types/prisma";
 import { DealFormData, dealSchema } from "@/schemas/deal";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { logEvent } from "./logs";
 
-export async function getDeals() {
+export async function getDeals(businessUnit?: BusinessUnit) {
   try {
+    const whereClause = businessUnit ? { owner: { businessUnit } } : {};
+
     const deals = await prisma.deal.findMany({
+      where: whereClause,
       orderBy: { name: "asc" },
       include: { contact: { select: { id: true, name: true } } },
     });
@@ -56,7 +59,6 @@ export async function getDealCoreRelations(id: number) {
             username: true,
             email: true,
             role: true,
-            company: true,
           },
         },
       },
@@ -71,15 +73,14 @@ export async function getDealCoreRelations(id: number) {
 export type DealCoreRelations = NonNullable<Awaited<ReturnType<typeof getDealCoreRelations>>>;
 
 export async function createDeal(data: DealFormData) {
-  const user = await requireAuth();
-
   const validationResult = dealSchema.safeParse(data);
   if (!validationResult.success) {
     const firstError = validationResult.error.issues[0]?.message;
     return { error: firstError || "Validation failed" };
   }
 
-  const { name, stage, expectedValue, actualValue, closeDate, contactId } = validationResult.data;
+  const { name, stage, expectedValue, actualValue, closeDate, contactId, ownerId } =
+    validationResult.data;
 
   let deal;
   try {
@@ -90,7 +91,7 @@ export async function createDeal(data: DealFormData) {
         expectedValue,
         actualValue,
         closeDate,
-        ownerId: user.id,
+        ownerId,
         contactId: contactId,
       },
     });
@@ -113,7 +114,8 @@ export async function updateDeal(id: number, data: DealFormData) {
     return { error: firstError || "Validation failed" };
   }
 
-  const { name, stage, expectedValue, actualValue, closeDate, contactId } = validationResult.data;
+  const { name, stage, expectedValue, actualValue, closeDate, contactId, ownerId } =
+    validationResult.data;
 
   try {
     const existingDeal = await prisma.deal.findUnique({ where: { id } });
@@ -129,7 +131,7 @@ export async function updateDeal(id: number, data: DealFormData) {
         expectedValue,
         actualValue,
         closeDate,
-        ownerId: user.id,
+        ownerId,
         contactId: contactId,
       },
     });

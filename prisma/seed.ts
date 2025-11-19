@@ -1,5 +1,5 @@
 import { UserRole } from "@/lib/types/prisma";
-import { PrismaClient, UserCompany } from "@prisma/client";
+import { BusinessUnit, PrismaClient } from "@prisma/client";
 import * as bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
@@ -22,7 +22,7 @@ async function main() {
       email: "admin@sales.com",
       password: hashedPassword,
       role: UserRole.ADMIN,
-      company: UserCompany.ASPL,
+      businessUnit: BusinessUnit.PIXEVISION,
       salesTarget: 0,
     },
   });
@@ -32,7 +32,7 @@ async function main() {
     username: admin.username,
     email: admin.email,
     role: admin.role,
-    company: admin.company,
+    businessUnit: admin.businessUnit,
   });
 
   console.log("Seed completed successfully!");

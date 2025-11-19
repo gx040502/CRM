@@ -1,6 +1,6 @@
 "use client";
 
-import { setSelectedOrganisation } from "@/app/actions/settings";
+import { setSelectedBusinessUnit } from "@/app/actions/settings";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,32 +14,32 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { UserCompany } from "@/lib/types/prisma";
+import { BusinessUnit } from "@/lib/types/prisma";
 import { ChevronsUpDown } from "lucide-react";
 import { useState } from "react";
 
 export function OrganisationSwitcher({
-  organisations,
-  selectedOrganisation,
+  businessUnits,
+  selectedBusinessUnit,
 }: Readonly<{
-  organisations: {
-    id: UserCompany;
+  businessUnits: {
+    id: BusinessUnit;
     name: string;
     logo: React.ElementType;
     plan: string;
   }[];
-  selectedOrganisation: UserCompany;
+  selectedBusinessUnit: BusinessUnit;
 }>) {
   const { isMobile } = useSidebar();
 
   const initialOrganisation =
-    organisations.find((org) => org.id === selectedOrganisation) ?? organisations[0];
+    businessUnits.find((org) => org.id === selectedBusinessUnit) ?? businessUnits[0];
 
-  const [activeOrganisation, setActiveOrganisation] = useState(initialOrganisation);
+  const [activeBusinessUnit, setActiveBusinessUnit] = useState(initialOrganisation);
 
-  const handleTeamChange = async (organisation: (typeof organisations)[0]) => {
-    setActiveOrganisation(organisation);
-    await setSelectedOrganisation(organisation.id as UserCompany);
+  const handleTeamChange = async (organisation: (typeof businessUnits)[0]) => {
+    setActiveBusinessUnit(organisation);
+    await setSelectedBusinessUnit(organisation.id as BusinessUnit);
   };
 
   return (
@@ -52,11 +52,11 @@ export function OrganisationSwitcher({
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-                <activeOrganisation.logo className="size-4" />
+                <activeBusinessUnit.logo className="size-4" />
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <div className="truncate font-medium">{activeOrganisation.name}</div>
-                <div className="truncate text-xs">{activeOrganisation.plan}</div>
+                <div className="truncate font-medium">{activeBusinessUnit.name}</div>
+                <div className="truncate text-xs">{activeBusinessUnit.plan}</div>
               </div>
               <ChevronsUpDown className="ml-auto" />
             </SidebarMenuButton>
@@ -68,18 +68,18 @@ export function OrganisationSwitcher({
             sideOffset={4}
           >
             <DropdownMenuLabel className="text-muted-foreground text-xs">
-              Organisations
+              Business Unit
             </DropdownMenuLabel>
-            {organisations.map((organisation) => (
+            {businessUnits.map((businessUnit) => (
               <DropdownMenuItem
-                key={organisation.name}
-                onClick={() => handleTeamChange(organisation)}
+                key={businessUnit.name}
+                onClick={() => handleTeamChange(businessUnit)}
                 className="gap-2 p-2"
               >
                 <div className="flex size-6 items-center justify-center rounded-md border">
-                  <organisation.logo className="size-3.5 shrink-0" />
+                  <businessUnit.logo className="size-3.5 shrink-0" />
                 </div>
-                {organisation.name}
+                {businessUnit.name}
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>

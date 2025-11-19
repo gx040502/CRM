@@ -13,7 +13,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
 import { formatMYRCurrency } from "@/lib/utils";
+import { DealStatus } from "@prisma/client";
 import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -23,12 +25,14 @@ export default function DealDetails({
   deal,
   dealCoreRelations,
   activityList,
+  userList,
   contactList,
   userId,
 }: Readonly<{
   deal: Deal;
   dealCoreRelations: DealCoreRelations;
   activityList: ActivityLists;
+  userList: { value: string; label: string }[];
   contactList: { value: number; label: string }[];
   userId: string;
 }>) {
@@ -60,6 +64,7 @@ export default function DealDetails({
                 <DealEditModal
                   deal={deal}
                   contactList={contactList}
+                  userList={userList}
                   openEditModal={openEditModal}
                   setOpenEditModal={setOpenEditModal}
                 />
@@ -72,7 +77,7 @@ export default function DealDetails({
               </div>
               <div className="space-y-1">
                 <CardTitle>Stage</CardTitle>
-                <CardDescription>{deal.stage}</CardDescription>
+                <CardDescription>{DealStatus[deal.stage]}</CardDescription>
               </div>
               <div className="space-y-1">
                 <CardTitle>Expected Value</CardTitle>
@@ -87,6 +92,11 @@ export default function DealDetails({
               <div className="space-y-1">
                 <CardTitle>Close Date</CardTitle>
                 <CardDescription>{deal.closeDate?.toLocaleDateString()}</CardDescription>
+              </div>
+              <Separator />
+              <div className="space-y-1">
+                <CardTitle>Deal Owner</CardTitle>
+                <CardDescription>{dealCoreRelations.owner.username}</CardDescription>
               </div>
             </CardContent>
           </Card>
@@ -113,21 +123,6 @@ export default function DealDetails({
                 <Link href={`/contacts/${dealCoreRelations.contact.id}`}>View Details</Link>
               </Button>
             </CardFooter>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Assigned User</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4 text-sm">
-              <div className="space-y-1">
-                <CardTitle>Username</CardTitle>
-                <CardDescription>{dealCoreRelations.owner.username}</CardDescription>
-              </div>
-              <div className="space-y-1">
-                <CardTitle>Email</CardTitle>
-                <CardDescription>{dealCoreRelations.owner.email}</CardDescription>
-              </div>
-            </CardContent>
           </Card>
         </div>
       </div>

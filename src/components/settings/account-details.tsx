@@ -1,9 +1,18 @@
 "use client";
 
-import { User as UserType } from "@/app/actions/users";
+import { UserCardStats, UserTableData, User as UserType } from "@/app/actions/users";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import { formatMYRCurrency } from "@/lib/utils";
+import { ActiveStatusEnum } from "@/types/enums/deal-status";
 import { Pencil } from "lucide-react";
 import { useState } from "react";
 import AccountEditModal from "./account-edit-modal";
@@ -11,17 +20,60 @@ import ApiKeyModal from "./api-key-modal";
 import PasswordEditModal from "./password-edit-form";
 
 export default function AccountDetails({
-  user,
+  userInfo,
   geminiKey,
-}: Readonly<{ user: UserType; geminiKey: string | null }>) {
+  numContacts,
+  userDealList,
+}: Readonly<{
+  userInfo: UserType;
+  geminiKey: string | null;
+  numContacts: UserCardStats;
+  userDealList: UserTableData;
+}>) {
   const [openEditModal, setOpenEditModal] = useState(false);
   const [openPasswordModal, setOpenPasswordModal] = useState(false);
   const [openApiKeyModal, setOpenApiKeyModal] = useState(false);
+  const dealList = userDealList.userDeals;
+  const activeDeals = dealList.filter((deal) =>
+    (Object.values(ActiveStatusEnum) as string[]).includes(deal.stage),
+  );
+  const totalActiveDealValue = activeDeals.reduce(
+    (total, deal) => total + (deal.expectedValue || 0),
+    0,
+  );
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-4 lg:col-span-2">
+          <div className="grid gap-4 lg:grid-cols-3">
+            <Card>
+              <CardHeader>
+                <CardDescription>Total Contacts Added</CardDescription>
+                <CardTitle className="text-2xl font-bold">{numContacts.totalContacts}</CardTitle>
+              </CardHeader>
+              <CardFooter>
+                <CardDescription>{numContacts.contactsThisMonth} added this month</CardDescription>
+              </CardFooter>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardDescription>Sales Target</CardDescription>
+                <CardTitle className="text-2xl font-bold">50000</CardTitle>
+              </CardHeader>
+              <CardFooter>
+                <CardDescription></CardDescription>
+              </CardFooter>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardDescription>Total Active Deals Value</CardDescription>
+                <CardTitle className="text-2xl font-bold">
+                  {formatMYRCurrency(totalActiveDealValue)}
+                </CardTitle>
+              </CardHeader>
+            </Card>
+          </div>
           <Card>
             <CardContent className="flex flex-row items-center">
               <div className="space-y-2">
@@ -35,7 +87,7 @@ export default function AccountDetails({
                   </Button>
                 </DialogTrigger>
                 <PasswordEditModal
-                  user={user}
+                  user={userInfo}
                   openEditModal={openPasswordModal}
                   setOpenEditModal={setOpenPasswordModal}
                 />
@@ -55,7 +107,7 @@ export default function AccountDetails({
                   </Button>
                 </DialogTrigger>
                 <ApiKeyModal
-                  user={user}
+                  user={userInfo}
                   geminiKey={geminiKey}
                   openEditModal={openApiKeyModal}
                   setOpenEditModal={setOpenApiKeyModal}
@@ -76,7 +128,7 @@ export default function AccountDetails({
                   </Button>
                 </DialogTrigger>
                 <AccountEditModal
-                  user={user}
+                  user={userInfo}
                   openEditModal={openEditModal}
                   setOpenEditModal={setOpenEditModal}
                 />
@@ -85,19 +137,19 @@ export default function AccountDetails({
             <CardContent className="space-y-4 text-sm">
               <div className="space-y-1">
                 <CardTitle>Name</CardTitle>
-                <CardDescription>{user.username}</CardDescription>
+                <CardDescription>{userInfo.username}</CardDescription>
               </div>
               <div className="space-y-1">
                 <CardTitle>Email</CardTitle>
-                <CardDescription>{user.email}</CardDescription>
+                <CardDescription>{userInfo.email}</CardDescription>
               </div>
               <div className="space-y-1">
                 <CardTitle>Role</CardTitle>
-                <CardDescription>{user.role}</CardDescription>
+                <CardDescription>{userInfo.role}</CardDescription>
               </div>
               <div className="space-y-1">
-                <CardTitle>Company</CardTitle>
-                <CardDescription>{user.company}</CardDescription>
+                <CardTitle>Business Unit</CardTitle>
+                <CardDescription>{userInfo.businessUnit}</CardDescription>
               </div>
             </CardContent>
           </Card>

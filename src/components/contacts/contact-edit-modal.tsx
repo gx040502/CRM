@@ -72,9 +72,7 @@ export default function ContactEditModal({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Edit Contact</DialogTitle>
-          <DialogDescription>
-            Make changes to your contact here. Click save when you&apos;re done.
-          </DialogDescription>
+          <DialogDescription>Make changes to your contact here.</DialogDescription>
         </DialogHeader>
         <FieldGroup>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

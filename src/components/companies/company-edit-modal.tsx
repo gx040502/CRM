@@ -63,9 +63,7 @@ export default function CompanyEditModal({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Edit Company</DialogTitle>
-          <DialogDescription>
-            Make changes to your company here. Click save when you&apos;re done.
-          </DialogDescription>
+          <DialogDescription>Make changes to your company here.</DialogDescription>
         </DialogHeader>
         <FieldGroup>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

@@ -9,8 +9,9 @@ import {
 } from "@/components/ui/dialog";
 import { FieldGroup } from "@/components/ui/field";
 import { FormInput, FormSelect } from "@/lib/form-utils";
-import { UserCompany, UserRole } from "@/lib/types/prisma";
+import { UserRole } from "@/lib/types/prisma";
 import { UserEditFormData, userEditSchema } from "@/schemas/user";
+import { BusinessUnitEnum } from "@/types/enums/business-unit";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -30,7 +31,7 @@ export default function UserEditModal({
       username: user.username,
       email: user.email,
       role: user.role,
-      company: user.company,
+      businessUnit: user.businessUnit,
     },
   });
 
@@ -40,7 +41,7 @@ export default function UserEditModal({
         username: user.username,
         email: user.email,
         role: user.role,
-        company: user.company,
+        businessUnit: user.businessUnit,
       });
     }
   }, [openEditModal, user, form]);
@@ -84,11 +85,14 @@ export default function UserEditModal({
             />
             <FormSelect
               form={form}
-              name="company"
-              label="Company*"
-              options={Object.values(UserCompany)}
-              placeholder="Select Company"
-              selectLabel="Company"
+              name="businessUnit"
+              label="Business Unit*"
+              options={Object.entries(BusinessUnitEnum).map(([key, value]) => ({
+                value: key,
+                label: value,
+              }))}
+              placeholder="Select Business Unit"
+              selectLabel="Business Unit"
             />
           </div>
         </FieldGroup>

@@ -53,7 +53,7 @@ export default function LogList({ logList }: Readonly<{ logList: LogListType }>)
       {
         id: "createdAt",
         header: "Date",
-        cell: (row) => new Date(row.createdAt).toLocaleString()
+        cell: (row) => new Date(row.createdAt).toLocaleString(),
       },
     ],
     [],

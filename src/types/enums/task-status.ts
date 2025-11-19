@@ -1,4 +1,4 @@
-export enum TaskStatus {
+export enum TaskStatusEnum {
   NOT_STARTED = "Not Started",
   PLANNING = "Planning",
   IN_PROGRESS = "In Progress",
