@@ -19,6 +19,9 @@ import {
 } from "@/components/ui/table";
 import { formatMYRCurrency } from "@/lib/utils";
 import { useRouter } from "next/navigation";
+import { User } from "@/app/actions/users";
+import { ACTIVE_STATUS, NON_ACTIVE_STATUS } from "@/types/enums/deal-status";
+
 
 export default function SalesKPI({
   contacts,
@@ -30,10 +33,12 @@ export default function SalesKPI({
   const contactsThisMonth = contacts.filter((c) => c.createdAt.getMonth() === currentMonth).length;
 
   const salesTarget = 50000;
-  const today = new Date();
-  const activeDeals = deals.filter((d) => d.closeDate > today);
-  const nonActiveDeals = deals.filter((d) => d.closeDate <= today);
-  const totalActiveDealValue = activeDeals.reduce((sum, d) => sum + d.expectedValue, 0);
+
+  const activeDeals = deals.filter((deal) =>
+      (Object.values(ACTIVE_STATUS) as string[]).includes(deal.stage)
+    );
+  const nonActiveDeals = deals.filter((deal) => (Object.values(NON_ACTIVE_STATUS) as string[]).includes(deal.stage));
+  const totalActiveDealValue = activeDeals.reduce((sum, deal) => sum + deal.expectedValue, 0);
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">

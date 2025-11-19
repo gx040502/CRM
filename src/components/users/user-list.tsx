@@ -53,6 +53,7 @@ export default function UserList({
       email: user.email,
       role: user.role,
       company: user.company,
+      salesTarget: user.salesTarget,
     }));
   }, [filteredUsers]);
 
@@ -76,7 +77,7 @@ export default function UserList({
       <div className="grid grid-cols-5 gap-2">
         <InputGroup className="col-span-2">
           <InputGroupInput
-            placeholder="Search companies..."
+            placeholder="Search users..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />

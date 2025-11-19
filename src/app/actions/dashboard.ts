@@ -1,78 +1,160 @@
 "use server";
 
 import prisma from "@/lib/prisma";
+import { ACTIVE_STATUS,NON_ACTIVE_STATUS } from "@/types/enums/deal-status";
 
 export async function getDashboardCardStats() {
+  const now = new Date();
+  const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const thisYear = new Date(now.getFullYear(), 0, 1);
+  
   try {
-    const now = new Date();
-    const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    const thisYear = new Date(now.getFullYear(), 0, 1);
 
     const totalContacts = await prisma.contact.count();
     const contactsThisMonth = await prisma.contact.count({
       where: { createdAt: { gte: firstDayOfMonth } },
     });
-
-    const totalDeals = await prisma.deal.count();
-    const dealsThisMonth = await prisma.deal.count({
-      where: { createdAt: { gte: firstDayOfMonth } },
+    const totalActiveDeals = await prisma.deal.count({
+      where: { stage: { in: Object.values(ACTIVE_STATUS) } },
+    });
+    const totalNonActiveDeals = await prisma.deal.count({
+      where: { stage: { in: Object.values(NON_ACTIVE_STATUS) } },
     });
 
-    // Calculate total revenue from deals updated this year
-    const allDeals = await prisma.deal.findMany({
-      where: { updatedAt: { gte: thisYear } },
+    const activeDealsThisMonth = await prisma.deal.count({
+      where: { createdAt: { gte: firstDayOfMonth }, stage: { in: Object.values(ACTIVE_STATUS) } },
+    });
+
+    const nonActiveDealsThisMonth = await prisma.deal.count({
+      where: { createdAt: { gte: firstDayOfMonth } ,stage: { in: Object.values(NON_ACTIVE_STATUS)} },
+    });
+
+    const allExpectedDeals = await prisma.deal.findMany({
+      where: { updatedAt: { gte: thisYear },stage: { in: [...Object.values(ACTIVE_STATUS), ...Object.values(NON_ACTIVE_STATUS)] } },
       select: {
-        actualValue: true,
         expectedValue: true,
-        stage: true,
       },
     });
 
-    // For won deals, use actualValue if available, otherwise use 0
-    const totalRevenue = allDeals.reduce((sum, deal) => {
-      if (deal.stage === "WON") {
-        return sum + (deal.actualValue ?? 0);
-      }
-
-      return sum;
+    const totalExpectedRevenue = allExpectedDeals.reduce((sum, deal) => {
+      return sum + (deal.expectedValue??0);
     }, 0);
 
-    // Calculate revenue from deals created this month
-    const dealsCreatedThisMonth = await prisma.deal.findMany({
-      where: { createdAt: { gte: firstDayOfMonth } },
+
+    const allExpectedDealsThisMonth = await prisma.deal.findMany({
+      where: { createdAt: { gte: firstDayOfMonth }, stage: { in: [...Object.values(ACTIVE_STATUS), ...Object.values(NON_ACTIVE_STATUS)] } },
       select: {
-        actualValue: true,
         expectedValue: true,
-        stage: true,
       },
     });
 
-    // For won deals, use actualValue if available, otherwise use expectedValue
-    const revenueThisMonth = dealsCreatedThisMonth.reduce((sum, deal) => {
-      if (deal.stage === "WON") {
-        return sum + (deal.actualValue ?? 0);
-      }
+    const totalExpectedRevenueThisMonth = allExpectedDealsThisMonth.reduce((sum, deal) => {
+      return sum + (deal.expectedValue ?? 0);
+    }, 0);
 
-      return sum;
+
+    const allActiveDeals = await prisma.deal.findMany({
+      where: { updatedAt: { gte: thisYear },stage: { in: Object.values(ACTIVE_STATUS) } },
+      select: {
+        expectedValue: true,
+      },
+    });
+
+    const totalActiveRevenue = allActiveDeals.reduce((sum, deal) => {
+      return sum + (deal.expectedValue ?? 0);
+    }, 0);
+
+    
+    const allActiveDealsThisMonth = await prisma.deal.findMany({
+      where: { createdAt: { gte: firstDayOfMonth }, stage: { in: Object.values(ACTIVE_STATUS) } },
+      select: {
+        expectedValue: true,
+      },
+    });
+
+    const totalActiveRevenueThisMonth = allActiveDealsThisMonth.reduce((sum, deal) => {
+      return sum + (deal.expectedValue ?? 0);
+    }, 0);
+    
+    const allNonActiveDeals = await prisma.deal.findMany({
+      where: { updatedAt: { gte: thisYear },stage: { in: Object.values(NON_ACTIVE_STATUS) } },
+      select: {
+        expectedValue: true,
+      },
+    });
+
+    const totalNonActiveRevenue = allNonActiveDeals.reduce((sum, deal) => {
+      return sum + (deal.expectedValue ?? 0);
+    }, 0);
+    
+
+     const allNonActiveDealsThisMonth = await prisma.deal.findMany({
+      where: { createdAt: { gte: firstDayOfMonth }, stage: { in: Object.values(NON_ACTIVE_STATUS) } },
+      select: {
+        expectedValue: true,
+      },
+    });
+
+    const totalNonActiveRevenueThisMonth = allNonActiveDealsThisMonth.reduce((sum, deal) => {
+      return sum + (deal.expectedValue ?? 0);
+    }, 0);
+    
+ 
+    const allRealisedDeals = await prisma.deal.findMany({
+      where: { updatedAt: { gte: thisYear },stage: { in: ["WON"] } },
+      select: {
+        actualValue: true,
+      },
+    });
+
+    const totalRealisedRevenue = allRealisedDeals.reduce((sum, deal) => {
+      return sum + (deal.actualValue ?? 0);
+    }, 0);
+ 
+     const allRealisedDealsThisMonth = await prisma.deal.findMany({
+      where: { createdAt: { gte: firstDayOfMonth }, stage: { in: ["WON"] } },
+      select: {
+        actualValue: true,
+      },
+    });
+
+    const totalRealisedRevenueThisMonth = allRealisedDealsThisMonth.reduce((sum, deal) => {
+      return sum + (deal.actualValue ?? 0);
     }, 0);
 
     return {
       totalContacts,
-      contactsThisMonth,
-      totalDeals,
-      dealsThisMonth,
-      totalRevenue,
-      revenueThisMonth,
+      contactsThisMonth, 
+      totalActiveDeals, 
+      totalNonActiveDeals, 
+      activeDealsThisMonth, 
+      nonActiveDealsThisMonth, 
+      totalExpectedRevenue,
+      totalExpectedRevenueThisMonth,
+      totalActiveRevenue,
+      totalActiveRevenueThisMonth,
+      totalNonActiveRevenue,
+      totalNonActiveRevenueThisMonth,
+      totalRealisedRevenue,
+      totalRealisedRevenueThisMonth
     };
   } catch (error) {
     console.error("Error fetching dashboard stats:", error);
     return {
       totalContacts: 0,
       contactsThisMonth: 0,
-      totalDeals: 0,
-      dealsThisMonth: 0,
-      totalRevenue: 0,
-      revenueThisMonth: 0,
+      totalActiveDeals: 0, 
+      totalNonActiveDeals: 0, 
+      activeDealsThisMonth: 0, 
+      nonActiveDealsThisMonth: 0, 
+      totalExpectedRevenue: 0,
+      totalExpectedRevenueThisMonth: 0,
+      totalActiveRevenue: 0,
+      totalActiveRevenueThisMonth: 0,
+      totalNonActiveRevenue: 0,
+      totalNonActiveRevenueThisMonth: 0,
+      totalRealisedRevenue: 0,
+      totalRealisedRevenueThisMonth: 0
     };
   }
 }

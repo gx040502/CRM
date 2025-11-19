@@ -21,10 +21,11 @@ export async function getUserList(company: UserCompany) {
         email: true,
         role: true,
         company: true,
+        salesTarget: true,
       },
       orderBy: { username: "asc" },
     });
-
+    
     return users;
   } catch (error) {
     console.error("Error fetching contacts:", error);
@@ -43,6 +44,7 @@ export async function getUser(id: string) {
         email: true,
         role: true,
         company: true,
+        salesTarget: true,
       },
     });
 
@@ -66,7 +68,7 @@ export async function createUser(data: UserFormData) {
     return { error: firstError || "Validation failed" };
   }
 
-  const { username, email, role, company, password } = validationResult.data;
+  const { username, email, salesTarget, role, company, password } = validationResult.data;
 
   let user;
   try {
@@ -92,14 +94,22 @@ export async function createUser(data: UserFormData) {
 
     const hashedPassword = await hash(password, 10);
 
-    user = await prisma.user.create({
-      data: { username, email, password: hashedPassword, role, company },
+     user = await prisma.user.create({
+      data: { 
+        username, 
+        email, 
+        salesTarget, 
+        password: hashedPassword, 
+        role, 
+        company 
+      },
     });
+
   } catch (error) {
     console.error("Error creating user:", error);
     return { error: "Failed to create user" };
   }
-
+  
   redirect(`/users/${user.id}`);
 }
 

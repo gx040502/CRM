@@ -19,6 +19,7 @@ export async function getCompanyList() {
     return [];
   }
 }
+export type CompanyList = NonNullable<Awaited<ReturnType<typeof getCompanyList>>>;
 
 export async function getCompany(id: number) {
   try {

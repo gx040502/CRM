@@ -51,9 +51,10 @@ export default function ActivityFormModal({
   };
 
   return (
-    <form id="activity-new-form" onSubmit={form.handleSubmit(onSubmit)}>
+    <form id="activity-new-form" onSubmit={form.handleSubmit(onSubmit)} >
       <DialogContent>
         <DialogHeader>
+
           <DialogTitle>Create comment</DialogTitle>
           <DialogDescription>
             Add your comment details here. Click save when you&apos;re done.
@@ -90,6 +91,16 @@ export default function ActivityFormModal({
             </Alert>
           )}
         </FieldGroup>
+        <Alert variant="destructive">
+          <CircleAlert />
+          <AlertTitle>Comments cannot be edited or deleted once created.</AlertTitle>
+        </Alert>
+        <DialogClose asChild>
+          <Button variant="outline" className="mr-auto" disabled={form.formState.isSubmitting}>
+            Add Task
+          </Button>
+        </DialogClose>
+        
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="outline" disabled={form.formState.isSubmitting}>

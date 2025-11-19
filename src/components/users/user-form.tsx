@@ -11,6 +11,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { startTransition } from "react";
 import { useForm } from "react-hook-form";
+import { Separator } from "@/components/ui/separator";
 
 export default function UserForm() {
   const form = useForm<UserFormData>({
@@ -18,6 +19,7 @@ export default function UserForm() {
     defaultValues: {
       username: "",
       email: "",
+      salesTarget: 0,
       role: UserRole.MEMBER,
       company: UserCompany.ASPL,
       password: "",
@@ -61,12 +63,6 @@ export default function UserForm() {
                   placeholder="Select Role"
                   selectLabel="Role"
                 />
-                <FormPasswordInput
-                  form={form}
-                  name="password"
-                  label="Password*"
-                  props={{ placeholder: "Enter password" }}
-                />
                 <FormSelect
                   form={form}
                   name="company"
@@ -75,11 +71,26 @@ export default function UserForm() {
                   placeholder="Select Company"
                   selectLabel="Company"
                 />
+                <FormInput
+                  form={form}
+                  name="salesTarget"
+                  label="Sales Target"
+                  props={{ type: "number", placeholder: "Enter sales target" }}
+                />
+              </div>
+              <Separator />
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <FormPasswordInput
                   form={form}
                   name="confirmPassword"
                   label="Confirm Password*"
                   props={{ placeholder: "Re-enter password" }}
+                />
+                <FormPasswordInput
+                  form={form}
+                  name="password"
+                  label="Password*"
+                  props={{ placeholder: "Enter password" }}
                 />
               </div>
             </FieldGroup>

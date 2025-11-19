@@ -1,4 +1,4 @@
-import { getSelectedCompany, getUserList } from "@/app/actions/users";
+import { getSelectedCompany, getUserList} from "@/app/actions/users";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { Header } from "@/components/sidebar/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";

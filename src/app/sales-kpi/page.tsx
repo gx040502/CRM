@@ -11,14 +11,14 @@ export default async function Page() {
   const user = await requireRoles([UserRole.MANAGER, UserRole.ADMIN]);
 
   const contacts = await getContactList();
-  const deals = await getDeals();
+  const deals = await getDeals(); 
 
   return (
     <SidebarProvider>
       <AppSidebar user={user} />
       <SidebarInset>
         <Header title="Sales KPI" />
-        <SalesKPI contacts={contacts} deals={deals} />
+        <SalesKPI contacts={contacts} deals={deals}  />
       </SidebarInset>
     </SidebarProvider>
   );

@@ -146,6 +146,7 @@ model User {
   password  String
   role        UserRole    @default(MEMBER)
   company     UserCompany
+  salesTarget Float
   geminiKey   String?
   preferences Json?
 

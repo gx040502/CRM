@@ -24,6 +24,7 @@ async function main() {
       password: hashedPassword,
       role: UserRole.ADMIN,
       company: UserCompany.ASPL,
+      salesTarget: 0,
     },
   });
 
