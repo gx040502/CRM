@@ -158,6 +158,8 @@ export async function updateUser(id: string, data: UserEditFormData) {
       },
     });
 
+    await logEvent(LogAction.UPDATE, "User", user.id.toString());
+
     revalidatePath(`/users/${id}`);
     return { success: true };
   } catch (error) {

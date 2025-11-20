@@ -1,5 +1,3 @@
-export type { Company, Contact, Deal, User } from "@prisma/client";
-
 export {
   ActivityType,
   BusinessUnit,

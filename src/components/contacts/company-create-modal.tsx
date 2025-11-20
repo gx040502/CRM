@@ -22,9 +22,11 @@ import { useForm } from "react-hook-form";
 export default function CompanyCreateModal({
   companyDetails,
   onCompanyCreated,
+  setOpenCompanyModal,
 }: Readonly<{
   companyDetails?: OCRCompany;
   onCompanyCreated?: (company: { id: number; name: string }) => void;
+  setOpenCompanyModal: (open: boolean) => void;
 }>) {
   const form = useForm<CompanyFormData>({
     resolver: zodResolver(companySchema),
@@ -41,6 +43,9 @@ export default function CompanyCreateModal({
     const result = await createCompany(data, { noRedirect: true });
     if (result.error) {
       form.setError("root", { type: "server", message: result.error });
+    } else if (result.company && onCompanyCreated) {
+      onCompanyCreated({ id: result.company.id, name: result.company.name });
+      setOpenCompanyModal(false);
     }
   };
 

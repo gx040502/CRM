@@ -9,16 +9,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
-
 import {
-  ChartConfig,
   ChartContainer,
   ChartLegend,
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import {
   Select,
   SelectContent,
@@ -27,13 +25,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { formatMYRCurrency } from "@/lib/utils";
+import { DealStatusEnum } from "@/types/enums/deal-status";
 import { useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 
 const revenueChartConfig = {
   expected: { label: "Expected Revenue", color: "#4f46e5" }, // Indigo
   realized: { label: "Realized Revenue", color: "#22c55e" }, // Green
-  lost: { label: "Lost Revenue", color: "#ef4444" },          // Red
+  lost: { label: "Lost Revenue", color: "#ef4444" }, // Red
 };
 
 export default function Dashboard({
@@ -61,7 +60,6 @@ export default function Dashboard({
     });
   }, [revenueTimeSeriesData, timeRange]);
 
-  console.log("Filtered Revenue Data:", filteredRevenueData);
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
       <div className="grid auto-rows-min gap-4 md:grid-cols-3">
@@ -118,12 +116,16 @@ export default function Dashboard({
                     <div className="text-sm">
                       <span className="font-semibold">Includes stages:</span>
                       <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
-                        <li>Qualified</li>
-                        <li>Follow Up</li>
-                        <li>Meeting & Presentation</li>
-                        <li>Demo / POC</li>
-                        <li>Proposal Sent</li>
-                        <li>Negotiation</li>
+                        {[
+                          DealStatusEnum.QUALIFIED,
+                          DealStatusEnum.FOLLOW_UP,
+                          DealStatusEnum.MEETING_PRESENTATION,
+                          DealStatusEnum.DEMO_POC,
+                          DealStatusEnum.PROPOSAL_SENT,
+                          DealStatusEnum.NEGOTIATION,
+                        ].map((stage) => (
+                          <li key={stage}>{stage}</li>
+                        ))}
                       </ul>
                     </div>
                   </div>
@@ -148,7 +150,6 @@ export default function Dashboard({
                     i
                   </Badge>
                 </HoverCardTrigger>
-
                 <HoverCardContent className="w-80 p-4">
                   <div className="flex flex-col gap-3">
                     <CardTitle>Total Non-Active Deals</CardTitle>
@@ -160,11 +161,15 @@ export default function Dashboard({
                     <div className="text-sm">
                       <span className="font-semibold">Includes stages:</span>
                       <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
-                        <li>New</li>
-                        <li>Contacteed </li>
-                        <li>Interested</li>
-                        <li>Delayed</li>
-                        <li>Lost</li>
+                        {[
+                          DealStatusEnum.NEW,
+                          DealStatusEnum.CONTACTED,
+                          DealStatusEnum.INTERESTED,
+                          DealStatusEnum.DELAYED,
+                          DealStatusEnum.LOST,
+                        ].map((stage) => (
+                          <li key={stage}>{stage}</li>
+                        ))}
                       </ul>
                     </div>
                   </div>
@@ -303,12 +308,16 @@ export default function Dashboard({
                       <div className="text-sm">
                         <span className="font-semibold">Includes stages:</span>
                         <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
-                          <li>Qualified</li>
-                          <li>Follow Up</li>
-                          <li>Meeting & Presentation</li>
-                          <li>Demo / POC</li>
-                          <li>Proposal Sent</li>
-                          <li>Negotiation</li>
+                          {[
+                            DealStatusEnum.QUALIFIED,
+                            DealStatusEnum.FOLLOW_UP,
+                            DealStatusEnum.MEETING_PRESENTATION,
+                            DealStatusEnum.DEMO_POC,
+                            DealStatusEnum.PROPOSAL_SENT,
+                            DealStatusEnum.NEGOTIATION,
+                          ].map((stage) => (
+                            <li key={stage}>{stage}</li>
+                          ))}
                         </ul>
                       </div>
                     </div>
@@ -346,7 +355,7 @@ export default function Dashboard({
                       <div className="text-sm">
                         <span className="font-semibold">Includes stages:</span>
                         <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
-                          <li>WON</li>
+                          <li>{DealStatusEnum.WON}</li>
                         </ul>
                       </div>
                     </div>
@@ -364,7 +373,6 @@ export default function Dashboard({
             </CardFooter>
           </Card>
         </div>
-        
         <div className="flex flex-col gap-4 lg:col-span-2">
           <Card className="flex h-full flex-col">
             <CardHeader className="flex items-center gap-2 border-b">

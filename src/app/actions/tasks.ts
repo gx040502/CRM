@@ -48,7 +48,6 @@ export async function getTaskCoreRelations(id: number) {
     return null;
   }
 }
-export type TaskCoreRelations = NonNullable<Awaited<ReturnType<typeof getTaskCoreRelations>>>;
 
 export async function createTask(data: TaskFormData) {
   const user = await requireAuth();

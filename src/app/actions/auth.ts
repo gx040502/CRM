@@ -46,9 +46,10 @@ export async function login(data: LoginFormData) {
 }
 
 export async function logout() {
+  const cookieStore = await cookies();
+  const sessionToken = cookieStore.get("session_token")?.value;
+
   try {
-    const cookieStore = await cookies();
-    const sessionToken = cookieStore.get("session_token")?.value;
     if (sessionToken) {
       await prisma.session.deleteMany({ where: { token: sessionToken } });
     }

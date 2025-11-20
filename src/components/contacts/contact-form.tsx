@@ -41,6 +41,8 @@ export default function ContactForm({
   const [companyData, setCompanyData] = useState<OCRCompany>(null);
   const [companyList, setCompanyList] = useState(initialCompanyOptions);
 
+  const [openCompanyModal, setOpenCompanyModal] = useState(false);
+
   const form = useForm<ContactFormData>({
     resolver: zodResolver(contactSchema),
     defaultValues: {
@@ -130,7 +132,7 @@ export default function ContactForm({
   };
 
   return (
-    <Dialog>
+    <Dialog open={openCompanyModal} onOpenChange={setOpenCompanyModal}>
       <div className="flex flex-col gap-4 p-4 pt-0">
         <Card>
           <CardHeader>
@@ -301,11 +303,13 @@ export default function ContactForm({
                   </Alert>
                 )}
               </FieldGroup>
-              <Alert variant="destructive">
-                <CircleAlert />
-                <AlertTitle>Contact cannot be edited or deleted once created.</AlertTitle>
-              </Alert>
             </form>
+          </CardContent>
+          <CardContent>
+            <Alert variant="destructive">
+              <CircleAlert />
+              <AlertTitle>Contact cannot be edited or deleted once created.</AlertTitle>
+            </Alert>
           </CardContent>
           <CardFooter>
             <Field orientation="horizontal">
@@ -319,7 +323,11 @@ export default function ContactForm({
           </CardFooter>
         </Card>
       </div>
-      <CompanyCreateModal companyDetails={companyData} onCompanyCreated={handleCompanyCreated} />
+      <CompanyCreateModal
+        companyDetails={companyData}
+        onCompanyCreated={handleCompanyCreated}
+        setOpenCompanyModal={setOpenCompanyModal}
+      />
     </Dialog>
   );
 }

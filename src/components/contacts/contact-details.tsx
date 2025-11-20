@@ -45,7 +45,7 @@ export default function ContactDetails({
   user: SessionUser;
 }>) {
   const router = useRouter();
-  const [openEditModal, setOpenEditModal] = useState<boolean>(false);
+  const [openEditModal, setOpenEditModal] = useState(false);
 
   const isPrivilegedUser = isManagerOrAdmin(user.role) || user.id === contact.ownerId;
   const dealList = contactCoreRelations.deals;

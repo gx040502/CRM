@@ -62,10 +62,6 @@ enum LogAction {
   CREATE
   UPDATE
   DELETE
-  VIEW
-  LOGIN
-  LOGOUT
-  SYNC
 }
 
 model Company {

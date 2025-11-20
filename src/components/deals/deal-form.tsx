@@ -17,11 +17,9 @@ import { useForm } from "react-hook-form";
 
 export default function DealForm({
   contactList,
-  userList,
   user,
 }: Readonly<{
   contactList: { value: number; label: string }[];
-  userList: { value: string; label: string }[];
   user: SessionUser;
 }>) {
   const form = useForm<DealFormData>({
@@ -86,7 +84,6 @@ export default function DealForm({
                   }))}
                   placeholder="Select stage"
                 />
-
                 <FormInput
                   form={form}
                   name="expectedValue"
@@ -99,7 +96,6 @@ export default function DealForm({
                   label="Actual Value"
                   props={{ type: "number", placeholder: "Enter actual value" }}
                 />
-
                 {form.formState.errors.root?.message && (
                   <Alert variant="destructive">
                     <CircleAlert />

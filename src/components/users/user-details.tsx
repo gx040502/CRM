@@ -1,6 +1,7 @@
 "use client";
 
 import { User, UserCardStats, UserTableData } from "@/app/actions/users";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,6 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import {
   Table,
   TableBody,
@@ -22,13 +24,11 @@ import {
 import { DealStatus } from "@/lib/types/prisma";
 import { formatMYRCurrency } from "@/lib/utils";
 import { BusinessUnitEnum } from "@/types/enums/business-unit";
-import { ActiveStatusEnum } from "@/types/enums/deal-status";
+import { ActiveStatusEnum, DealStatusEnum } from "@/types/enums/deal-status";
 import { Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import UserEditModal from "./user-edit-modal";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
-import { Badge } from "@/components/ui/badge";
 
 export default function UserDetails({
   selectedUser,
@@ -67,26 +67,26 @@ export default function UserDetails({
             <Card>
               <CardHeader>
                 <div className="flex flex-row items-center justify-between">
-                <CardDescription>Total Contacts Added</CardDescription>
-                <HoverCard>
-                <HoverCardTrigger asChild>
-                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
-                    i
-                  </Badge>
-                </HoverCardTrigger>
-                <HoverCardContent className="w-80">
-                  <div className="flex justify-between gap-4">
-                    <div className="space-y-1">
-                      <CardTitle>Total Contacts</CardTitle>
-                      <CardDescription>
-                        Total number of all{" "}
-                        <span className="text-foreground font-medium">contacts</span> for both the
-                        overall and the current month.
-                      </CardDescription>
-                    </div>
-                  </div>
-                </HoverCardContent>
-              </HoverCard>
+                  <CardDescription>Total Contacts Added</CardDescription>
+                  <HoverCard>
+                    <HoverCardTrigger asChild>
+                      <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                        i
+                      </Badge>
+                    </HoverCardTrigger>
+                    <HoverCardContent className="w-80">
+                      <div className="flex justify-between gap-4">
+                        <div className="space-y-1">
+                          <CardTitle>Total Contacts</CardTitle>
+                          <CardDescription>
+                            Total number of all{" "}
+                            <span className="text-foreground font-medium">contacts</span> for both
+                            the overall and the current month.
+                          </CardDescription>
+                        </div>
+                      </div>
+                    </HoverCardContent>
+                  </HoverCard>
                 </div>
                 <CardTitle className="text-2xl font-bold">{cardStats.totalContacts}</CardTitle>
               </CardHeader>
@@ -97,25 +97,25 @@ export default function UserDetails({
             <Card>
               <CardHeader>
                 <div className="flex flex-row items-center justify-between">
-                <CardDescription>Sales Target</CardDescription>
-                <HoverCard>
-                <HoverCardTrigger asChild>
-                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
-                    i
-                  </Badge>
-                </HoverCardTrigger>
-                <HoverCardContent className="w-80">
-                  <div className="flex justify-between gap-4">
-                    <div className="space-y-1">
-                      <CardTitle>Sales Target</CardTitle>
-                      <CardDescription>
-                        <span className="text-foreground font-medium">Sales target</span> of each
-                        user and their current sales they had accumulated.
-                      </CardDescription>
-                    </div>
-                  </div>
-                </HoverCardContent>
-              </HoverCard>
+                  <CardDescription>Sales Target</CardDescription>
+                  <HoverCard>
+                    <HoverCardTrigger asChild>
+                      <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                        i
+                      </Badge>
+                    </HoverCardTrigger>
+                    <HoverCardContent className="w-80">
+                      <div className="flex justify-between gap-4">
+                        <div className="space-y-1">
+                          <CardTitle>Sales Target</CardTitle>
+                          <CardDescription>
+                            <span className="text-foreground font-medium">Sales target</span> of
+                            each user and their current sales they had accumulated.
+                          </CardDescription>
+                        </div>
+                      </div>
+                    </HoverCardContent>
+                  </HoverCard>
                 </div>
                 <CardTitle className="text-2xl font-bold">{selectedUser.salesTarget}</CardTitle>
               </CardHeader>
@@ -126,35 +126,39 @@ export default function UserDetails({
             <Card>
               <CardHeader>
                 <div className="flex flex-row items-center justify-between">
-                <CardDescription>Total Active Deals Value</CardDescription>
-                <HoverCard>
-                <HoverCardTrigger asChild>
-                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
-                    i
-                  </Badge>
-                </HoverCardTrigger>
-                <HoverCardContent className="w-80 p-4">
-                  <div className="flex flex-col gap-3">
-                    <CardTitle >Total Active Deals</CardTitle>
-                    <CardDescription>
-                      Total value of all{" "}
-                      <span className="text-foreground font-medium">active deals</span> for the
-                      user
-                    </CardDescription>
-                    <div className="text-sm">
-                      <span className="font-semibold">Includes stages:</span>
-                      <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
-                        <li>Qualified</li>
-                        <li>Follow Up</li>
-                        <li>Meeting & Presentation</li>
-                        <li>Demo / POC</li>
-                        <li>Proposal Sent</li>
-                        <li>Negotiation</li>
-                      </ul>
-                    </div>
-                  </div>
-                </HoverCardContent>
-              </HoverCard>
+                  <CardDescription>Total Active Deals Value</CardDescription>
+                  <HoverCard>
+                    <HoverCardTrigger asChild>
+                      <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                        i
+                      </Badge>
+                    </HoverCardTrigger>
+                    <HoverCardContent className="w-80 p-4">
+                      <div className="flex flex-col gap-3">
+                        <CardTitle>Total Active Deals</CardTitle>
+                        <CardDescription>
+                          Total value of all{" "}
+                          <span className="text-foreground font-medium">active deals</span> for the
+                          user
+                        </CardDescription>
+                        <div className="text-sm">
+                          <span className="font-semibold">Includes stages:</span>
+                          <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
+                            {[
+                              DealStatusEnum.QUALIFIED,
+                              DealStatusEnum.FOLLOW_UP,
+                              DealStatusEnum.MEETING_PRESENTATION,
+                              DealStatusEnum.DEMO_POC,
+                              DealStatusEnum.PROPOSAL_SENT,
+                              DealStatusEnum.NEGOTIATION,
+                            ].map((stage) => (
+                              <li key={stage}>{stage}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    </HoverCardContent>
+                  </HoverCard>
                 </div>
                 <CardTitle className="text-2xl font-bold">
                   {formatMYRCurrency(totalActiveDealValue)}
@@ -165,22 +169,23 @@ export default function UserDetails({
           <Card>
             <CardHeader>
               <div className="flex flex-row items-center justify-between">
-              <CardTitle>User contacts</CardTitle>
-              <HoverCard>
-                <HoverCardTrigger asChild>
-                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
-                    i
-                  </Badge>
-                </HoverCardTrigger>
-                <HoverCardContent className="w-80 p-4">
-                  <div className="flex flex-col gap-3">
-                    <CardTitle>List of Contacts</CardTitle>
-                    <CardDescription>
-                      A table of <span className="text-foreground font-medium">contacts</span> showing attributes such as name, email, job title, and company for user.
-                    </CardDescription>
-                  </div>
-                </HoverCardContent>
-              </HoverCard>
+                <CardTitle>User contacts</CardTitle>
+                <HoverCard>
+                  <HoverCardTrigger asChild>
+                    <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                      i
+                    </Badge>
+                  </HoverCardTrigger>
+                  <HoverCardContent className="w-80 p-4">
+                    <div className="flex flex-col gap-3">
+                      <CardTitle>List of Contacts</CardTitle>
+                      <CardDescription>
+                        A table of <span className="text-foreground font-medium">contacts</span>{" "}
+                        showing attributes such as name, email, job title, and company for user.
+                      </CardDescription>
+                    </div>
+                  </HoverCardContent>
+                </HoverCard>
               </div>
             </CardHeader>
             <CardContent>
@@ -221,22 +226,23 @@ export default function UserDetails({
           <Card>
             <CardHeader>
               <div className="flex flex-row items-center justify-between">
-              <CardTitle>Associated Deals</CardTitle>
-              <HoverCard>
-                <HoverCardTrigger asChild>
-                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
-                    i
-                  </Badge>
-                </HoverCardTrigger>
-                <HoverCardContent className="w-80 p-4">
-                  <div className="flex flex-col gap-3">
-                    <CardTitle>List of Deals</CardTitle>
-                    <CardDescription>
-                      A table of <span className="text-foreground font-medium">deals</span> showing attributes such as name, stage, expected and actual value for user.
-                    </CardDescription>
-                  </div>
-                </HoverCardContent>
-              </HoverCard>
+                <CardTitle>Associated Deals</CardTitle>
+                <HoverCard>
+                  <HoverCardTrigger asChild>
+                    <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                      i
+                    </Badge>
+                  </HoverCardTrigger>
+                  <HoverCardContent className="w-80 p-4">
+                    <div className="flex flex-col gap-3">
+                      <CardTitle>List of Deals</CardTitle>
+                      <CardDescription>
+                        A table of <span className="text-foreground font-medium">deals</span>{" "}
+                        showing attributes such as name, stage, expected and actual value for user.
+                      </CardDescription>
+                    </div>
+                  </HoverCardContent>
+                </HoverCard>
               </div>
             </CardHeader>
             <CardContent>

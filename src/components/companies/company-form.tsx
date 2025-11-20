@@ -25,7 +25,6 @@ export default function CompanyForm() {
   });
 
   const onSubmit = async (data: CompanyFormData) => {
-    console.log("test");
     const result = await createCompany(data);
     if (result?.error) {
       form.setError("root", { type: "server", message: result.error });

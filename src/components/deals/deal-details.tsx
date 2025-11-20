@@ -14,8 +14,8 @@ import {
 } from "@/components/ui/card";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
+import { DealStatus } from "@/lib/types/prisma";
 import { formatMYRCurrency } from "@/lib/utils";
-import { DealStatus } from "@prisma/client";
 import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";

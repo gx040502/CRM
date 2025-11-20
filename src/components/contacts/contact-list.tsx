@@ -155,8 +155,8 @@ export default function ContactList({
                 <HoverCardContent className="w-80">
                   <div className="flex justify-between gap-4">
                     <div className="space-y-1">
-                      <CardTitle className="text-sm font-semibold">Total Contacts</CardTitle>
-                      <CardDescription className="text-muted-foreground text-sm leading-relaxed">
+                      <CardTitle>Total Contacts</CardTitle>
+                      <CardDescription>
                         Total number of all{" "}
                         <span className="text-foreground font-medium">contacts</span>
                       </CardDescription>
@@ -245,15 +245,19 @@ export default function ContactList({
                     <div className="text-sm">
                       <span className="font-semibold">Includes stages:</span>
                       <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
-                        <li>Qualified</li>
-                        <li>Follow Up</li>
-                        <li>Meeting & Presentation</li>
-                        <li>Demo / POC</li>
-                        <li>Proposal Sent</li>
-                        <li>Negotiation</li>
-                        <li>Won</li>
-                        <li>Lost</li>
-                        <li>Delayed</li>
+                        {[
+                          DealStatusEnum.QUALIFIED,
+                          DealStatusEnum.FOLLOW_UP,
+                          DealStatusEnum.MEETING_PRESENTATION,
+                          DealStatusEnum.DEMO_POC,
+                          DealStatusEnum.PROPOSAL_SENT,
+                          DealStatusEnum.NEGOTIATION,
+                          DealStatusEnum.WON,
+                          DealStatusEnum.LOST,
+                          DealStatusEnum.DELAYED,
+                        ].map((stage) => (
+                          <li key={stage}>{stage}</li>
+                        ))}
                       </ul>
                     </div>
                   </div>

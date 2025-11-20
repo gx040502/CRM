@@ -24,7 +24,6 @@ export async function logEvent(
   message?: string,
 ) {
   const user = await requireAuth();
-
   const logMessage = message ?? buildLogMessage(action, entityType, user.username);
 
   try {

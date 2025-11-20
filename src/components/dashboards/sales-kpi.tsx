@@ -20,7 +20,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatMYRCurrency } from "@/lib/utils";
-import { ActiveStatusEnum, NonActiveStatusEnum } from "@/types/enums/deal-status";
+import { ActiveStatusEnum, DealStatusEnum, NonActiveStatusEnum } from "@/types/enums/deal-status";
 import { useRouter } from "next/navigation";
 
 export default function SalesKPI({
@@ -60,8 +60,8 @@ export default function SalesKPI({
                     <div className="space-y-1">
                       <CardTitle>Total Contacts</CardTitle>
                       <CardDescription>
-                        Total number of all{" "}
-                        <span className="text-foreground font-medium">contacts</span> for both the
+                        Total number of all
+                        <span className="text-foreground font-medium"> contacts</span> for both the
                         overall and the current month.
                       </CardDescription>
                     </div>
@@ -115,7 +115,7 @@ export default function SalesKPI({
                 </HoverCardTrigger>
                 <HoverCardContent className="w-80 p-4">
                   <div className="flex flex-col gap-3">
-                    <CardTitle >Total Active Deals</CardTitle>
+                    <CardTitle>Total Active Deals</CardTitle>
                     <CardDescription>
                       Total value of all{" "}
                       <span className="text-foreground font-medium">active deals</span> for the
@@ -124,12 +124,16 @@ export default function SalesKPI({
                     <div className="text-sm">
                       <span className="font-semibold">Includes stages:</span>
                       <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
-                        <li>Qualified</li>
-                        <li>Follow Up</li>
-                        <li>Meeting & Presentation</li>
-                        <li>Demo / POC</li>
-                        <li>Proposal Sent</li>
-                        <li>Negotiation</li>
+                        {[
+                          DealStatusEnum.QUALIFIED,
+                          DealStatusEnum.FOLLOW_UP,
+                          DealStatusEnum.MEETING_PRESENTATION,
+                          DealStatusEnum.DEMO_POC,
+                          DealStatusEnum.PROPOSAL_SENT,
+                          DealStatusEnum.NEGOTIATION,
+                        ].map((stage) => (
+                          <li key={stage}>{stage}</li>
+                        ))}
                       </ul>
                     </div>
                   </div>
@@ -145,33 +149,38 @@ export default function SalesKPI({
       <Card>
         <CardHeader>
           <div className="flex flex-row items-center justify-between">
-          <CardTitle>Active Deals</CardTitle>
-          <HoverCard>
-                <HoverCardTrigger asChild>
-                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
-                    i
-                  </Badge>
-                </HoverCardTrigger>
-                <HoverCardContent className="w-80 p-4">
-                  <div className="flex flex-col gap-3">
-                    <CardTitle>List of Active Deals</CardTitle>
-                    <CardDescription>
-                      A table of <span className="text-foreground font-medium">active deals</span> showing atributes such as name, stage, expected and actual value.
-                    </CardDescription>
-                    <div className="text-sm">
-                      <span className="font-semibold">Includes stages:</span>
-                      <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
-                        <li>Qualified</li>
-                        <li>Follow Up</li>
-                        <li>Meeting & Presentation</li>
-                        <li>Demo / POC</li>
-                        <li>Proposal Sent</li>
-                        <li>Negotiation</li>
-                      </ul>
-                    </div>
+            <CardTitle>Active Deals</CardTitle>
+            <HoverCard>
+              <HoverCardTrigger asChild>
+                <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                  i
+                </Badge>
+              </HoverCardTrigger>
+              <HoverCardContent className="w-80 p-4">
+                <div className="flex flex-col gap-3">
+                  <CardTitle>List of Active Deals</CardTitle>
+                  <CardDescription>
+                    A table of <span className="text-foreground font-medium">active deals</span>{" "}
+                    showing atributes such as name, stage, expected and actual value.
+                  </CardDescription>
+                  <div className="text-sm">
+                    <span className="font-semibold">Includes stages:</span>
+                    <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
+                      {[
+                        DealStatusEnum.QUALIFIED,
+                        DealStatusEnum.FOLLOW_UP,
+                        DealStatusEnum.MEETING_PRESENTATION,
+                        DealStatusEnum.DEMO_POC,
+                        DealStatusEnum.PROPOSAL_SENT,
+                        DealStatusEnum.NEGOTIATION,
+                      ].map((stage) => (
+                        <li key={stage}>{stage}</li>
+                      ))}
+                    </ul>
                   </div>
-                </HoverCardContent>
-              </HoverCard>
+                </div>
+              </HoverCardContent>
+            </HoverCard>
           </div>
         </CardHeader>
         <CardContent>
@@ -212,32 +221,38 @@ export default function SalesKPI({
       <Card>
         <CardHeader>
           <div className="flex flex-row items-center justify-between">
-          <CardTitle>Non-Active Deals</CardTitle>
-          <HoverCard>
-                <HoverCardTrigger asChild>
-                  <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
-                    i
-                  </Badge>
-                </HoverCardTrigger>
-                <HoverCardContent className="w-80 p-4">
-                  <div className="flex flex-col gap-3">
-                    <CardTitle>List of Non-Active Deals</CardTitle>
-                    <CardDescription>
-                      A table of <span className="text-foreground font-medium">non-active deals</span> showing atributes such as name, stage, expected and actual value.
-                    </CardDescription>
-                    <div className="text-sm">
-                      <span className="font-semibold">Includes stages:</span>
-                      <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
-                        <li>New</li>
-                        <li>Contacted </li>
-                        <li>Interested</li>
-                        <li>Delayed</li>
-                        <li>Lost</li>
-                      </ul>
-                    </div>
+            <CardTitle>Non-Active Deals</CardTitle>
+            <HoverCard>
+              <HoverCardTrigger asChild>
+                <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                  i
+                </Badge>
+              </HoverCardTrigger>
+              <HoverCardContent className="w-80 p-4">
+                <div className="flex flex-col gap-3">
+                  <CardTitle>List of Non-Active Deals</CardTitle>
+                  <CardDescription>
+                    A table of <span className="text-foreground font-medium">non-active deals</span>{" "}
+                    showing atributes such as name, stage, expected and actual value.
+                  </CardDescription>
+                  <div className="text-sm">
+                    <span className="font-semibold">Includes stages:</span>
+                    <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
+                      {[
+                        DealStatusEnum.NEW,
+                        DealStatusEnum.CONTACTED,
+                        DealStatusEnum.INTERESTED,
+                        DealStatusEnum.DELAYED,
+                        DealStatusEnum.PROPOSAL_SENT,
+                        DealStatusEnum.LOST,
+                      ].map((stage) => (
+                        <li key={stage}>{stage}</li>
+                      ))}
+                    </ul>
                   </div>
-                </HoverCardContent>
-              </HoverCard>
+                </div>
+              </HoverCardContent>
+            </HoverCard>
           </div>
         </CardHeader>
         <CardContent>

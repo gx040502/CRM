@@ -1,5 +1,6 @@
 "use client";
 
+import { CompanyList as CompanyListType } from "@/app/actions/companies";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -11,7 +12,6 @@ import {
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ColumnDef, DataTable } from "@/lib/data-table";
-import type { Company } from "@/lib/types/prisma";
 import { useViewStore } from "@/stores/view-store";
 import { ViewTypeEnum } from "@/types/enums/view-type";
 import { Ellipsis, LayoutGrid, List, PlusIcon, SearchIcon } from "lucide-react";
@@ -30,7 +30,10 @@ type CompanyTableRow = {
 export default function CompanyList({
   companyList,
   userLayouts,
-}: Readonly<{ companyList: Company[]; userLayouts: Record<string, ViewTypeEnum> | undefined }>) {
+}: Readonly<{
+  companyList: CompanyListType;
+  userLayouts: Record<string, ViewTypeEnum> | undefined;
+}>) {
   const router = useRouter();
   const [search, setSearch] = useState("");
 

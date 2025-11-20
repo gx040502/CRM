@@ -106,8 +106,6 @@ export async function createDeal(data: DealFormData) {
 }
 
 export async function updateDeal(id: number, data: DealFormData) {
-  const user = await requireAuth();
-
   const validationResult = dealSchema.safeParse(data);
   if (!validationResult.success) {
     const firstError = validationResult.error.issues[0]?.message;
