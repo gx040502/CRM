@@ -8,9 +8,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { logEvent } from "./logs";
 
-export async function getTasks() {
+export async function getTasks(id:string) {
   try {
     const tasks = await prisma.task.findMany({
+      where: { userId: id },
       orderBy: { title: "asc" },
       include: { user: { select: { id: true, username: true } } },
     });
@@ -73,12 +74,12 @@ export async function createTask(data: TaskFormData) {
     });
 
     await logEvent(LogAction.CREATE, "Task", task.id.toString());
-
-    redirect("/tasks");
   } catch (error) {
     console.error("Error creating task:", error);
     return { error: "Failed to create task" };
   }
+  
+  redirect("/tasks");
 }
 
 export async function updateTask(id: number, data: TaskFormData) {

@@ -1,7 +1,6 @@
 import { getDashboardCardStats, getRevenueTimeSeriesData } from "@/app/actions/dashboard";
+import { getSelectedBusinessUnit } from "@/app/actions/settings";
 import Dashboard from "@/components/dashboards/dashboard";
-import { ChartAreaInteractive2 } from "@/components/dashboards/dashboard_temp2";
-import { ChartAreaInteractive } from "@/components/dashboards/dashboards_temp";
 import { AppSidebarWrapper } from "@/components/sidebar/app-sidebar-wrapper";
 import { Header } from "@/components/sidebar/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -10,9 +9,9 @@ import { UserRole } from "@/lib/types/prisma";
 
 export default async function Page() {
   const user = await requireRoles([UserRole.MANAGER, UserRole.ADMIN, UserRole.MEMBER]);
-
-  const cardStats = await getDashboardCardStats();
-  const revenueTimeSeriesData = await getRevenueTimeSeriesData();
+  const selectedBusinessUnit = await getSelectedBusinessUnit(user.businessUnit);
+  const cardStats = await getDashboardCardStats(selectedBusinessUnit);
+  const revenueTimeSeriesData = await getRevenueTimeSeriesData(selectedBusinessUnit);
 
   return (
     <SidebarProvider>
@@ -20,8 +19,6 @@ export default async function Page() {
       <SidebarInset>
         <Header title="Dashboard" />
         <Dashboard cardStats={cardStats} revenueTimeSeriesData={revenueTimeSeriesData} />
-        <ChartAreaInteractive />
-        <ChartAreaInteractive2 />
       </SidebarInset>
     </SidebarProvider>
   );

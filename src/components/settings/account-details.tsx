@@ -20,6 +20,7 @@ import { useState } from "react";
 import AccountEditModal from "./account-edit-modal";
 import ApiKeyModal from "./api-key-modal";
 import PasswordEditModal from "./password-edit-form";
+import { DealStatus } from "@/lib/types/prisma";
 
 export default function AccountDetails({
   userInfo,
@@ -44,6 +45,12 @@ export default function AccountDetails({
     0,
   );
 
+  const salesTargetAcc = dealList.filter((deal) => deal.stage === DealStatus.WON);
+    const totalSalesTargetAcc = salesTargetAcc.reduce(
+      (total, deal) => total + (deal.actualValue || 0),
+      0,
+    );
+
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
       <div className="grid gap-4 lg:grid-cols-3">
@@ -64,7 +71,7 @@ export default function AccountDetails({
                         <div className="space-y-1">
                           <CardTitle>Total Contacts</CardTitle>
                           <CardDescription>
-                            Total number of all{" "}
+                            User own total number of all{" "}
                             <span className="text-foreground font-medium">contacts</span> for both
                             the overall and the current month.
                           </CardDescription>
@@ -94,18 +101,17 @@ export default function AccountDetails({
                         <div className="space-y-1">
                           <CardTitle>Sales Target</CardTitle>
                           <CardDescription>
-                            <span className="text-foreground font-medium">Sales target</span> of
-                            each user and their current sales they had accumulated.
+                            User own <span className="text-foreground font-medium">sales target</span> and their <span className="text-foreground font-medium">curent sales</span> they had accumulated.
                           </CardDescription>
                         </div>
                       </div>
                     </HoverCardContent>
                   </HoverCard>
                 </div>
-                <CardTitle className="text-2xl font-bold">50000</CardTitle>
+                <CardTitle className="text-2xl font-bold">{userInfo.salesTarget}</CardTitle>
               </CardHeader>
               <CardFooter>
-                <CardDescription></CardDescription>
+                <CardDescription>Current: {formatMYRCurrency(totalSalesTargetAcc)}</CardDescription>
               </CardFooter>
             </Card>
             <Card>
@@ -122,9 +128,8 @@ export default function AccountDetails({
                       <div className="flex flex-col gap-3">
                         <CardTitle>Total Active Deals</CardTitle>
                         <CardDescription>
-                          Total value of all{" "}
-                          <span className="text-foreground font-medium">active deals</span> for the
-                          user
+                          User own total value of all{" "}
+                          <span className="text-foreground font-medium">active deals</span> 
                         </CardDescription>
                         <div className="text-sm">
                           <span className="font-semibold">Includes stages:</span>

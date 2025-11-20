@@ -106,7 +106,7 @@ export default function ContactList({
       <div className="grid grid-cols-5 gap-2">
         <InputGroup className="col-span-2">
           <InputGroupInput
-            placeholder="Search companies..."
+            placeholder="Search contacts..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -158,7 +158,7 @@ export default function ContactList({
                       <CardTitle>Total Contacts</CardTitle>
                       <CardDescription>
                         Total number of all{" "}
-                        <span className="text-foreground font-medium">contacts</span>
+                        <span className="text-foreground font-medium">contacts</span> from <span className="text-foreground font-medium">all business units</span>
                       </CardDescription>
                     </div>
                   </div>

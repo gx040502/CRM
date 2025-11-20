@@ -48,6 +48,7 @@ export default async function Page({ params }: Readonly<{ params: Promise<{ id: 
           userList={userList}
           contactList={contactList}
           userId={user.id}
+          user={user}
         />
       </SidebarInset>
     </SidebarProvider>

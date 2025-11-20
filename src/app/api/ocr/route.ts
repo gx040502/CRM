@@ -1,6 +1,7 @@
 import { requireAuth } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { OCRPrompt } from "@/lib/prompts/ocr";
+import { formatPhoneNumber } from "@/lib/utils";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -55,7 +56,7 @@ export async function POST(req: NextRequest) {
       data: {
         name: data.name ?? "",
         email: data.email ?? "",
-        phone: data.phone ?? "",
+        phone: formatPhoneNumber(data.phone) ?? "",
         jobTitle: data.jobTitle ?? "",
         linkedIn: data.linkedIn ?? "",
         companyId: existingCompany?.id ?? null,

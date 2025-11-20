@@ -15,11 +15,12 @@ import {
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { DealStatus } from "@/lib/types/prisma";
-import { formatMYRCurrency } from "@/lib/utils";
+import { formatMYRCurrency, isManagerOrAdmin } from "@/lib/utils";
 import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import DealEditModal from "./deal-edit-modal";
+import { SessionUser } from "@/lib/auth";
 
 export default function DealDetails({
   deal,
@@ -28,6 +29,7 @@ export default function DealDetails({
   userList,
   contactList,
   userId,
+  user,
 }: Readonly<{
   deal: Deal;
   dealCoreRelations: DealCoreRelations;
@@ -35,9 +37,10 @@ export default function DealDetails({
   userList: { value: string; label: string }[];
   contactList: { value: number; label: string }[];
   userId: string;
+  user: SessionUser;
 }>) {
   const [openEditModal, setOpenEditModal] = useState(false);
-
+  const isPrivilegedUser = isManagerOrAdmin(user.role) || user.id === deal.ownerId;
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
       <div className="grid grid-cols-3 gap-4">
@@ -54,6 +57,7 @@ export default function DealDetails({
           <Card>
             <CardHeader className="grid grid-cols-2 items-center">
               <CardTitle>Deal Info</CardTitle>
+              {isPrivilegedUser && (
               <Dialog open={openEditModal} onOpenChange={setOpenEditModal}>
                 <DialogTrigger asChild>
                   <Button variant="outline" className="ml-auto">
@@ -69,6 +73,7 @@ export default function DealDetails({
                   setOpenEditModal={setOpenEditModal}
                 />
               </Dialog>
+              )}
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
               <div className="space-y-1">
