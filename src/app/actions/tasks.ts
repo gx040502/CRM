@@ -8,7 +8,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { logEvent } from "./logs";
 
-export async function getTasks(id:string) {
+export async function getTasks(id: string) {
   try {
     const tasks = await prisma.task.findMany({
       where: { userId: id },
@@ -78,7 +78,7 @@ export async function createTask(data: TaskFormData) {
     console.error("Error creating task:", error);
     return { error: "Failed to create task" };
   }
-  
+
   redirect("/tasks");
 }
 

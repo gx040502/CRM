@@ -14,7 +14,7 @@ export default async function Page() {
   const selectedBusinessUnit = await getSelectedBusinessUnit(user.businessUnit);
   const contacts = await getContactList(selectedBusinessUnit);
   const deals = await getDeals(selectedBusinessUnit);
-  const userLists=await getUserList(selectedBusinessUnit);
+  const userLists = await getUserList(selectedBusinessUnit);
 
   return (
     <SidebarProvider>

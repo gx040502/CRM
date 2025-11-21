@@ -29,19 +29,22 @@ export default function SalesKPI({
   contacts,
   deals,
   userLists,
-}: Readonly<{ contacts: ContactListWithCompany; deals: DealListWithContact; userLists: UserList }>) {
+}: Readonly<{
+  contacts: ContactListWithCompany;
+  deals: DealListWithContact;
+  userLists: UserList;
+}>) {
   const router = useRouter();
   const totalContacts = contacts.length;
   const currentMonth = new Date().getMonth();
   const contactsThisMonth = contacts.filter((c) => c.createdAt.getMonth() === currentMonth).length;
 
-  const salesTarget=userLists.reduce((total, user) => total + (user.salesTarget || 0), 0);
+  const salesTarget = userLists.reduce((total, user) => total + (user.salesTarget || 0), 0);
   const currentSalesTarget = deals.filter((deal) => deal.stage === DealStatus.WON);
   const totalCurrentSalesTargetAcc = currentSalesTarget.reduce(
-        (total, deal) => total + (deal.actualValue || 0),
-        0,
-      );
-
+    (total, deal) => total + (deal.actualValue || 0),
+    0,
+  );
 
   const activeDeals = deals.filter((deal) =>
     (Object.values(ActiveStatusEnum) as string[]).includes(deal.stage),
@@ -71,9 +74,9 @@ export default function SalesKPI({
                       <CardDescription>
                         Total number of all{" "}
                         <span className="text-foreground font-medium">contacts</span> for both the
-                        overall and the current month for <span className="text-foreground font-medium">each business units</span>
+                        overall and the current month for{" "}
+                        <span className="text-foreground font-medium">each business units</span>.
                       </CardDescription>
-                      
                     </div>
                   </div>
                 </HoverCardContent>
@@ -86,8 +89,8 @@ export default function SalesKPI({
           </CardFooter>
         </Card>
         <Card>
-          <CardHeader>
-            <div className="flex flex-row items-center justify-between">
+          <CardHeader className="flex flex-col gap-2">
+            <div className="flex w-full items-center justify-between">
               <CardDescription>Sales Target</CardDescription>
               <HoverCard>
                 <HoverCardTrigger asChild>
@@ -100,37 +103,34 @@ export default function SalesKPI({
                     <div className="space-y-1">
                       <CardTitle>Sales Target</CardTitle>
                       <CardDescription>
-                        Sales target of each
-                        user and their current sales they had accumulated 
+                        Sales target of each user and their current sales they had accumulated.
                       </CardDescription>
                       <div className="text-sm">
-                      <span className="font-semibold">Roles included:</span>
-                      <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
-                        {[
-                          UserRole.MEMBER,
-                          UserRole.MANAGER,
-                          
-                        ].map((role) => (
-                          <li key={role}>{role}</li>
-                        ))}
-                      </ul>
-                    </div>
+                        <span className="font-semibold">Roles included:</span>
+                        <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
+                          {[UserRole.MEMBER, UserRole.MANAGER].map((role) => (
+                            <li key={role}>{role}</li>
+                          ))}
+                        </ul>
+                      </div>
                     </div>
                   </div>
                 </HoverCardContent>
               </HoverCard>
             </div>
-            <CardTitle className="text-2xl font-bold break-words whitespace-normal">
-             {formatMYRCurrency(salesTarget)}
+            <CardTitle className="w-full text-2xl font-bold break-words whitespace-normal">
+              {formatMYRCurrency(salesTarget)}
             </CardTitle>
           </CardHeader>
           <CardFooter>
-                <CardDescription>Current: {formatMYRCurrency(totalCurrentSalesTargetAcc)}</CardDescription>
-              </CardFooter>
+            <CardDescription>
+              Current: {formatMYRCurrency(totalCurrentSalesTargetAcc)}
+            </CardDescription>
+          </CardFooter>
         </Card>
         <Card>
-          <CardHeader>
-            <div className="flex flex-row items-center justify-between">
+          <CardHeader className="flex flex-col gap-2">
+            <div className="flex w-full items-center justify-between">
               <CardDescription>Total Value of Active Deals</CardDescription>
               <HoverCard>
                 <HoverCardTrigger asChild>
@@ -144,7 +144,8 @@ export default function SalesKPI({
                     <CardDescription>
                       Total value of all{" "}
                       <span className="text-foreground font-medium">active deals</span> for the
-                      overall pipeline from every <span className="text-foreground font-medium">MEMBER</span> including{" "}
+                      overall pipeline from every{" "}
+                      <span className="text-foreground font-medium">MEMBER</span> including{" "}
                       <span className="text-foreground font-medium">MANAGER</span>
                     </CardDescription>
                     <div className="text-sm">
@@ -166,7 +167,7 @@ export default function SalesKPI({
                 </HoverCardContent>
               </HoverCard>
             </div>
-            <CardTitle className="text-2xl font-bold break-words whitespace-normal">
+            <CardTitle className="w-full text-2xl font-bold break-words whitespace-normal">
               {formatMYRCurrency(totalActiveDealValue)}
             </CardTitle>
           </CardHeader>

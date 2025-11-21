@@ -115,7 +115,6 @@ A modern Customer Relationship Management system with AI-powered features built 
 
 - **Google Generative AI (Gemini)** - Business card OCR processing
 - **Google Calendar API** - Event fetching and display
-- **Google OAuth** - Social authentication support
 
 ## Prerequisites
 

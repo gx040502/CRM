@@ -158,7 +158,8 @@ export default function ContactList({
                       <CardTitle>Total Contacts</CardTitle>
                       <CardDescription>
                         Total number of all{" "}
-                        <span className="text-foreground font-medium">contacts</span> from <span className="text-foreground font-medium">all business units</span>
+                        <span className="text-foreground font-medium">contacts</span> from{" "}
+                        <span className="text-foreground font-medium">all business units</span>.
                       </CardDescription>
                     </div>
                   </div>
@@ -185,7 +186,7 @@ export default function ContactList({
                       <CardDescription>
                         Total number of all{" "}
                         <span className="text-foreground font-medium">filtered contacts</span> based
-                        on the search bar
+                        on the search bar.
                       </CardDescription>
                     </div>
                   </div>
@@ -213,7 +214,7 @@ export default function ContactList({
                       <CardTitle>Total Number of Comapanies</CardTitle>
                       <CardDescription>
                         Total number of all{" "}
-                        <span className="text-foreground font-medium">companies</span> exist
+                        <span className="text-foreground font-medium">companies</span> exist.
                       </CardDescription>
                     </div>
                   </div>
@@ -240,7 +241,7 @@ export default function ContactList({
                     <CardTitle>Total Active Deals</CardTitle>
                     <CardDescription>
                       Total number of all{" "}
-                      <span className="text-foreground font-medium">quality leads</span>
+                      <span className="text-foreground font-medium">quality leads</span>.
                     </CardDescription>
                     <div className="text-sm">
                       <span className="font-semibold">Includes stages:</span>

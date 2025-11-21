@@ -22,7 +22,12 @@ export default async function Page({ params }: Readonly<{ params: Promise<{ id: 
       <AppSidebarWrapper user={user} />
       <SidebarInset>
         <Header title="Users" subTitle={selectedUser.username} />
-        <UserDetails selectedUser={selectedUser} cardStats={cardStats} tableData={tableData} />
+        <UserDetails
+          user={user}
+          selectedUser={selectedUser}
+          cardStats={cardStats}
+          tableData={tableData}
+        />
       </SidebarInset>
     </SidebarProvider>
   );

@@ -62,10 +62,10 @@ export async function createCompany(data: CompanyFormData, options?: { noRedirec
   let company;
   try {
     const existingCompany = await prisma.company.findFirst({
-      where: { name },
+      where: { OR: [{ name }, { registrationNumber }] },
     });
     if (existingCompany) {
-      return { error: "A company with this name already exists" };
+      return { error: "A company with this name or registration number already exists" };
     }
 
     company = await prisma.company.create({

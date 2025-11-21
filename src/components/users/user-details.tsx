@@ -21,8 +21,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { SessionUser } from "@/lib/auth";
 import { DealStatus } from "@/lib/types/prisma";
-import { formatMYRCurrency } from "@/lib/utils";
+import { formatMYRCurrency, isAdmin } from "@/lib/utils";
 import { BusinessUnitEnum } from "@/types/enums/business-unit";
 import { ActiveStatusEnum, DealStatusEnum } from "@/types/enums/deal-status";
 import { Pencil } from "lucide-react";
@@ -31,6 +32,7 @@ import { useState } from "react";
 import UserEditModal from "./user-edit-modal";
 
 export default function UserDetails({
+  user,
   selectedUser,
   cardStats,
   tableData,
@@ -38,9 +40,11 @@ export default function UserDetails({
   selectedUser: User;
   cardStats: UserCardStats;
   tableData: UserTableData;
+  user: SessionUser;
 }>) {
   const router = useRouter();
   const [openEditModal, setOpenEditModal] = useState(false);
+  const isPrivilegedUser = isAdmin(user.role) || user.id === selectedUser.id;
 
   const contactList = tableData.userContacts;
 
@@ -65,8 +69,8 @@ export default function UserDetails({
         <div className="flex flex-col gap-4 lg:col-span-2">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <Card>
-              <CardHeader>
-                <div className="flex flex-row items-center justify-between">
+              <CardHeader className="flex flex-col gap-2">
+                <div className="flex w-full items-center justify-between">
                   <CardDescription>Total Contacts Added</CardDescription>
                   <HoverCard>
                     <HoverCardTrigger asChild>
@@ -88,15 +92,17 @@ export default function UserDetails({
                     </HoverCardContent>
                   </HoverCard>
                 </div>
-                <CardTitle className="text-2xl font-bold">{cardStats.totalContacts}</CardTitle>
+                <CardTitle className="w-full text-2xl font-bold break-words whitespace-normal">
+                  {cardStats.totalContacts}
+                </CardTitle>
               </CardHeader>
               <CardFooter>
                 <CardDescription>{cardStats.contactsThisMonth} added this month</CardDescription>
               </CardFooter>
             </Card>
             <Card>
-              <CardHeader>
-                <div className="flex flex-row items-center justify-between">
+              <CardHeader className="flex flex-col gap-2">
+                <div className="flex w-full items-center justify-between">
                   <CardDescription>Sales Target</CardDescription>
                   <HoverCard>
                     <HoverCardTrigger asChild>
@@ -109,14 +115,19 @@ export default function UserDetails({
                         <div className="space-y-1">
                           <CardTitle>Sales Target</CardTitle>
                           <CardDescription>
-                            User own <span className="text-foreground font-medium">sales target</span> and their <span className="text-foreground font-medium">curent sales</span> they had accumulated.
+                            User own{" "}
+                            <span className="text-foreground font-medium">sales target</span> and
+                            their <span className="text-foreground font-medium">curent sales</span>{" "}
+                            they had accumulated.
                           </CardDescription>
                         </div>
                       </div>
                     </HoverCardContent>
                   </HoverCard>
                 </div>
-                <CardTitle className="text-2xl font-bold">{selectedUser.salesTarget}</CardTitle>
+                <CardTitle className="w-full text-2xl font-bold break-words whitespace-normal">
+                  {formatMYRCurrency(selectedUser.salesTarget)}
+                </CardTitle>
               </CardHeader>
               <CardFooter>
                 <CardDescription>Current: {formatMYRCurrency(totalSalesTargetAcc)}</CardDescription>
@@ -137,7 +148,7 @@ export default function UserDetails({
                         <CardTitle>Total Active Deals</CardTitle>
                         <CardDescription>
                           User own total value of all{" "}
-                          <span className="text-foreground font-medium">active deals</span> 
+                          <span className="text-foreground font-medium">active deals</span>
                         </CardDescription>
                         <div className="text-sm">
                           <span className="font-semibold">Includes stages:</span>
@@ -287,19 +298,21 @@ export default function UserDetails({
           <Card>
             <CardHeader className="grid grid-cols-2 items-center">
               <CardTitle>User Info</CardTitle>
-              <Dialog open={openEditModal} onOpenChange={setOpenEditModal}>
-                <DialogTrigger asChild>
-                  <Button variant="outline" className="ml-auto">
-                    <Pencil />
-                    Edit
-                  </Button>
-                </DialogTrigger>
-                <UserEditModal
-                  user={selectedUser}
-                  openEditModal={openEditModal}
-                  setOpenEditModal={setOpenEditModal}
-                />
-              </Dialog>
+              {isPrivilegedUser && (
+                <Dialog open={openEditModal} onOpenChange={setOpenEditModal}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" className="ml-auto">
+                      <Pencil />
+                      Edit
+                    </Button>
+                  </DialogTrigger>
+                  <UserEditModal
+                    user={selectedUser}
+                    openEditModal={openEditModal}
+                    setOpenEditModal={setOpenEditModal}
+                  />
+                </Dialog>
+              )}
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
               <div className="space-y-1">

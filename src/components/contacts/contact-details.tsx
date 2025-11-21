@@ -150,6 +150,11 @@ export default function ContactDetails({
                 <CardDescription>{contact.linkedIn ?? "NA"}</CardDescription>
               </div>
               <Separator />
+              <div className="space-y-1">
+                <CardTitle>Remark</CardTitle>
+                <CardDescription>{contact.remark ?? "NA"}</CardDescription>
+              </div>
+              <Separator />
             </CardContent>
             <CardFooter className="flex w-full flex-col gap-2">
               <Button variant="outline" className="w-full">

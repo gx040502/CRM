@@ -13,7 +13,7 @@ export default async function Page() {
       <AppSidebarWrapper user={user} />
       <SidebarInset>
         <Header title="Users" subTitle="Add Users" />
-        <UserForm />
+        <UserForm user={user} />
       </SidebarInset>
     </SidebarProvider>
   );

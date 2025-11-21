@@ -10,7 +10,6 @@ import { UserPreferences } from "@/types/user-preferences";
 export default async function Page() {
   const user = await requireRoles([UserRole.MANAGER, UserRole.ADMIN, UserRole.MEMBER]);
   const userLayouts = (user.preferences as UserPreferences)?.layouts;
-
   const contactList = await getContactList();
 
   return (

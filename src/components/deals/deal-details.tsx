@@ -14,13 +14,13 @@ import {
 } from "@/components/ui/card";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
+import { SessionUser } from "@/lib/auth";
 import { DealStatus } from "@/lib/types/prisma";
 import { formatMYRCurrency, isManagerOrAdmin } from "@/lib/utils";
 import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import DealEditModal from "./deal-edit-modal";
-import { SessionUser } from "@/lib/auth";
 
 export default function DealDetails({
   deal,
@@ -58,21 +58,21 @@ export default function DealDetails({
             <CardHeader className="grid grid-cols-2 items-center">
               <CardTitle>Deal Info</CardTitle>
               {isPrivilegedUser && (
-              <Dialog open={openEditModal} onOpenChange={setOpenEditModal}>
-                <DialogTrigger asChild>
-                  <Button variant="outline" className="ml-auto">
-                    <Pencil />
-                    Edit
-                  </Button>
-                </DialogTrigger>
-                <DealEditModal
-                  deal={deal}
-                  contactList={contactList}
-                  userList={userList}
-                  openEditModal={openEditModal}
-                  setOpenEditModal={setOpenEditModal}
-                />
-              </Dialog>
+                <Dialog open={openEditModal} onOpenChange={setOpenEditModal}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" className="ml-auto">
+                      <Pencil />
+                      Edit
+                    </Button>
+                  </DialogTrigger>
+                  <DealEditModal
+                    deal={deal}
+                    contactList={contactList}
+                    userList={userList}
+                    openEditModal={openEditModal}
+                    setOpenEditModal={setOpenEditModal}
+                  />
+                </Dialog>
               )}
             </CardHeader>
             <CardContent className="space-y-4 text-sm">

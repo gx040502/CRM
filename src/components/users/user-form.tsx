@@ -11,9 +11,19 @@ import { UserFormData, userSchema } from "@/schemas/user";
 import { BusinessUnitEnum } from "@/types/enums/business-unit";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useForm } from "react-hook-form";
+import { useEffect } from "react";
+import { useForm, useWatch } from "react-hook-form";
 
-export default function UserForm() {
+export default function UserForm({ user }: Readonly<{ user: { role: UserRole } }>) {
+  const getAssignableRoles = () => {
+    if (user.role === UserRole.ADMIN) {
+      return UserRole; // Admin can assign all roles
+    } else {
+      return { MEMBER: UserRole.MEMBER, MANAGER: UserRole.MANAGER };
+    }
+  };
+  const role = getAssignableRoles();
+
   const form = useForm<UserFormData>({
     resolver: zodResolver(userSchema),
     defaultValues: {
@@ -26,6 +36,16 @@ export default function UserForm() {
       confirmPassword: "",
     },
   });
+
+  const selectedRole = useWatch({
+    control: form.control,
+    name: "role",
+  });
+  useEffect(() => {
+    if (selectedRole === UserRole.ADMIN) {
+      form.setValue("salesTarget", 0);
+    }
+  }, [selectedRole, form]);
 
   const onSubmit = async (data: UserFormData) => {
     const result = await createUser(data);
@@ -60,7 +80,7 @@ export default function UserForm() {
                   form={form}
                   name="role"
                   label="Role*"
-                  options={Object.values(UserRole)}
+                  options={Object.values(role)}
                   placeholder="Select Role"
                   selectLabel="Role"
                 />
@@ -79,7 +99,11 @@ export default function UserForm() {
                   form={form}
                   name="salesTarget"
                   label="Sales Target"
-                  props={{ type: "number", placeholder: "Enter sales target" }}
+                  props={{
+                    type: "number",
+                    placeholder: "Enter sales target",
+                    disabled: selectedRole === UserRole.ADMIN,
+                  }}
                 />
               </div>
               <Separator />

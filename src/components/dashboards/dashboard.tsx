@@ -83,9 +83,10 @@ export default function Dashboard({
                     <div className="space-y-1">
                       <CardTitle>Total Contacts</CardTitle>
                       <CardDescription>
-                        <span className="text-foreground font-medium">Each business units</span>{" "} total number of all{" "}
+                        <span className="text-foreground font-medium">Each business units</span>{" "}
+                        total number of all{" "}
                         <span className="text-foreground font-medium">contacts</span> for both the
-                        overall and the current month for
+                        overall and the current month.
                       </CardDescription>
                     </div>
                   </div>
@@ -114,7 +115,8 @@ export default function Dashboard({
                   <div className="flex flex-col gap-3">
                     <CardTitle>Total Active Deals</CardTitle>
                     <CardDescription>
-                      <span className="text-foreground font-medium">Each business units</span>{" "} total number of all{" "}
+                      <span className="text-foreground font-medium">Each business units</span> total
+                      number of all{" "}
                       <span className="text-foreground font-medium">active deals</span> for both the
                       overall pipeline and the current month.
                     </CardDescription>
@@ -159,7 +161,8 @@ export default function Dashboard({
                   <div className="flex flex-col gap-3">
                     <CardTitle>Total Non-Active Deals</CardTitle>
                     <CardDescription>
-                      <span className="text-foreground font-medium">Each business units</span>{" "} total number of all{" "}
+                      <span className="text-foreground font-medium">Each business units</span> total
+                      number of all{" "}
                       <span className="text-foreground font-medium">non-active deals</span> for both
                       the overall pipeline and the current month.
                     </CardDescription>
@@ -206,7 +209,8 @@ export default function Dashboard({
                     <div className="flex flex-col gap-3">
                       <CardTitle>Expected Active Revenue</CardTitle>
                       <CardDescription>
-                        <span className="text-foreground font-medium">Each business units</span>{" "} total expected value of all{" "}
+                        <span className="text-foreground font-medium">Each business units</span>{" "}
+                        total expected value of all{" "}
                         <span className="text-foreground font-medium">active deals</span>
                       </CardDescription>
                       <div className="text-sm">
@@ -228,7 +232,7 @@ export default function Dashboard({
                   </HoverCardContent>
                 </HoverCard>
               </div>
-              <CardTitle className="my-8 text-4xl font-bold break-words whitespace-normal">
+              <CardTitle className="my-8 text-2xl font-bold break-words whitespace-normal">
                 {formatMYRCurrency(cardStats.totalActiveRevenue)}
               </CardTitle>
             </CardHeader>
@@ -253,7 +257,8 @@ export default function Dashboard({
                     <div className="flex flex-col gap-3">
                       <CardTitle>Total Revenue Realized</CardTitle>
                       <CardDescription>
-                        <span className="text-foreground font-medium">Each business units</span>{" "} total actual value of all{" "}
+                        <span className="text-foreground font-medium">Each business units</span>{" "}
+                        total actual value of all{" "}
                         <span className="text-foreground font-medium">closed deals</span>
                       </CardDescription>
                       <div className="text-sm">
@@ -266,7 +271,7 @@ export default function Dashboard({
                   </HoverCardContent>
                 </HoverCard>
               </div>
-              <CardTitle className="my-8 text-4xl font-bold break-words whitespace-normal">
+              <CardTitle className="my-8 text-2xl font-bold break-words whitespace-normal">
                 {formatMYRCurrency(cardStats.totalRealisedRevenue)}
               </CardTitle>
             </CardHeader>
@@ -281,10 +286,35 @@ export default function Dashboard({
           <Card className="h-full">
             <CardHeader className="flex items-center gap-2 border-b">
               <div className="space-y-1">
-                <CardTitle>Total Revenue</CardTitle>
-                <CardDescription>
-                  Showing total revenue expected vs realized and revenue lost
-                </CardDescription>
+                <div className="space-between flex flex-row items-center gap-2">
+                  <CardTitle>Total Revenue</CardTitle>
+                  <HoverCard>
+                    <HoverCardTrigger asChild>
+                      <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                        i
+                      </Badge>
+                    </HoverCardTrigger>
+                    <HoverCardContent className="w-80 p-4">
+                      <div className="flex flex-col gap-3">
+                        <CardTitle>Total Revenue</CardTitle>
+                        <CardDescription>
+                          <span className="text-foreground font-medium">Each business units</span>{" "}
+                          total revenue of all{" "}
+                          <span className="text-foreground font-medium">closed deals</span>
+                        </CardDescription>
+                        <div className="text-sm">
+                          <span className="font-semibold">Includes stages:</span>
+                          <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
+                            {[DealStatusEnum.WON, DealStatusEnum.LOST].map((stage) => (
+                              <li key={stage}>{stage}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    </HoverCardContent>
+                  </HoverCard>
+                </div>
+                <CardDescription>Showing total revenue won and lost</CardDescription>
               </div>
               <Select value={timeRange} onValueChange={setTimeRange}>
                 <SelectTrigger className="ml-auto" aria-label="Select a value">

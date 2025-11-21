@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/card";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { DealStatus } from "@/lib/types/prisma";
 import { formatMYRCurrency } from "@/lib/utils";
 import { ActiveStatusEnum, DealStatusEnum } from "@/types/enums/deal-status";
 import { Pencil } from "lucide-react";
@@ -20,7 +21,6 @@ import { useState } from "react";
 import AccountEditModal from "./account-edit-modal";
 import ApiKeyModal from "./api-key-modal";
 import PasswordEditModal from "./password-edit-form";
-import { DealStatus } from "@/lib/types/prisma";
 
 export default function AccountDetails({
   userInfo,
@@ -46,19 +46,19 @@ export default function AccountDetails({
   );
 
   const salesTargetAcc = dealList.filter((deal) => deal.stage === DealStatus.WON);
-    const totalSalesTargetAcc = salesTargetAcc.reduce(
-      (total, deal) => total + (deal.actualValue || 0),
-      0,
-    );
+  const totalSalesTargetAcc = salesTargetAcc.reduce(
+    (total, deal) => total + (deal.actualValue || 0),
+    0,
+  );
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-4 lg:col-span-2">
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <Card>
-              <CardHeader>
-                <div className="flex flex-row items-center justify-between">
+              <CardHeader className="flex flex-col gap-2">
+                <div className="flex w-full items-center justify-between">
                   <CardDescription>Total Contacts Added</CardDescription>
                   <HoverCard>
                     <HoverCardTrigger asChild>
@@ -80,15 +80,17 @@ export default function AccountDetails({
                     </HoverCardContent>
                   </HoverCard>
                 </div>
-                <CardTitle className="text-2xl font-bold">{numContacts.totalContacts}</CardTitle>
+                <CardTitle className="w-full text-2xl font-bold break-words whitespace-normal">
+                  {numContacts.totalContacts}
+                </CardTitle>
               </CardHeader>
               <CardFooter>
                 <CardDescription>{numContacts.contactsThisMonth} added this month</CardDescription>
               </CardFooter>
             </Card>
             <Card>
-              <CardHeader>
-                <div className="flex flex-row items-center justify-between">
+              <CardHeader className="flex flex-col gap-2">
+                <div className="flex w-full items-center justify-between">
                   <CardDescription>Sales Target</CardDescription>
                   <HoverCard>
                     <HoverCardTrigger asChild>
@@ -101,26 +103,31 @@ export default function AccountDetails({
                         <div className="space-y-1">
                           <CardTitle>Sales Target</CardTitle>
                           <CardDescription>
-                            User own <span className="text-foreground font-medium">sales target</span> and their <span className="text-foreground font-medium">curent sales</span> they had accumulated.
+                            User own{" "}
+                            <span className="text-foreground font-medium">sales target</span> and
+                            their <span className="text-foreground font-medium">curent sales</span>{" "}
+                            they had accumulated.
                           </CardDescription>
                         </div>
                       </div>
                     </HoverCardContent>
                   </HoverCard>
                 </div>
-                <CardTitle className="text-2xl font-bold">{userInfo.salesTarget}</CardTitle>
+                <CardTitle className="w-full text-2xl font-bold break-words whitespace-normal">
+                  {formatMYRCurrency(userInfo.salesTarget)}
+                </CardTitle>
               </CardHeader>
               <CardFooter>
                 <CardDescription>Current: {formatMYRCurrency(totalSalesTargetAcc)}</CardDescription>
               </CardFooter>
             </Card>
             <Card>
-              <CardHeader>
-                <div className="flex flex-row items-center justify-between">
-                  <CardDescription>Total Active Deals Value</CardDescription>
+              <CardHeader className="flex flex-col gap-2">
+                <div className="flex w-full items-center justify-between">
+                  <CardDescription>Total Value of Active Deals</CardDescription>
                   <HoverCard>
                     <HoverCardTrigger asChild>
-                      <Badge className="h-5 min-w-5 cursor-pointer rounded-full px-1 font-mono tabular-nums">
+                      <Badge className="h-5 min-w-5 shrink-0 cursor-pointer rounded-full px-1 font-mono tabular-nums">
                         i
                       </Badge>
                     </HoverCardTrigger>
@@ -129,7 +136,7 @@ export default function AccountDetails({
                         <CardTitle>Total Active Deals</CardTitle>
                         <CardDescription>
                           User own total value of all{" "}
-                          <span className="text-foreground font-medium">active deals</span> 
+                          <span className="text-foreground font-medium">active deals</span>
                         </CardDescription>
                         <div className="text-sm">
                           <span className="font-semibold">Includes stages:</span>
@@ -150,7 +157,8 @@ export default function AccountDetails({
                     </HoverCardContent>
                   </HoverCard>
                 </div>
-                <CardTitle className="text-2xl font-bold">
+
+                <CardTitle className="w-full text-2xl font-bold break-words whitespace-normal">
                   {formatMYRCurrency(totalActiveDealValue)}
                 </CardTitle>
               </CardHeader>
@@ -198,7 +206,7 @@ export default function AccountDetails({
             </CardContent>
           </Card>
         </div>
-        <div className="lg:col-span-1">
+        <div className="md:col-span-1">
           <Card>
             <CardHeader className="grid grid-cols-2 items-center">
               <CardTitle>User Info</CardTitle>

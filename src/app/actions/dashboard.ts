@@ -18,7 +18,7 @@ export async function getDashboardCardStats(businessUnit: BusinessUnit) {
       where: { createdAt: { gte: firstDayOfMonth }, ...whereClause },
     });
     const totalActiveDeals = await prisma.deal.count({
-      where: { stage: { in: Object.values(ActiveStatusEnum) } , ...whereClause },
+      where: { stage: { in: Object.values(ActiveStatusEnum) }, ...whereClause },
     });
     const totalNonActiveDeals = await prisma.deal.count({
       where: { stage: { in: Object.values(NonActiveStatusEnum) }, ...whereClause },
@@ -71,7 +71,11 @@ export async function getDashboardCardStats(businessUnit: BusinessUnit) {
     }, 0);
 
     const allActiveDeals = await prisma.deal.findMany({
-      where: { updatedAt: { gte: thisYear }, stage: { in: Object.values(ActiveStatusEnum) }, ...whereClause },
+      where: {
+        updatedAt: { gte: thisYear },
+        stage: { in: Object.values(ActiveStatusEnum) },
+        ...whereClause,
+      },
       select: {
         expectedValue: true,
       },
@@ -97,7 +101,11 @@ export async function getDashboardCardStats(businessUnit: BusinessUnit) {
     }, 0);
 
     const allNonActiveDeals = await prisma.deal.findMany({
-      where: { updatedAt: { gte: thisYear }, stage: { in: Object.values(NonActiveStatusEnum) }, ...whereClause },
+      where: {
+        updatedAt: { gte: thisYear },
+        stage: { in: Object.values(NonActiveStatusEnum) },
+        ...whereClause,
+      },
       select: {
         expectedValue: true,
       },

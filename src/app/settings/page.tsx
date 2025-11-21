@@ -9,7 +9,6 @@ import { redirect } from "next/navigation";
 
 export default async function Page() {
   const user = await requireAuth();
-
   const userInfo = await getUser(user.id);
   if (!userInfo) redirect("/");
 

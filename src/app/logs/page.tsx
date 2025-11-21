@@ -10,7 +10,6 @@ import { UserRole } from "@/lib/types/prisma";
 export default async function Page() {
   const user = await requireRoles([UserRole.MANAGER, UserRole.ADMIN]);
   const selectedBusinessUnit = await getSelectedBusinessUnit(user.businessUnit);
-
   const logList = await getLogList(selectedBusinessUnit);
 
   return (

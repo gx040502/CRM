@@ -9,9 +9,9 @@ import { redirect } from "next/navigation";
 import { logEvent } from "./logs";
 
 export async function getDeals(businessUnit?: BusinessUnit) {
-  try {
-    const whereClause = businessUnit ? { owner: { businessUnit } } : {};
+  const whereClause = businessUnit ? { owner: { businessUnit } } : {};
 
+  try {
     const deals = await prisma.deal.findMany({
       where: whereClause,
       orderBy: { name: "asc" },

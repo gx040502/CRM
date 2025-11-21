@@ -10,6 +10,10 @@ export function isManagerOrAdmin(role: UserRole): boolean {
   return role === UserRole.MANAGER || role === UserRole.ADMIN;
 }
 
+export function isAdmin(role: UserRole): boolean {
+  return role === UserRole.ADMIN;
+}
+
 export function formatPhoneNumber(value: string) {
   let digits = value.replaceAll(/\D/g, "");
 

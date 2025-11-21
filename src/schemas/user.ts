@@ -16,7 +16,7 @@ export const userSchema = userBaseSchema
     confirmPassword: z.string().min(8, "Confirm password must be at least 8 characters"),
     salesTarget: z
       .number("Sales Target is required for this stage")
-      .positive("Sales Target must be a positive number"),
+      .min(0, "Sales Target must be a positive number"),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords must match",

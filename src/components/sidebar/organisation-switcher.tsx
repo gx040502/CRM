@@ -15,7 +15,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { BusinessUnit, UserRole } from "@/lib/types/prisma";
-import { ChevronsUpDown, User } from "lucide-react";
+import { ChevronsUpDown } from "lucide-react";
 import { useState } from "react";
 
 export function OrganisationSwitcher({

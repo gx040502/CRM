@@ -11,7 +11,6 @@ import { UserPreferences } from "@/types/user-preferences";
 export default async function Page() {
   const user = await requireRoles([UserRole.MANAGER, UserRole.ADMIN]);
   const userLayouts = (user.preferences as UserPreferences)?.layouts;
-
   const selectedBusinessUnit = await getSelectedBusinessUnit(user.businessUnit);
   const userList = await getUserList(selectedBusinessUnit);
 
