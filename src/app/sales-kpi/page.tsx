@@ -7,21 +7,21 @@ import { Header } from "@/components/sidebar/header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { requireRoles } from "@/lib/auth";
 import { UserRole } from "@/lib/types/prisma";
+import { getUserList } from "../actions/users";
 
 export default async function Page() {
   const user = await requireRoles([UserRole.MANAGER, UserRole.ADMIN]);
-
   const selectedBusinessUnit = await getSelectedBusinessUnit(user.businessUnit);
-
   const contacts = await getContactList(selectedBusinessUnit);
   const deals = await getDeals(selectedBusinessUnit);
+  const userLists=await getUserList(selectedBusinessUnit);
 
   return (
     <SidebarProvider>
       <AppSidebarWrapper user={user} />
       <SidebarInset>
         <Header title="Sales KPI" />
-        <SalesKPI contacts={contacts} deals={deals} />
+        <SalesKPI contacts={contacts} deals={deals} userLists={userLists} />
       </SidebarInset>
     </SidebarProvider>
   );

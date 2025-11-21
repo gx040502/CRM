@@ -2,28 +2,33 @@
 
 import prisma from "@/lib/prisma";
 import { ActiveStatusEnum, NonActiveStatusEnum } from "@/types/enums/deal-status";
+import { BusinessUnit } from "@prisma/client";
 
-export async function getDashboardCardStats() {
+export async function getDashboardCardStats(businessUnit: BusinessUnit) {
   const now = new Date();
   const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const thisYear = new Date(now.getFullYear(), 0, 1);
+  const whereClause = businessUnit ? { owner: { businessUnit } } : {};
 
   try {
-    const totalContacts = await prisma.contact.count();
+    const totalContacts = await prisma.contact.count({
+      where: { ...whereClause },
+    });
     const contactsThisMonth = await prisma.contact.count({
-      where: { createdAt: { gte: firstDayOfMonth } },
+      where: { createdAt: { gte: firstDayOfMonth }, ...whereClause },
     });
     const totalActiveDeals = await prisma.deal.count({
-      where: { stage: { in: Object.values(ActiveStatusEnum) } },
+      where: { stage: { in: Object.values(ActiveStatusEnum) } , ...whereClause },
     });
     const totalNonActiveDeals = await prisma.deal.count({
-      where: { stage: { in: Object.values(NonActiveStatusEnum) } },
+      where: { stage: { in: Object.values(NonActiveStatusEnum) }, ...whereClause },
     });
 
     const activeDealsThisMonth = await prisma.deal.count({
       where: {
         createdAt: { gte: firstDayOfMonth },
         stage: { in: Object.values(ActiveStatusEnum) },
+        ...whereClause,
       },
     });
 
@@ -31,6 +36,7 @@ export async function getDashboardCardStats() {
       where: {
         createdAt: { gte: firstDayOfMonth },
         stage: { in: Object.values(NonActiveStatusEnum) },
+        ...whereClause,
       },
     });
 
@@ -38,6 +44,7 @@ export async function getDashboardCardStats() {
       where: {
         updatedAt: { gte: thisYear },
         stage: { in: [...Object.values(ActiveStatusEnum), ...Object.values(NonActiveStatusEnum)] },
+        ...whereClause,
       },
       select: {
         expectedValue: true,
@@ -52,6 +59,7 @@ export async function getDashboardCardStats() {
       where: {
         createdAt: { gte: firstDayOfMonth },
         stage: { in: [...Object.values(ActiveStatusEnum), ...Object.values(NonActiveStatusEnum)] },
+        ...whereClause,
       },
       select: {
         expectedValue: true,
@@ -63,7 +71,7 @@ export async function getDashboardCardStats() {
     }, 0);
 
     const allActiveDeals = await prisma.deal.findMany({
-      where: { updatedAt: { gte: thisYear }, stage: { in: Object.values(ActiveStatusEnum) } },
+      where: { updatedAt: { gte: thisYear }, stage: { in: Object.values(ActiveStatusEnum) }, ...whereClause },
       select: {
         expectedValue: true,
       },
@@ -77,6 +85,7 @@ export async function getDashboardCardStats() {
       where: {
         createdAt: { gte: firstDayOfMonth },
         stage: { in: Object.values(ActiveStatusEnum) },
+        ...whereClause,
       },
       select: {
         expectedValue: true,
@@ -88,7 +97,7 @@ export async function getDashboardCardStats() {
     }, 0);
 
     const allNonActiveDeals = await prisma.deal.findMany({
-      where: { updatedAt: { gte: thisYear }, stage: { in: Object.values(NonActiveStatusEnum) } },
+      where: { updatedAt: { gte: thisYear }, stage: { in: Object.values(NonActiveStatusEnum) }, ...whereClause },
       select: {
         expectedValue: true,
       },
@@ -102,6 +111,7 @@ export async function getDashboardCardStats() {
       where: {
         createdAt: { gte: firstDayOfMonth },
         stage: { in: Object.values(NonActiveStatusEnum) },
+        ...whereClause,
       },
       select: {
         expectedValue: true,
@@ -113,7 +123,7 @@ export async function getDashboardCardStats() {
     }, 0);
 
     const allRealisedDeals = await prisma.deal.findMany({
-      where: { updatedAt: { gte: thisYear }, stage: { in: ["WON"] } },
+      where: { updatedAt: { gte: thisYear }, stage: { in: ["WON"] }, ...whereClause },
       select: {
         actualValue: true,
       },
@@ -124,7 +134,7 @@ export async function getDashboardCardStats() {
     }, 0);
 
     const allRealisedDealsThisMonth = await prisma.deal.findMany({
-      where: { createdAt: { gte: firstDayOfMonth }, stage: { in: ["WON"] } },
+      where: { createdAt: { gte: firstDayOfMonth }, stage: { in: ["WON"] }, ...whereClause },
       select: {
         actualValue: true,
       },
@@ -172,20 +182,16 @@ export async function getDashboardCardStats() {
 }
 export type DashboardCardStats = Awaited<ReturnType<typeof getDashboardCardStats>>;
 
-export async function getRevenueTimeSeriesData() {
+export async function getRevenueTimeSeriesData(businessUnit?: BusinessUnit) {
   try {
-    // Get deals for revenue time series (last 90 days)
-    const ninetyDaysAgo = new Date();
-    ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
-
+    const whereClause = businessUnit ? { owner: { businessUnit } } : {};
     const deals = await prisma.deal.findMany({
       where: {
-        closeDate: { gte: ninetyDaysAgo },
         stage: { in: ["WON", "LOST"] },
+        ...whereClause,
       },
       select: {
         closeDate: true,
-        expectedValue: true,
         actualValue: true,
         stage: true,
       },
@@ -193,27 +199,28 @@ export async function getRevenueTimeSeriesData() {
     });
 
     // Group deals by date and calculate revenue metrics
-    const revenueByDate: Record<string, { expected: number; realized: number; lost: number }> = {};
+    const revenueByDate: Record<string, { stage: string; realized: number; lost: number }> = {};
 
     for (const deal of deals) {
       const date = deal.closeDate.toISOString().split("T")[0];
 
       if (!revenueByDate[date]) {
-        revenueByDate[date] = { expected: 0, realized: 0, lost: 0 };
+        revenueByDate[date] = { stage: deal.stage, realized: 0, lost: 0 };
       }
 
       if (deal.stage === "WON") {
-        revenueByDate[date].expected += deal.expectedValue;
+        revenueByDate[date].stage = deal.stage;
         revenueByDate[date].realized += deal.actualValue ?? 0;
       } else if (deal.stage === "LOST") {
-        revenueByDate[date].lost += deal.expectedValue;
+        revenueByDate[date].stage = deal.stage;
+        revenueByDate[date].lost += deal.actualValue ?? 0;
       }
     }
 
     return Object.entries(revenueByDate)
       .map(([date, values]) => ({
         date,
-        expected: values.expected,
+        stage: values.stage,
         realized: values.realized,
         lost: values.lost,
       }))

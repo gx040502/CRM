@@ -79,7 +79,7 @@ export default function UserDetails({
                         <div className="space-y-1">
                           <CardTitle>Total Contacts</CardTitle>
                           <CardDescription>
-                            Total number of all{" "}
+                            User own total number of all{" "}
                             <span className="text-foreground font-medium">contacts</span> for both
                             the overall and the current month.
                           </CardDescription>
@@ -109,8 +109,7 @@ export default function UserDetails({
                         <div className="space-y-1">
                           <CardTitle>Sales Target</CardTitle>
                           <CardDescription>
-                            <span className="text-foreground font-medium">Sales target</span> of
-                            each user and their current sales they had accumulated.
+                            User own <span className="text-foreground font-medium">sales target</span> and their <span className="text-foreground font-medium">curent sales</span> they had accumulated.
                           </CardDescription>
                         </div>
                       </div>
@@ -137,9 +136,8 @@ export default function UserDetails({
                       <div className="flex flex-col gap-3">
                         <CardTitle>Total Active Deals</CardTitle>
                         <CardDescription>
-                          Total value of all{" "}
-                          <span className="text-foreground font-medium">active deals</span> for the
-                          user
+                          User own total value of all{" "}
+                          <span className="text-foreground font-medium">active deals</span> 
                         </CardDescription>
                         <div className="text-sm">
                           <span className="font-semibold">Includes stages:</span>
@@ -259,7 +257,11 @@ export default function UserDetails({
                 <TableBody>
                   {dealList.length > 0 ? (
                     dealList.map((deal) => (
-                      <TableRow key={deal.id}>
+                      <TableRow
+                        key={deal.id}
+                        onClick={() => router.push(`/deals/${deal.id}`)}
+                        className="hover:bg-accent cursor-pointer transition-colors"
+                      >
                         <TableCell>{deal.name}</TableCell>
                         <TableCell>{deal.stage}</TableCell>
                         <TableCell>{formatMYRCurrency(deal.expectedValue)}</TableCell>

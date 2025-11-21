@@ -237,13 +237,13 @@ const CalendarMonthView = () => {
                           <h4 className="text-sm font-semibold">{event.title}</h4>
                           <div className="mt-3 flex flex-col gap-1">
                             <span className="text-muted-foreground text-xs">Start Date:</span>
-                            <span className="text-sm font-medium text-gray-800">
+                            <span className="text-white-800 text-sm font-medium">
                               {format(event.start, "PPP p")}
                             </span>
                           </div>
                           <div className="mt-2 flex flex-col gap-1">
                             <span className="text-muted-foreground text-xs">End Date:</span>
-                            <span className="text-sm font-medium text-gray-800">
+                            <span className="text-white-800 text-sm font-medium">
                               {format(event.end, "PPP p")}
                             </span>
                           </div>
@@ -283,13 +283,13 @@ const CalendarMonthView = () => {
                           <h4 className="text-sm font-semibold">{currentEvents[0].title}</h4>
                           <div className="mt-3 flex flex-col gap-1">
                             <span className="text-muted-foreground text-xs">Start Date:</span>
-                            <span className="text-sm font-medium text-gray-800">
+                            <span className="text-white-800 text-sm font-medium">
                               {format(currentEvents[0].start, "PPP p")}
                             </span>
                           </div>
                           <div className="mt-2 flex flex-col gap-1">
                             <span className="text-muted-foreground text-xs">End Date:</span>
-                            <span className="text-sm font-medium text-gray-800">
+                            <span className="text-white-800 text-sm font-medium">
                               {format(currentEvents[0].end, "PPP p")}
                             </span>
                           </div>
@@ -346,7 +346,7 @@ const CalendarMonthView = () => {
                                       <span className="text-muted-foreground text-xs">
                                         Start Date:
                                       </span>
-                                      <span className="text-sm font-medium text-gray-800">
+                                      <span className="text-white-800 text-sm font-medium">
                                         {format(event.start, "PPP p")}
                                       </span>
                                     </div>
@@ -355,7 +355,7 @@ const CalendarMonthView = () => {
                                       <span className="text-muted-foreground text-xs">
                                         End Date:
                                       </span>
-                                      <span className="text-sm font-medium text-gray-800">
+                                      <span className="text-white-800 text-sm font-medium">
                                         {format(event.end, "PPP p")}
                                       </span>
                                     </div>
@@ -507,7 +507,7 @@ const CalendarYearView = () => {
                                       <span className="text-muted-foreground text-xs">
                                         Start Date:
                                       </span>
-                                      <span className="text-sm font-medium text-gray-800">
+                                      <span className="text-white-800 text-sm font-medium">
                                         {format(event.start, "PPP p")}
                                       </span>
                                     </div>
@@ -516,7 +516,7 @@ const CalendarYearView = () => {
                                       <span className="text-muted-foreground text-xs">
                                         End Date:
                                       </span>
-                                      <span className="text-sm font-medium text-gray-800">
+                                      <span className="text-white-800 text-sm font-medium">
                                         {format(event.end, "PPP p")}
                                       </span>
                                     </div>

@@ -1,6 +1,7 @@
 "use client";
 import { ContactListWithCompany } from "@/app/actions/contacts";
 import { DealListWithContact } from "@/app/actions/deals";
+import { UserList } from "@/app/actions/users";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -19,6 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { DealStatus, UserRole } from "@/lib/types/prisma";
 import { formatMYRCurrency } from "@/lib/utils";
 import { ActiveStatusEnum, DealStatusEnum, NonActiveStatusEnum } from "@/types/enums/deal-status";
 import { useRouter } from "next/navigation";
@@ -26,13 +28,20 @@ import { useRouter } from "next/navigation";
 export default function SalesKPI({
   contacts,
   deals,
-}: Readonly<{ contacts: ContactListWithCompany; deals: DealListWithContact }>) {
+  userLists,
+}: Readonly<{ contacts: ContactListWithCompany; deals: DealListWithContact; userLists: UserList }>) {
   const router = useRouter();
   const totalContacts = contacts.length;
   const currentMonth = new Date().getMonth();
   const contactsThisMonth = contacts.filter((c) => c.createdAt.getMonth() === currentMonth).length;
 
-  const salesTarget = 50000;
+  const salesTarget=userLists.reduce((total, user) => total + (user.salesTarget || 0), 0);
+  const currentSalesTarget = deals.filter((deal) => deal.stage === DealStatus.WON);
+  const totalCurrentSalesTargetAcc = currentSalesTarget.reduce(
+        (total, deal) => total + (deal.actualValue || 0),
+        0,
+      );
+
 
   const activeDeals = deals.filter((deal) =>
     (Object.values(ActiveStatusEnum) as string[]).includes(deal.stage),
@@ -60,10 +69,11 @@ export default function SalesKPI({
                     <div className="space-y-1">
                       <CardTitle>Total Contacts</CardTitle>
                       <CardDescription>
-                        Total number of all
-                        <span className="text-foreground font-medium"> contacts</span> for both the
-                        overall and the current month.
+                        Total number of all{" "}
+                        <span className="text-foreground font-medium">contacts</span> for both the
+                        overall and the current month for <span className="text-foreground font-medium">each business units</span>
                       </CardDescription>
+                      
                     </div>
                   </div>
                 </HoverCardContent>
@@ -90,18 +100,33 @@ export default function SalesKPI({
                     <div className="space-y-1">
                       <CardTitle>Sales Target</CardTitle>
                       <CardDescription>
-                        <span className="text-foreground font-medium">Sales target</span> of each
-                        user and their current sales they had accumulated.
+                        Sales target of each
+                        user and their current sales they had accumulated 
                       </CardDescription>
+                      <div className="text-sm">
+                      <span className="font-semibold">Roles included:</span>
+                      <ul className="text-muted-foreground mt-1 list-inside list-disc space-y-1">
+                        {[
+                          UserRole.MEMBER,
+                          UserRole.MANAGER,
+                          
+                        ].map((role) => (
+                          <li key={role}>{role}</li>
+                        ))}
+                      </ul>
+                    </div>
                     </div>
                   </div>
                 </HoverCardContent>
               </HoverCard>
             </div>
             <CardTitle className="text-2xl font-bold break-words whitespace-normal">
-              {formatMYRCurrency(salesTarget)}
+             {formatMYRCurrency(salesTarget)}
             </CardTitle>
           </CardHeader>
+          <CardFooter>
+                <CardDescription>Current: {formatMYRCurrency(totalCurrentSalesTargetAcc)}</CardDescription>
+              </CardFooter>
         </Card>
         <Card>
           <CardHeader>
@@ -119,7 +144,8 @@ export default function SalesKPI({
                     <CardDescription>
                       Total value of all{" "}
                       <span className="text-foreground font-medium">active deals</span> for the
-                      overall pipeline
+                      overall pipeline from every <span className="text-foreground font-medium">MEMBER</span> including{" "}
+                      <span className="text-foreground font-medium">MANAGER</span>
                     </CardDescription>
                     <div className="text-sm">
                       <span className="font-semibold">Includes stages:</span>

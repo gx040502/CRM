@@ -132,6 +132,7 @@ export function AppSidebar({
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <OrganisationSwitcher
+          user={user}
           businessUnits={data.businessUnits}
           selectedBusinessUnit={selectedBusinessUnit}
         />
